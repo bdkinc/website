@@ -7,8 +7,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { PiCheck } from 'react-icons/pi';
 import { iconMap } from '@/lib/icons';
 
-const AUTOPLAY_DURATION = 8000; // ms per slide
-
 const hover = '@media (hover: hover)';
 const sm = '@media (min-width: 40rem)';
 const lg = '@media (min-width: 64rem)';
@@ -43,7 +41,10 @@ const styles = stylex.create({
     alignItems: { default: null, [lg]: 'stretch' },
     justifyContent: { default: null, [lg]: 'space-between' },
     gap: { default: '1rem', [sm]: '1.25rem', [lg]: '2.5rem' },
-    animationName: enter,
+    animationName: {
+      default: enter,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
     animationDuration: '700ms',
     animationTimingFunction: 'ease',
     animationDelay: '0s',
@@ -52,17 +53,10 @@ const styles = stylex.create({
     animationFillMode: 'none',
     transitionDuration: '700ms',
   },
-  rootCompact: {
-    gap: { default: '1rem', [lg]: '2rem' },
-    animationName: 'none',
-  },
   listColumn: {
     position: 'relative',
     width: '100%',
     maxWidth: { default: null, [lg]: '560px' },
-  },
-  listColumnCompact: {
-    maxWidth: { default: null, [lg]: '380px' },
   },
   list: {
     display: 'flex',
@@ -122,39 +116,9 @@ const styles = stylex.create({
       ':focus-visible': { default: null, '@media (forced-colors: active)': 2 },
     },
   },
-  itemCompact: {
-    minHeight: { default: 44, [lg]: 48 },
-    paddingBlock: { default: 0, [lg]: '0.625rem' },
-    paddingInline: { default: 0, [lg]: '0.875rem' },
-    borderRadius: 'calc(var(--radius) - 2px)',
-    textWrap: 'balance',
-    transitionDuration: '150ms',
-  },
-  compactIdle: {
-    borderColor: 'var(--border)',
-    backgroundColor: {
-      default: 'transparent',
-      ':hover': {
-        default: null,
-        [hover]: 'color-mix(in oklab, var(--primary) 6%, transparent)',
-      },
-    },
-  },
-  compactActive: {
-    backgroundImage: { default: selectionWash, [lg]: 'none' },
-    backgroundColor: 'var(--background)',
-  },
-  compactTitle: {
-    fontSize: { default: '0.875rem', [lg]: '1rem' },
-    lineHeight: 1.35,
-  },
-  compactSelection: {
-    display: { default: 'none', [lg]: 'block' },
-    position: 'absolute',
-    insetBlock: '0.75rem',
-    insetInlineStart: 0,
-    width: 3,
-    backgroundColor: 'var(--primary)',
+  titleOnlyItem: {
+    minHeight: { default: 44, [lg]: 'auto' },
+    paddingBlock: { default: 0, [lg]: '1rem' },
   },
   itemSelected: {
     borderColor: {
@@ -186,16 +150,21 @@ const styles = stylex.create({
     height: '0.125rem',
     width: '100%',
     transformOrigin: 'left',
+    animationName: 'autoplay-progress',
+    animationDuration: '8s',
+    animationTimingFunction: 'linear',
+    animationFillMode: 'both',
     backgroundImage:
       'linear-gradient(to right in oklab, var(--primary), var(--secondary))',
   },
+  progressPaused: { animationPlayState: 'paused' },
   row: {
     display: 'flex',
     alignItems: { default: 'center', [lg]: 'flex-start' },
     justifyContent: { default: 'center', [lg]: 'flex-start' },
     gap: { default: 0, [lg]: '1rem' },
   },
-  rowCompact: { alignItems: 'center' },
+  titleOnlyRow: { alignItems: 'center' },
   iconBox: {
     marginTop: '0.125rem',
     display: { default: 'contents', [lg]: 'flex' },
@@ -210,14 +179,6 @@ const styles = stylex.create({
     transitionProperty: colorTransition,
     transitionDuration: '300ms',
     transitionTimingFunction: easing,
-  },
-  iconBoxCompact: {
-    marginTop: 0,
-    width: '1.5rem',
-    height: '1.5rem',
-    borderWidth: 0,
-    backgroundColor: 'transparent',
-    backgroundImage: 'none',
   },
   iconBoxSelected: {
     borderColor: 'color-mix(in oklab, var(--secondary) 40%, transparent)',
@@ -281,6 +242,7 @@ const styles = stylex.create({
     justifyContent: 'flex-start',
     gap: '0.5rem',
   },
+  titleOnlyIndicators: { marginTop: '0.75rem' },
   pip: {
     height: '0.5rem',
     width: '0.5rem',
@@ -342,12 +304,6 @@ const styles = stylex.create({
     borderColor: 'var(--border)',
     backgroundColor: 'color-mix(in oklab, var(--card) 20%, transparent)',
     alignSelf: { default: null, [lg]: 'stretch' },
-  },
-  panelWide: { maxWidth: 'none' },
-  bigIconCompact: { display: { default: 'inline-flex', [lg]: 'none' } },
-  panelBodyCompact: {
-    justifyContent: 'center',
-    padding: { default: '1rem', [sm]: '1.5rem', [lg]: '2.5rem' },
   },
   panelWash: {
     pointerEvents: 'none',
@@ -550,7 +506,6 @@ export default function FeatureCarousel({
     setActiveIndex((prev) => (prev + 1) % features.length);
   }, [features.length]);
 
-  const compactNav = features.every((feature) => !feature.description?.trim());
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
     if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) {
       e.preventDefault();
@@ -569,28 +524,23 @@ export default function FeatureCarousel({
         .map((line) => line.trim())
         .filter(Boolean)
     : [];
-  const root = stylex.props(
-    styles.root,
-    compactNav && styles.rootCompact,
-    xstyle
-  );
+  const root = stylex.props(styles.root, xstyle);
 
   return (
     <div
       ref={carouselRef as any}
       {...root}
       className={cn(root.className, className)}
+      onMouseEnter={() =>
+        setIsHovered(window.matchMedia('(hover: hover)').matches)
+      }
+      onMouseLeave={() => setIsHovered(false)}
       onFocusCapture={() => setHasFocus(true)}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setHasFocus(false);
       }}
     >
-      <div
-        {...stylex.props(
-          styles.listColumn,
-          compactNav && styles.listColumnCompact
-        )}
-      >
+      <div {...stylex.props(styles.listColumn)}>
         <div {...stylex.props(styles.list)}>
           {features.map((feature, index) => {
             const selected = index === activeIndex;
@@ -608,58 +558,44 @@ export default function FeatureCarousel({
                   stylex.defaultMarker(),
                   styles.item,
                   selected ? styles.itemSelected : styles.itemIdle,
-                  compactNav && styles.itemCompact,
-                  compactNav &&
-                    (selected ? styles.compactActive : styles.compactIdle)
+                  !description && styles.titleOnlyItem
                 )}
                 aria-label={feature.title}
                 title={feature.title}
                 aria-pressed={selected}
                 onMouseEnter={() => {
                   if (
-                    compactNav ||
                     !window.matchMedia('(min-width: 64rem) and (hover: hover)')
                       .matches
                   )
                     return;
                   goTo(index);
-                  setIsHovered(true);
                 }}
-                onMouseLeave={() => setIsHovered(false)}
                 onFocus={() => goTo(index)}
                 onClick={() => goTo(index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
               >
-                {selected && compactNav && (
-                  <span
-                    {...stylex.props(styles.compactSelection)}
-                    aria-hidden
-                  />
-                )}
-                {/* Progress bar at bottom of active card */}
-                {selected && autoplay && !compactNav && (
+                {selected && autoplay && (
                   <div
-                    {...stylex.props(styles.progress)}
-                    style={{
-                      animationName: 'autoplay-progress',
-                      animationDuration: `${AUTOPLAY_DURATION}ms`,
-                      animationTimingFunction: 'linear',
-                      animationFillMode: 'both',
-                      animationPlayState:
-                        isHovered || hasFocus || !inView ? 'paused' : 'running',
-                    }}
+                    {...stylex.props(
+                      styles.progress,
+                      (isHovered || hasFocus || !inView) &&
+                        styles.progressPaused
+                    )}
                     onAnimationEnd={advance}
                     aria-hidden
                   />
                 )}
                 <div
-                  {...stylex.props(styles.row, compactNav && styles.rowCompact)}
+                  {...stylex.props(
+                    styles.row,
+                    !description && styles.titleOnlyRow
+                  )}
                 >
                   <div
                     {...stylex.props(
                       styles.iconBox,
-                      selected ? styles.iconBoxSelected : styles.iconBoxIdle,
-                      compactNav && styles.iconBoxCompact
+                      selected ? styles.iconBoxSelected : styles.iconBoxIdle
                     )}
                     aria-hidden
                   >
@@ -677,7 +613,6 @@ export default function FeatureCarousel({
                       <span
                         {...stylex.props(
                           styles.title,
-                          compactNav && styles.compactTitle,
                           selected ? styles.titleSelected : styles.titleIdle
                         )}
                       >
@@ -704,52 +639,42 @@ export default function FeatureCarousel({
                   </div>
                 </div>
 
-                {!compactNav && (
-                  <div {...stylex.props(styles.indicators)}>
-                    <div
-                      {...stylex.props(
-                        styles.pip,
-                        selected ? styles.pipSelected : styles.pipIdle
-                      )}
-                      aria-hidden
-                    />
-                    <div
-                      {...stylex.props(
-                        styles.pill,
-                        selected ? styles.pillSelected : styles.pillIdle
-                      )}
-                      aria-hidden
-                    />
-                  </div>
-                )}
+                <div
+                  {...stylex.props(
+                    styles.indicators,
+                    !description && styles.titleOnlyIndicators
+                  )}
+                >
+                  <div
+                    {...stylex.props(
+                      styles.pip,
+                      selected ? styles.pipSelected : styles.pipIdle
+                    )}
+                    aria-hidden
+                  />
+                  <div
+                    {...stylex.props(
+                      styles.pill,
+                      selected ? styles.pillSelected : styles.pillIdle
+                    )}
+                    aria-hidden
+                  />
+                </div>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div {...stylex.props(styles.panel, compactNav && styles.panelWide)}>
+      <div {...stylex.props(styles.panel)}>
         <div {...stylex.props(styles.panelWash)} />
-        {!compactNav && (
-          <div {...stylex.props(styles.circuit)}>
-            <CircuitBoard xstyle={styles.circuitBoard} />
-          </div>
-        )}
+        <div {...stylex.props(styles.circuit)}>
+          <CircuitBoard xstyle={styles.circuitBoard} />
+        </div>
 
-        <div
-          {...stylex.props(
-            styles.panelBody,
-            compactNav && styles.panelBodyCompact
-          )}
-        >
+        <div {...stylex.props(styles.panelBody)}>
           <div>
-            <div
-              {...stylex.props(
-                styles.bigIcon,
-                compactNav && styles.bigIconCompact
-              )}
-              aria-hidden
-            >
+            <div {...stylex.props(styles.bigIcon)} aria-hidden>
               <ActiveIcon {...stylex.props(styles.bigGlyph)} />
             </div>
 
@@ -775,22 +700,20 @@ export default function FeatureCarousel({
             )}
           </div>
 
-          {!compactNav && (
-            <div {...stylex.props(styles.dots)}>
-              {features.map((feature, index) => (
-                <button
-                  key={feature.title}
-                  type="button"
-                  aria-label={`Select ${feature.title}`}
-                  {...stylex.props(
-                    styles.dot,
-                    index === activeIndex ? styles.dotSelected : styles.dotIdle
-                  )}
-                  onClick={() => goTo(index)}
-                />
-              ))}
-            </div>
-          )}
+          <div {...stylex.props(styles.dots)}>
+            {features.map((feature, index) => (
+              <button
+                key={feature.title}
+                type="button"
+                aria-label={`Select ${feature.title}`}
+                {...stylex.props(
+                  styles.dot,
+                  index === activeIndex ? styles.dotSelected : styles.dotIdle
+                )}
+                onClick={() => goTo(index)}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -230,14 +230,7 @@ const gradientText =
       (introHeading.accent || introParagraphs.length > 0) && (
         <EditSection record={pageKey} section="intro">
           <section class={section}>
-            <div
-              class={cn(
-                'mx-auto grid max-w-6xl items-baseline gap-5',
-                introHeading.accent &&
-                  introParagraphs.length > 0 &&
-                  'md:grid-cols-[2fr_3fr] md:gap-12 lg:gap-20'
-              )}
-            >
+            <div class="mx-auto max-w-3xl space-y-5 text-center">
               {introHeading.accent && (
                 <h2 class={heading}>
                   {introHeading.lead && <span>{introHeading.lead} </span>}
@@ -245,7 +238,7 @@ const gradientText =
                 </h2>
               )}
               {introParagraphs.length > 0 && (
-                <div class="text-muted-foreground max-w-prose space-y-4 leading-relaxed text-pretty md:text-lg">
+                <div class="text-muted-foreground mx-auto max-w-prose space-y-4 leading-relaxed text-pretty md:text-lg">
                   {introParagraphs.map((text) => (
                     <p class="first:text-foreground">{text}</p>
                   ))}
@@ -262,9 +255,9 @@ const gradientText =
         <EditSection record={pageKey} section="features">
           <section class={section}>
             <div class={divider} />
-            <div class="mx-auto max-w-6xl">
+            <div class="mx-auto max-w-7xl">
               {featuresHeading.accent && (
-                <h2 class={cn(heading, 'mb-8 max-w-3xl md:mb-10')}>
+                <h2 class={cn(heading, 'mb-10 text-center md:mb-12')}>
                   {featuresHeading.lead && <span>{featuresHeading.lead} </span>}
                   <span class={gradientText}>{featuresHeading.accent}</span>
                 </h2>
