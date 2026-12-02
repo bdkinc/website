@@ -82,7 +82,7 @@ const roleBenefits = [
   <script
     type="application/ld+json"
     is:inline
-    set:html={JSON.stringify(breadcrumbSchema)}
+    set:html={serializeSchema(breadcrumbSchema)}
   />
   {
     faqs.length > 0 && (

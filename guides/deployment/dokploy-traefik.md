@@ -27,7 +27,7 @@ One DNS record, `*.concept.bdkcloud.com` → the Dokploy host, covers all four; 
 - Compose path `./apps/wp-cms/docker-compose.dokploy.yml`. It differs from the local file only in having no host ports, uploads in the named volume `wp_uploads`, `HTTP_HOST` from `CMS_HOSTNAME`, and no `cli`/`adminer`.
 - Advanced → Command: enter only `--force-recreate`; Dokploy appends this field to its default `docker compose … up` command. Dokploy re-clones the repository on every deploy; without recreating, the theme, plugin, mu-plugin and editorial bind mounts point at the deleted clone and come up empty.
 - Domain: service `wordpress`, port 80, HTTPS. The WordPress image honours Traefik's `X-Forwarded-Proto`. The Compose file pins `traefik.docker.network=dokploy-network`; without it Traefik may pick the private `wp` network address and HTTPS requests hang.
-- Environment (Dokploy writes it to `.env` beside the Compose file): everything in `apps/wp-cms/.env.example` with new secrets, plus `WP_HOME`/`WP_SITEURL=https://cms.concept.bdkcloud.com`, `CMS_HOSTNAME=cms.concept.bdkcloud.com`, `FRONTEND_URL=https://a.concept.bdkcloud.com` (the "Current site" preview target), `BDK_PREVIEW_EDITORIAL_URL=https://b.concept.bdkcloud.com`, `BDK_PREVIEW_SYSTEMS_URL=https://c.concept.bdkcloud.com`, `WP_ENVIRONMENT_TYPE=staging`, `WP_DEBUG=false`. Leave the deploy hook variables blank: publishing still saves, status reads **not configured**, and the concepts are redeployed manually.
+- Environment (Dokploy writes it to `.env` beside the Compose file): everything in `apps/wp-cms/.env.example` with new secrets, plus `WP_HOME`/`WP_SITEURL=https://cms.concept.bdkcloud.com`, `CMS_HOSTNAME=cms.concept.bdkcloud.com`, `FRONTEND_URL=https://a.concept.bdkcloud.com` (the "Current site" preview target), `BDK_PREVIEW_EDITORIAL_URL=https://b.concept.bdkcloud.com`, `BDK_PREVIEW_SYSTEMS_URL=https://c.concept.bdkcloud.com`, `WP_ENVIRONMENT_TYPE=staging`, `WP_DEBUG=0`. Leave the deploy hook variables blank: publishing still saves, status reads **not configured**, and the concepts are redeployed manually.
 
 **Frontends (three Dokploy Applications)**
 - Build type Dockerfile, build context `.`, Dockerfile `apps/<app>/Dockerfile`, container port from the table. The images set `HOST=0.0.0.0`; the concept Astro configs pin `127.0.0.1` for local dev.
@@ -49,7 +49,7 @@ Start from `apps/wp-cms/.env.example`, supplying values through protected server
 
 - Database: `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`.
 - Origins: `WP_HOME`, `WP_SITEURL` (the CMS HTTPS origin), `FRONTEND_URL` (the main frontend origin).
-- WordPress salts/keys and initial administrator/editor variables are listed in that example. Set `WP_ENVIRONMENT_TYPE` and `WP_DEBUG` deliberately for production.
+- WordPress salts/keys and initial administrator/editor variables are listed in that example. Set `WP_ENVIRONMENT_TYPE` deliberately for production. Set `WP_DEBUG=0` or leave it unset to disable debugging; do not use `WP_DEBUG=false`, which the WordPress Docker image treats as true.
 - `BDK_PREVIEW_SECRET`: matches frontend runtime verification.
 - Optional review target origins: `BDK_PREVIEW_EDITORIAL_URL`, `BDK_PREVIEW_SYSTEMS_URL`; omit when not hosting the temporary concepts.
 - `BDK_DEPLOY_HOOK_URL`: the actual Dokploy/CI deployment hook supplied by the user. `BDK_DEPLOY_HOOK_TOKEN` optionally supplies Bearer authentication.

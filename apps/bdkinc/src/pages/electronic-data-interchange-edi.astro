@@ -109,7 +109,7 @@ const transactions = [
   <script
     type="application/ld+json"
     is:inline
-    set:html={JSON.stringify(breadcrumbSchema)}
+    set:html={serializeSchema(breadcrumbSchema)}
   />
   {
     faqs.length > 0 && (
@@ -539,8 +539,8 @@ const transactions = [
               <div class="flex flex-wrap gap-3">
                 {
                   transactions.map(({ code, label }) => (
-                    <div class="group/pill border-border/50 bg-background/50 hover:border-accent/30 hover:bg-accent/5 flex cursor-default items-center gap-3 rounded-full border py-2 pr-4 pl-2 transition-all hover:shadow-[0_0_15px_rgba(var(--accent),0.1)]">
-                      <span class="bg-accent/10 text-accent group-hover/pill:bg-accent/20 flex h-7 items-center justify-center rounded-full px-3 font-mono text-xs font-bold transition-colors">
+                    <div class="group/pill border-border/50 bg-background/50 hover:border-primary/30 hover:bg-primary/5 flex cursor-default items-center gap-3 rounded-full border py-2 pr-4 pl-2 transition-all hover:shadow-sm hover:shadow-primary/10">
+                      <span class="bg-primary/10 text-primary group-hover/pill:bg-primary/20 flex h-7 items-center justify-center rounded-full px-3 font-mono text-xs font-bold transition-colors">
                         {code}
                       </span>
                       <span class="text-muted-foreground group-hover/pill:text-foreground text-sm font-medium transition-colors">

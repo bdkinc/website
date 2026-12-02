@@ -83,7 +83,7 @@ const reactHooksConfig = {
 
 const jsxA11yConfig = {
   ...jsxA11y.flatConfigs.recommended,
-  files: ['**/*.{jsx,tsx,astro}'],
+  files: ['**/*.{jsx,tsx}'],
   languageOptions: {
     ...(jsxA11y.flatConfigs.recommended.languageOptions ?? {}),
     globals: commonGlobals,
@@ -110,6 +110,19 @@ export default [
   },
   jsConfig,
   ...astroConfigs,
+  // Keep Astro's JSX adapter separate from the JSX/TSX plugin configuration.
+  ...astro.configs['flat/jsx-a11y-recommended'].map((config) => ({
+    ...config,
+    files: config.files ?? ['**/*.astro'],
+  })),
+  {
+    files: ['**/*.astro'],
+    rules: {
+      'astro/jsx-a11y/heading-has-content': 'warn',
+      'astro/jsx-a11y/click-events-have-key-events': 'warn',
+      'astro/jsx-a11y/no-noninteractive-element-interactions': 'warn',
+    },
+  },
   ...tsConfigs,
   reactRecommended,
   reactJsxRuntime,

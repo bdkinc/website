@@ -17,6 +17,8 @@ const colorTransition =
 const transition =
   'color, background-color, border-color, box-shadow, opacity, transform, width, gap, letter-spacing';
 const easing = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const selectionWash =
+  'linear-gradient(to bottom right in oklab, color-mix(in oklab, var(--primary) 10%, transparent), transparent, color-mix(in oklab, var(--secondary) 10%, transparent))';
 
 // Mirrors tw-animate-css `enter` with fade-in + slide-in-from-bottom-8.
 const enter = stylex.keyframes({
@@ -37,10 +39,10 @@ const focusRing = {
 const styles = stylex.create({
   root: {
     display: 'flex',
-    flexDirection: { default: 'column', [lg]: 'row' },
+    flexDirection: { default: 'column-reverse', [lg]: 'row' },
     alignItems: { default: null, [lg]: 'stretch' },
     justifyContent: { default: null, [lg]: 'space-between' },
-    gap: '2.5rem',
+    gap: { default: '1rem', [sm]: '1.25rem', [lg]: '2.5rem' },
     animationName: enter,
     animationDuration: '700ms',
     animationTimingFunction: 'ease',
@@ -50,6 +52,10 @@ const styles = stylex.create({
     animationFillMode: 'none',
     transitionDuration: '700ms',
   },
+  rootCompact: {
+    gap: { default: '1rem', [lg]: '2rem' },
+    animationName: 'none',
+  },
   listColumn: {
     position: 'relative',
     width: '100%',
@@ -58,24 +64,41 @@ const styles = stylex.create({
   listColumnCompact: {
     maxWidth: { default: null, [lg]: '380px' },
   },
-  list: { display: 'flex', flexDirection: 'column', gap: '0.5rem' },
+  list: {
+    display: 'flex',
+    flexDirection: { default: 'row', [lg]: 'column' },
+    flexWrap: { default: 'wrap', [lg]: 'nowrap' },
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: { default: '0.5rem', [sm]: '0.75rem', [lg]: '0.5rem' },
+  },
   // `outline-hidden`: outline none, restored only in forced-colors mode.
   item: {
     position: 'relative',
-    minHeight: '140px',
-    width: '100%',
+    flex: { default: '1 1 44px', [lg]: 'none' },
+    minWidth: { default: 44, [lg]: 0 },
+    maxWidth: { default: '4.5rem', [lg]: 'none' },
+    minHeight: { default: 44, [lg]: '140px' },
+    aspectRatio: { default: '1 / 1', [lg]: 'auto' },
+    width: { default: 'auto', [lg]: '100%' },
     overflow: 'hidden',
-    borderRadius: 'calc(var(--radius) + 4px)',
+    borderRadius: {
+      default: 'var(--radius)',
+      [lg]: 'calc(var(--radius) + 4px)',
+    },
     borderWidth: 1,
     borderStyle: 'solid',
-    paddingInline: '1.25rem',
-    paddingBlock: '1.25rem',
+    paddingInline: { default: 0, [lg]: '1.25rem' },
+    paddingBlock: { default: 0, [lg]: '1.25rem' },
     textAlign: 'left',
     cursor: 'pointer',
     transitionProperty: colorTransition,
-    transitionDuration: '300ms',
+    transitionDuration: { default: '150ms', [lg]: '300ms' },
     transitionTimingFunction: easing,
-    boxShadow: focusRing,
+    boxShadow: {
+      default: null,
+      ':focus-visible': '0 0 0 2px var(--background), 0 0 0 4px var(--primary)',
+    },
     outlineStyle: {
       default: null,
       ':focus-visible': {
@@ -100,14 +123,45 @@ const styles = stylex.create({
     },
   },
   itemCompact: {
-    minHeight: 'auto',
-    paddingBlock: '0.875rem',
-    paddingInline: '1.125rem',
+    minHeight: { default: 44, [lg]: 48 },
+    paddingBlock: { default: 0, [lg]: '0.625rem' },
+    paddingInline: { default: 0, [lg]: '0.875rem' },
+    borderRadius: 'calc(var(--radius) - 2px)',
+    textWrap: 'balance',
+    transitionDuration: '150ms',
+  },
+  compactIdle: {
+    borderColor: 'var(--border)',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': {
+        default: null,
+        [hover]: 'color-mix(in oklab, var(--primary) 6%, transparent)',
+      },
+    },
+  },
+  compactActive: {
+    backgroundImage: { default: selectionWash, [lg]: 'none' },
+    backgroundColor: 'var(--background)',
+  },
+  compactTitle: {
+    fontSize: { default: '0.875rem', [lg]: '1rem' },
+    lineHeight: 1.35,
+  },
+  compactSelection: {
+    display: { default: 'none', [lg]: 'block' },
+    position: 'absolute',
+    insetBlock: '0.75rem',
+    insetInlineStart: 0,
+    width: 3,
+    backgroundColor: 'var(--primary)',
   },
   itemSelected: {
-    borderColor: 'color-mix(in oklab, var(--primary) 40%, transparent)',
-    backgroundImage:
-      'linear-gradient(to bottom right in oklab, color-mix(in oklab, var(--primary) 10%, transparent), transparent, color-mix(in oklab, var(--secondary) 10%, transparent))',
+    borderColor: {
+      default: 'var(--primary)',
+      [lg]: 'color-mix(in oklab, var(--primary) 40%, transparent)',
+    },
+    backgroundImage: selectionWash,
   },
   itemIdle: {
     borderColor: {
@@ -135,11 +189,16 @@ const styles = stylex.create({
     backgroundImage:
       'linear-gradient(to right in oklab, var(--primary), var(--secondary))',
   },
-  row: { display: 'flex', alignItems: 'flex-start', gap: '1rem' },
+  row: {
+    display: 'flex',
+    alignItems: { default: 'center', [lg]: 'flex-start' },
+    justifyContent: { default: 'center', [lg]: 'flex-start' },
+    gap: { default: 0, [lg]: '1rem' },
+  },
   rowCompact: { alignItems: 'center' },
   iconBox: {
     marginTop: '0.125rem',
-    display: 'flex',
+    display: { default: 'contents', [lg]: 'flex' },
     height: '2.5rem',
     width: '2.5rem',
     flexShrink: 0,
@@ -152,7 +211,14 @@ const styles = stylex.create({
     transitionDuration: '300ms',
     transitionTimingFunction: easing,
   },
-  iconBoxCompact: { marginTop: 0 },
+  iconBoxCompact: {
+    marginTop: 0,
+    width: '1.5rem',
+    height: '1.5rem',
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    backgroundImage: 'none',
+  },
   iconBoxSelected: {
     borderColor: 'color-mix(in oklab, var(--secondary) 40%, transparent)',
     backgroundImage:
@@ -169,7 +235,10 @@ const styles = stylex.create({
     },
     backgroundColor: 'color-mix(in oklab, var(--card) 30%, transparent)',
   },
-  icon: { height: '1.25rem', width: '1.25rem' },
+  icon: {
+    height: { default: '1.5rem', [lg]: '1.25rem' },
+    width: { default: '1.5rem', [lg]: '1.25rem' },
+  },
   iconSelected: { color: 'var(--secondary)' },
   iconIdle: {
     color: {
@@ -180,7 +249,11 @@ const styles = stylex.create({
       },
     },
   },
-  textCol: { minWidth: 0, flex: '1 1 0%' },
+  textCol: {
+    display: { default: 'none', [lg]: 'block' },
+    minWidth: 0,
+    flex: '1 1 0%',
+  },
   titleRow: { display: 'flex', alignItems: 'center' },
   title: {
     fontFamily: 'var(--font-display)',
@@ -194,7 +267,7 @@ const styles = stylex.create({
     color: 'color-mix(in oklab, var(--foreground) 90%, transparent)',
   },
   description: {
-    marginTop: '0.5rem',
+    marginTop: { default: '0.25rem', [lg]: '0.5rem' },
     color: 'var(--muted-foreground)',
     fontSize: '0.875rem',
     lineHeight: 1.625,
@@ -203,14 +276,10 @@ const styles = stylex.create({
   indicators: {
     pointerEvents: 'none',
     marginTop: '1.25rem',
-    display: 'flex',
+    display: { default: 'none', [lg]: 'flex' },
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: '0.5rem',
-  },
-  indicatorsCompact: {
-    marginTop: '0.625rem',
-    marginLeft: '3.5rem',
   },
   pip: {
     height: '0.5rem',
@@ -264,8 +333,8 @@ const styles = stylex.create({
   panel: {
     position: 'relative',
     width: '100%',
-    maxWidth: '680px',
-    flex: '1 1 0%',
+    maxWidth: { default: 'none', [lg]: '680px' },
+    flex: { default: 'none', [lg]: '1 1 0%' },
     overflow: 'hidden',
     borderRadius: '1rem',
     borderWidth: 1,
@@ -274,8 +343,11 @@ const styles = stylex.create({
     backgroundColor: 'color-mix(in oklab, var(--card) 20%, transparent)',
     alignSelf: { default: null, [lg]: 'stretch' },
   },
-  panelWide: {
-    maxWidth: 'none',
+  panelWide: { maxWidth: 'none' },
+  bigIconCompact: { display: { default: 'inline-flex', [lg]: 'none' } },
+  panelBodyCompact: {
+    justifyContent: 'center',
+    padding: { default: '1rem', [sm]: '1.5rem', [lg]: '2.5rem' },
   },
   panelWash: {
     pointerEvents: 'none',
@@ -292,14 +364,14 @@ const styles = stylex.create({
     height: '100%',
     flexDirection: 'column',
     justifyContent: 'space-between',
-    padding: '2rem',
+    padding: { default: '1.125rem', [sm]: '1.5rem', [lg]: '2rem' },
     minHeight: { default: null, [lg]: '100%' },
   },
   bigIcon: {
-    marginBottom: '1.5rem',
+    marginBottom: { default: '0.875rem', [lg]: '1.5rem' },
     display: 'inline-flex',
-    height: '4rem',
-    width: '4rem',
+    height: { default: '2.75rem', [lg]: '4rem' },
+    width: { default: '2.75rem', [lg]: '4rem' },
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '1rem',
@@ -312,26 +384,31 @@ const styles = stylex.create({
     transitionDuration: '300ms',
     transitionTimingFunction: easing,
   },
-  bigGlyph: { height: '2rem', width: '2rem', color: 'var(--secondary)' },
+  bigGlyph: {
+    height: { default: '1.5rem', [lg]: '2rem' },
+    width: { default: '1.5rem', [lg]: '2rem' },
+    color: 'var(--secondary)',
+  },
   heading: {
     color: 'var(--foreground)',
     fontFamily: 'var(--font-display)',
-    fontSize: { default: '1.875rem', [sm]: '2.25rem' },
-    lineHeight: { default: 'calc(2.25 / 1.875)', [sm]: 'calc(2.5 / 2.25)' },
+    fontSize: { default: '1.5rem', [sm]: '1.75rem', [lg]: '2.25rem' },
+    lineHeight: 1.18,
+    textWrap: 'balance',
     fontWeight: 700,
     letterSpacing: '-0.025em',
   },
   detail: {
-    marginTop: '1rem',
+    marginTop: { default: '0.75rem', [lg]: '1rem' },
     maxWidth: '42rem',
     color: 'var(--muted-foreground)',
     fontFamily: 'var(--font-sans)',
-    fontSize: '1.125rem',
+    fontSize: { default: '1rem', [lg]: '1.125rem' },
     lineHeight: 1.625,
   },
   pointsList: {
-    marginTop: '1.75rem',
-    paddingTop: '1.5rem',
+    marginTop: { default: '1rem', [lg]: '1.5rem' },
+    paddingTop: { default: '1rem', [lg]: '1.25rem' },
     borderTopWidth: 1,
     borderTopStyle: 'solid',
     borderTopColor: 'color-mix(in oklab, var(--border) 60%, transparent)',
@@ -341,7 +418,7 @@ const styles = stylex.create({
       [sm]: 'repeat(2, minmax(0, 1fr))',
     },
     columnGap: '1.5rem',
-    rowGap: '0.75rem',
+    rowGap: { default: '0.5rem', [lg]: '0.75rem' },
     listStyleType: 'none',
     paddingInlineStart: 0,
   },
@@ -372,7 +449,7 @@ const styles = stylex.create({
   pointCheck: { height: '0.75rem', width: '0.75rem' },
   dots: {
     marginTop: '2.5rem',
-    display: 'flex',
+    display: { default: 'none', [lg]: 'flex' },
     alignItems: 'center',
     gap: '0.5rem',
   },
@@ -453,7 +530,8 @@ export default function FeatureCarousel({
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   const [autoplay, setAutoplay] = useState(false);
 
   const goTo = useCallback((index: number) => {
@@ -461,8 +539,8 @@ export default function FeatureCarousel({
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handler = () => setAutoplay(!mq.matches);
+    const mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const handler = () => setAutoplay(mq.matches);
     handler();
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -472,35 +550,40 @@ export default function FeatureCarousel({
     setActiveIndex((prev) => (prev + 1) % features.length);
   }, [features.length]);
 
+  const compactNav = features.every((feature) => !feature.description?.trim());
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) {
       e.preventDefault();
-      goTo((index + 1) % features.length);
-      return;
-    }
-
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      goTo((index - 1 + features.length) % features.length);
-      return;
+      const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+      const next = (index + step + features.length) % features.length;
+      goTo(next);
+      e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus();
     }
   };
 
   const active = features[activeIndex] ?? features[0];
-  const compactNav = features.every((feature) => !feature.description?.trim());
+  const ActiveIcon = (active && iconMap[active.icon]) || iconMap.CheckCircle;
   const detailParagraphs = active
     ? active.detail
         .split(/\n+/)
         .map((line) => line.trim())
         .filter(Boolean)
     : [];
-  const root = stylex.props(styles.root, xstyle);
+  const root = stylex.props(
+    styles.root,
+    compactNav && styles.rootCompact,
+    xstyle
+  );
 
   return (
     <div
       ref={carouselRef as any}
       {...root}
       className={cn(root.className, className)}
+      onFocusCapture={() => setHasFocus(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setHasFocus(false);
+      }}
     >
       <div
         {...stylex.props(
@@ -524,21 +607,37 @@ export default function FeatureCarousel({
                 {...stylex.props(
                   stylex.defaultMarker(),
                   styles.item,
+                  selected ? styles.itemSelected : styles.itemIdle,
                   compactNav && styles.itemCompact,
-                  selected ? styles.itemSelected : styles.itemIdle
+                  compactNav &&
+                    (selected ? styles.compactActive : styles.compactIdle)
                 )}
+                aria-label={feature.title}
+                title={feature.title}
                 aria-pressed={selected}
                 onMouseEnter={() => {
+                  if (
+                    compactNav ||
+                    !window.matchMedia('(min-width: 64rem) and (hover: hover)')
+                      .matches
+                  )
+                    return;
                   goTo(index);
-                  setIsPaused(true);
+                  setIsHovered(true);
                 }}
-                onMouseLeave={() => setIsPaused(false)}
+                onMouseLeave={() => setIsHovered(false)}
                 onFocus={() => goTo(index)}
                 onClick={() => goTo(index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
               >
+                {selected && compactNav && (
+                  <span
+                    {...stylex.props(styles.compactSelection)}
+                    aria-hidden
+                  />
+                )}
                 {/* Progress bar at bottom of active card */}
-                {selected && autoplay && (
+                {selected && autoplay && !compactNav && (
                   <div
                     {...stylex.props(styles.progress)}
                     style={{
@@ -547,7 +646,7 @@ export default function FeatureCarousel({
                       animationTimingFunction: 'linear',
                       animationFillMode: 'both',
                       animationPlayState:
-                        isPaused || !inView ? 'paused' : 'running',
+                        isHovered || hasFocus || !inView ? 'paused' : 'running',
                     }}
                     onAnimationEnd={advance}
                     aria-hidden
@@ -559,8 +658,8 @@ export default function FeatureCarousel({
                   <div
                     {...stylex.props(
                       styles.iconBox,
-                      compactNav && styles.iconBoxCompact,
-                      selected ? styles.iconBoxSelected : styles.iconBoxIdle
+                      selected ? styles.iconBoxSelected : styles.iconBoxIdle,
+                      compactNav && styles.iconBoxCompact
                     )}
                     aria-hidden
                   >
@@ -575,14 +674,15 @@ export default function FeatureCarousel({
 
                   <div {...stylex.props(styles.textCol)}>
                     <div {...stylex.props(styles.titleRow)}>
-                      <p
+                      <span
                         {...stylex.props(
                           styles.title,
+                          compactNav && styles.compactTitle,
                           selected ? styles.titleSelected : styles.titleIdle
                         )}
                       >
                         {feature.title}
-                      </p>
+                      </span>
                     </div>
                     {description && (
                       <p {...stylex.props(styles.description)}>
@@ -604,27 +704,24 @@ export default function FeatureCarousel({
                   </div>
                 </div>
 
-                <div
-                  {...stylex.props(
-                    styles.indicators,
-                    compactNav && styles.indicatorsCompact
-                  )}
-                >
-                  <div
-                    {...stylex.props(
-                      styles.pip,
-                      selected ? styles.pipSelected : styles.pipIdle
-                    )}
-                    aria-hidden
-                  />
-                  <div
-                    {...stylex.props(
-                      styles.pill,
-                      selected ? styles.pillSelected : styles.pillIdle
-                    )}
-                    aria-hidden
-                  />
-                </div>
+                {!compactNav && (
+                  <div {...stylex.props(styles.indicators)}>
+                    <div
+                      {...stylex.props(
+                        styles.pip,
+                        selected ? styles.pipSelected : styles.pipIdle
+                      )}
+                      aria-hidden
+                    />
+                    <div
+                      {...stylex.props(
+                        styles.pill,
+                        selected ? styles.pillSelected : styles.pillIdle
+                      )}
+                      aria-hidden
+                    />
+                  </div>
+                )}
               </button>
             );
           })}
@@ -633,18 +730,27 @@ export default function FeatureCarousel({
 
       <div {...stylex.props(styles.panel, compactNav && styles.panelWide)}>
         <div {...stylex.props(styles.panelWash)} />
-        <div {...stylex.props(styles.circuit)}>
-          <CircuitBoard xstyle={styles.circuitBoard} />
-        </div>
+        {!compactNav && (
+          <div {...stylex.props(styles.circuit)}>
+            <CircuitBoard xstyle={styles.circuitBoard} />
+          </div>
+        )}
 
-        <div {...stylex.props(styles.panelBody)}>
+        <div
+          {...stylex.props(
+            styles.panelBody,
+            compactNav && styles.panelBodyCompact
+          )}
+        >
           <div>
-            <div {...stylex.props(styles.bigIcon)} aria-hidden>
-              {(() => {
-                const ActiveIcon =
-                  (active && iconMap[active.icon]) || iconMap.CheckCircle;
-                return <ActiveIcon {...stylex.props(styles.bigGlyph)} />;
-              })()}
+            <div
+              {...stylex.props(
+                styles.bigIcon,
+                compactNav && styles.bigIconCompact
+              )}
+              aria-hidden
+            >
+              <ActiveIcon {...stylex.props(styles.bigGlyph)} />
             </div>
 
             <h3 {...stylex.props(styles.heading)}>{active?.title}</h3>
@@ -669,20 +775,22 @@ export default function FeatureCarousel({
             )}
           </div>
 
-          <div {...stylex.props(styles.dots)}>
-            {features.map((feature, index) => (
-              <button
-                key={feature.title}
-                type="button"
-                aria-label={`Select ${feature.title}`}
-                {...stylex.props(
-                  styles.dot,
-                  index === activeIndex ? styles.dotSelected : styles.dotIdle
-                )}
-                onClick={() => goTo(index)}
-              />
-            ))}
-          </div>
+          {!compactNav && (
+            <div {...stylex.props(styles.dots)}>
+              {features.map((feature, index) => (
+                <button
+                  key={feature.title}
+                  type="button"
+                  aria-label={`Select ${feature.title}`}
+                  {...stylex.props(
+                    styles.dot,
+                    index === activeIndex ? styles.dotSelected : styles.dotIdle
+                  )}
+                  onClick={() => goTo(index)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

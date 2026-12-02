@@ -1,8 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, type ComponentType } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import ThemeToggle from '@/components/ThemeToggle';
 import Logo from '@/components/Logo';
-import { PiList, PiX, PiArrowRight, PiMagnifyingGlass } from 'react-icons/pi';
+import {
+  PiArticle,
+  PiArrowRight,
+  PiBuildings,
+  PiHouse,
+  PiList,
+  PiMagnifyingGlass,
+  PiStack,
+  PiX,
+} from 'react-icons/pi';
 import {
   Button,
   NavigationMenu,
@@ -12,7 +21,12 @@ import {
 } from '@bdkinc/design-system';
 import { formatDate } from '@/lib/utils';
 import { iconMap } from '@/lib/icons';
-import { blogPostHref, contactHref, matchPath, serviceHref } from '@/lib/public-url';
+import {
+  blogPostHref,
+  contactHref,
+  matchPath,
+  serviceHref,
+} from '@/lib/public-url';
 import { ServicesDropdown } from '@/components/ServicesDropdown';
 import { BlogDropdown } from '@/components/BlogDropdown';
 
@@ -28,6 +42,9 @@ const colorTransition =
   'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke';
 const focusRing = '0 0 0 2px var(--background), 0 0 0 4px var(--ring)';
 const barHeight = 80;
+const primaryWash = 'color-mix(in oklab, var(--primary) 10%, transparent)';
+const linkHover = 'color-mix(in oklab, var(--foreground) 5%, transparent)';
+const divider = 'color-mix(in oklab, var(--border) 80%, transparent)';
 
 const styles = stylex.create({
   nav: {
@@ -136,7 +153,12 @@ const styles = stylex.create({
     borderRadius: 'calc(var(--radius) - 2px)',
     backgroundColor: {
       default: 'transparent',
-      ':hover': { default: null, '@media (hover: hover)': 'var(--accent)' },
+      ':hover': { default: null, '@media (hover: hover)': primaryWash },
+      '[aria-expanded="true"]': primaryWash,
+    },
+    color: {
+      default: 'var(--foreground)',
+      ':hover': { default: null, '@media (hover: hover)': 'var(--primary)' },
     },
     boxShadow: { default: 'none', ':focus-visible': focusRing },
     outline: 'none',
@@ -144,7 +166,7 @@ const styles = stylex.create({
     transitionTimingFunction: ease,
     transitionDuration: '150ms',
   },
-  menuIcon: { width: 24, height: 24, color: 'var(--foreground)' },
+  menuIcon: { width: 24, height: 24 },
   // Round 44px control matching the ThemeToggle beside it (desktop & mobile).
   searchLink: {
     display: 'flex',
@@ -171,8 +193,7 @@ const styles = stylex.create({
       default: 'transparent',
       ':hover': {
         default: null,
-        '@media (hover: hover)':
-          'color-mix(in oklab, var(--accent) 10%, transparent)',
+        '@media (hover: hover)': primaryWash,
       },
     },
     boxShadow: {
@@ -205,6 +226,10 @@ const styles = stylex.create({
     display: { default: 'block', '@media (min-width: 768px)': 'none' },
     borderTopWidth: 1,
     borderTopStyle: 'solid',
+    borderTopColor: divider,
+    backgroundColor: 'color-mix(in oklab, var(--background) 96%, transparent)',
+    backdropFilter: 'blur(24px)',
+    boxShadow: '0 1px 0 var(--border), 0 12px 28px -16px rgb(0 0 0 / 0.32)',
     // The fixed nav never scrolls with the page, so the panel below the bar
     // owns scrolling and is capped to the visible viewport.
     maxHeight: stylex.firstThatWorks(
@@ -218,17 +243,27 @@ const styles = stylex.create({
     animationTimingFunction: 'ease',
     animationFillMode: 'both',
   },
-  mobileBody: { paddingInline: 8, paddingTop: 8, paddingBottom: 12 },
-  // Same spacing as the former space-y-1 stacks.
-  stacked: { marginBottom: { default: 4, ':last-child': 0 } },
-  section: { paddingTop: 8 },
+  mobileBody: { paddingInline: 16, paddingBlock: 12 },
+  stacked: { marginBottom: { default: 2, ':last-child': 0 } },
+  section: {
+    marginTop: 10,
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: divider,
+    paddingTop: 10,
+  },
+  sectionHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingInlineStart: 12,
+  },
   sectionHeading: {
-    paddingInline: 12,
-    paddingBlock: 8,
-    color: 'var(--foreground)',
-    fontSize: '0.875rem',
+    color: 'var(--muted-foreground)',
+    fontSize: '0.8125rem',
     lineHeight: '1.25rem',
-    fontWeight: 500,
+    fontWeight: 600,
   },
   mobileLink: {
     display: 'flex',
@@ -238,92 +273,182 @@ const styles = stylex.create({
     paddingInline: 12,
     paddingBlock: 8,
     color: {
-      default: 'var(--muted-foreground)',
-      ':hover': { default: null, '@media (hover: hover)': 'var(--primary)' },
-      '[aria-current="page"]': 'var(--primary)',
+      default: 'var(--foreground)',
+      '[aria-current="page"]': 'var(--secondary)',
     },
     backgroundColor: {
       default: 'transparent',
       ':hover': {
         default: null,
-        '@media (hover: hover)':
-          'color-mix(in oklab, var(--accent) 40%, transparent)',
+        '@media (hover: hover)': linkHover,
       },
+      '[aria-current="page"]': primaryWash,
     },
     boxShadow: { default: 'none', ':focus-visible': focusRing },
     outline: 'none',
     transitionProperty: colorTransition,
     transitionTimingFunction: ease,
-    transitionDuration: '300ms',
+    transitionDuration: '150ms',
   },
-  serviceLink: { alignItems: 'flex-start', gap: 8 },
-  serviceIcon: {
-    marginTop: 2,
-    width: 16,
-    height: 16,
+  itemRow: { gap: 12 },
+  detailedRow: { alignItems: 'flex-start' },
+  iconFrame: {
+    display: 'grid',
+    placeItems: 'center',
+    width: 32,
+    height: 32,
     flexShrink: 0,
-    color: 'var(--accent)',
-    transitionProperty: colorTransition,
-    transitionTimingFunction: ease,
-    transitionDuration: '300ms',
+    borderRadius: 'calc(var(--radius) - 2px)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'color-mix(in oklab, var(--primary) 18%, transparent)',
+    backgroundColor: primaryWash,
+    color: 'var(--primary)',
   },
-  serviceText: { minWidth: 0, flex: '1' },
-  serviceTitle: {
+  itemIcon: { width: 18, height: 18 },
+  itemText: { minWidth: 0, flex: '1' },
+  itemTitle: {
     display: 'block',
     fontSize: '0.875rem',
     lineHeight: '1.25rem',
-    fontWeight: 500,
+    fontWeight: 600,
   },
-  // The legacy block display overrode line-clamp's -webkit-box display.
-  serviceDescription: {
+  itemMeta: {
     display: 'block',
     overflow: 'hidden',
-    WebkitBoxOrient: 'vertical',
-    WebkitLineClamp: 1,
+    whiteSpace: 'nowrap',
+    textOverflow: 'ellipsis',
     color: 'var(--muted-foreground)',
     fontSize: '0.75rem',
     lineHeight: '1rem',
   },
-  postLink: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    justifyContent: 'center',
-    transitionDuration: '150ms',
-  },
-  postTitle: {
+  clampedTitle: {
     display: '-webkit-box',
     overflow: 'hidden',
     WebkitBoxOrient: 'vertical',
     WebkitLineClamp: 2,
-    fontSize: '0.875rem',
-    lineHeight: '1.25rem',
-    fontWeight: 500,
   },
-  postDate: {
-    marginTop: 2,
-    color: 'var(--muted-foreground)',
-    fontSize: '0.75rem',
-    lineHeight: '1rem',
-  },
-  allPostsLink: {
-    gap: 8,
+  sectionAction: {
+    minWidth: 44,
+    gap: 6,
     color: 'var(--primary)',
+    fontSize: '0.8125rem',
+    lineHeight: '1.25rem',
+    fontWeight: 600,
+  },
+  arrow: { width: 16, height: 16, flexShrink: 0 },
+  contactButton: {
+    width: '100%',
     fontSize: '0.875rem',
     lineHeight: '1.25rem',
-    fontWeight: 500,
-    transitionDuration: '150ms',
+    fontWeight: 600,
+    minHeight: 44,
+    justifyContent: 'center',
+    backgroundColor: {
+      default: 'var(--background)',
+      ':hover': { default: null, '@media (hover: hover)': primaryWash },
+    },
+    color: 'var(--foreground)',
   },
-  arrow: { width: 16, height: 16 },
-  contact: {
-    marginTop: 12,
-    borderTopWidth: 1,
-    borderTopStyle: 'solid',
-    borderTopColor: 'color-mix(in oklab, var(--border) 40%, transparent)',
-    paddingTop: 12,
-  },
-  contactButton: { width: '100%', justifyContent: 'center' },
   contactArrow: { marginLeft: 8, width: 16, height: 16 },
 });
+
+function MobileItem({
+  href,
+  current,
+  onClose,
+  icon: Icon,
+  title,
+  meta,
+  serviceSlug,
+}: {
+  href: string;
+  current: boolean;
+  onClose: () => void;
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  meta?: string;
+  serviceSlug?: string;
+}) {
+  const transitionStyle = (part: string) =>
+    serviceSlug
+      ? { viewTransitionName: `service-${part}-${serviceSlug}` }
+      : undefined;
+
+  return (
+    <li {...stylex.props(styles.stacked)}>
+      <a
+        href={href}
+        aria-current={current ? 'page' : undefined}
+        onClick={onClose}
+        {...stylex.props(
+          styles.mobileLink,
+          styles.itemRow,
+          !!meta && styles.detailedRow
+        )}
+      >
+        <span
+          {...stylex.props(styles.iconFrame)}
+          style={transitionStyle('icon')}
+        >
+          <Icon {...stylex.props(styles.itemIcon)} aria-hidden="true" />
+        </span>
+        <span {...stylex.props(styles.itemText)}>
+          <span
+            {...stylex.props(
+              styles.itemTitle,
+              !!meta && !serviceSlug && styles.clampedTitle
+            )}
+            style={transitionStyle('title')}
+          >
+            {title}
+          </span>
+          {meta && (
+            <span
+              {...stylex.props(styles.itemMeta)}
+              style={transitionStyle('description')}
+            >
+              {meta}
+            </span>
+          )}
+        </span>
+      </a>
+    </li>
+  );
+}
+
+function MobileSectionHeader({
+  id,
+  title,
+  href,
+  action,
+  current,
+  onClose,
+}: {
+  id: string;
+  title: string;
+  href: string;
+  action: string;
+  current: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div {...stylex.props(styles.sectionHeader)}>
+      <p id={id} {...stylex.props(styles.sectionHeading)}>
+        {title}
+      </p>
+      <a
+        href={href}
+        aria-current={current ? 'page' : undefined}
+        onClick={onClose}
+        {...stylex.props(styles.mobileLink, styles.sectionAction)}
+      >
+        {action}
+        <PiArrowRight {...stylex.props(styles.arrow)} aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
 
 interface NavigationProps {
   copy: SiteSettings['navigation'];
@@ -352,20 +477,26 @@ export default function Navigation({
 }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => setIsOpen(false);
 
   // Retarget the legacy internal default without replacing custom CMS destinations.
-  const contactLink = copy.contactHref.replace(/^\/contact\/?(?=[?#]|$)/i, contactHref);
+  const contactLink = copy.contactHref.replace(
+    /^\/contact\/?(?=[?#]|$)/i,
+    contactHref
+  );
   const current = currentPath && matchPath(currentPath);
   const isCurrent = (href: string) => {
     const path = matchPath(href);
-    return current === path || (path !== '/' && current?.startsWith(`${path}/`));
+    return (
+      current === path || (path !== '/' && current?.startsWith(`${path}/`))
+    );
   };
 
   const navProps = stylex.props(
     styles.nav,
     scrolled ? styles.scrolled : styles.unscrolled
   );
-  const mobilePanelProps = stylex.props(styles.mobilePanel);
 
   // Track scroll position for enhanced blur effect
   useEffect(() => {
@@ -382,7 +513,10 @@ export default function Navigation({
     if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        menuTrigger.current?.focus();
+      }
     };
 
     document.addEventListener('keydown', handleKeyDown);
@@ -466,6 +600,7 @@ export default function Navigation({
             </a>
             <ThemeToggle />
             <button
+              ref={menuTrigger}
               onClick={() => setIsOpen(!isOpen)}
               aria-controls="mobile-navigation"
               aria-expanded={isOpen}
@@ -485,33 +620,23 @@ export default function Navigation({
 
       {/* Mobile Navigation */}
       {isOpen && (
-        <div
-          id="mobile-navigation"
-          {...mobilePanelProps}
-          className={`${mobilePanelProps.className} glass`}
-        >
+        <div id="mobile-navigation" {...stylex.props(styles.mobilePanel)}>
           <div {...stylex.props(styles.mobileBody)}>
             <ul {...stylex.props(styles.stacked)}>
-              <li {...stylex.props(styles.stacked)}>
-                <a
-                  href="/"
-                  {...stylex.props(styles.mobileLink)}
-                  aria-current={isCurrent('/') ? 'page' : undefined}
-                  onClick={() => setIsOpen(false)}
-                >
-                  {copy.home}
-                </a>
-              </li>
-              <li {...stylex.props(styles.stacked)}>
-                <a
-                  href="/about"
-                  {...stylex.props(styles.mobileLink)}
-                  aria-current={isCurrent('/about') ? 'page' : undefined}
-                  onClick={() => setIsOpen(false)}
-                >
-                  {copy.about}
-                </a>
-              </li>
+              <MobileItem
+                href="/"
+                current={!!isCurrent('/')}
+                onClose={closeMenu}
+                icon={PiHouse}
+                title={copy.home}
+              />
+              <MobileItem
+                href="/about"
+                current={!!isCurrent('/about')}
+                onClose={closeMenu}
+                icon={PiBuildings}
+                title={copy.about}
+              />
             </ul>
 
             {/* Mobile Services Section */}
@@ -519,57 +644,28 @@ export default function Navigation({
               aria-labelledby="mobile-services-heading"
               {...stylex.props(styles.section, styles.stacked)}
             >
-              <p
+              <MobileSectionHeader
                 id="mobile-services-heading"
-                {...stylex.props(styles.sectionHeading)}
-              >
-                {copy.services}
-              </p>
+                title={copy.services}
+                action={copy.allServices}
+                href="/services"
+                current={current === '/services'}
+                onClose={closeMenu}
+              />
               <ul>
                 {services.map((service) => {
-                  const Icon = iconMap[service.icon];
                   const href = serviceHref(service.slug);
-                  const isServiceCurrent = isCurrent(href);
                   return (
-                    <li key={service.slug} {...stylex.props(styles.stacked)}>
-                      <a
-                        href={href}
-                        aria-current={isServiceCurrent ? 'page' : undefined}
-                        onClick={() => setIsOpen(false)}
-                        {...stylex.props(styles.mobileLink, styles.serviceLink)}
-                      >
-                        {Icon && (
-                          <div
-                            style={{
-                              viewTransitionName: `service-icon-${service.slug}`,
-                            }}
-                          >
-                            <Icon
-                              {...stylex.props(styles.serviceIcon)}
-                              aria-hidden="true"
-                            />
-                          </div>
-                        )}
-                        <span {...stylex.props(styles.serviceText)}>
-                          <span
-                            {...stylex.props(styles.serviceTitle)}
-                            style={{
-                              viewTransitionName: `service-title-${service.slug}`,
-                            }}
-                          >
-                            {service.title}
-                          </span>
-                          <span
-                            {...stylex.props(styles.serviceDescription)}
-                            style={{
-                              viewTransitionName: `service-description-${service.slug}`,
-                            }}
-                          >
-                            {service.description}
-                          </span>
-                        </span>
-                      </a>
-                    </li>
+                    <MobileItem
+                      key={service.slug}
+                      href={href}
+                      current={!!isCurrent(href)}
+                      onClose={closeMenu}
+                      icon={iconMap[service.icon] ?? PiStack}
+                      title={service.title}
+                      meta={service.description}
+                      serviceSlug={service.slug}
+                    />
                   );
                 })}
               </ul>
@@ -580,65 +676,36 @@ export default function Navigation({
               aria-labelledby="mobile-blog-heading"
               {...stylex.props(styles.section, styles.stacked)}
             >
-              <p
+              <MobileSectionHeader
                 id="mobile-blog-heading"
-                {...stylex.props(styles.sectionHeading)}
-              >
-                {copy.blog}
-              </p>
-              <ul>
-                {blogPosts.length > 0 ? (
-                  <>
-                    {blogPosts.slice(0, 3).map((post) => (
-                      <li key={post.slug} {...stylex.props(styles.stacked)}>
-                        <a
-                          href={blogPostHref(post.slug)}
-                          onClick={() => setIsOpen(false)}
-                          {...stylex.props(styles.mobileLink, styles.postLink)}
-                        >
-                          <span {...stylex.props(styles.postTitle)}>
-                            {post.title}
-                          </span>
-                          <span {...stylex.props(styles.postDate)}>
-                            {formatDate(post.pubDate)}
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                    <li {...stylex.props(styles.stacked)}>
-                      <a
-                        href="/blog"
-                        onClick={() => setIsOpen(false)}
-                        {...stylex.props(
-                          styles.mobileLink,
-                          styles.allPostsLink
-                        )}
-                      >
-                        {copy.allPosts}
-                        <PiArrowRight
-                          {...stylex.props(styles.arrow)}
-                          aria-hidden="true"
-                        />
-                      </a>
-                    </li>
-                  </>
-                ) : (
-                  <li {...stylex.props(styles.stacked)}>
-                    <a
-                      href="/blog"
-                      onClick={() => setIsOpen(false)}
-                      {...stylex.props(styles.mobileLink)}
-                      aria-current={isCurrent('/blog') ? 'page' : undefined}
-                    >
-                      {copy.visitBlog}
-                    </a>
-                  </li>
-                )}
-              </ul>
+                title={copy.blog}
+                action={blogPosts.length ? copy.allPosts : copy.visitBlog}
+                href="/blog"
+                current={current === '/blog'}
+                onClose={closeMenu}
+              />
+              {blogPosts.length > 0 && (
+                <ul>
+                  {blogPosts.slice(0, 3).map((post) => {
+                    const href = blogPostHref(post.slug);
+                    return (
+                      <MobileItem
+                        key={post.slug}
+                        href={href}
+                        current={!!isCurrent(href)}
+                        onClose={closeMenu}
+                        icon={PiArticle}
+                        title={post.title}
+                        meta={formatDate(post.pubDate)}
+                      />
+                    );
+                  })}
+                </ul>
+              )}
             </section>
 
             {/* Contact CTA */}
-            <div {...stylex.props(styles.contact)}>
+            <div {...stylex.props(styles.section)}>
               <Button asChild variant="outline" xstyle={styles.contactButton}>
                 <a href={contactLink} onClick={() => setIsOpen(false)}>
                   {copy.contact}

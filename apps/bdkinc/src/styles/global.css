@@ -90,8 +90,12 @@
   --input: oklch(0.88 0 0); /* Light input border */
   --ring: oklch(0.655 0.113 245.09); /* Primary ring color */
   /* Shared Button's StyleX rules use these for class-based dark variants before hydration. */
-  --button-invalid-ring: color-mix(in oklab, var(--destructive) 20%, transparent);
-  --button-ghost-hover: var(--accent);
+  --button-invalid-ring: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
+  --button-ghost-hover: color-mix(in oklab, var(--primary) 10%, transparent);
   --shared-card-glass: oklch(1 0 0 / 0.7);
   --orbit-ring-outer: rgba(255, 255, 255, 0.1);
   --logo-ink: #000;
@@ -102,7 +106,11 @@
   --page-hero-radial-opacity: 0.6;
   --page-why-bg: color-mix(in oklab, var(--muted) 30%, transparent);
   --field-focus-ring: color-mix(in oklab, var(--ring) 50%, transparent);
-  --field-invalid-ring: color-mix(in oklab, var(--destructive) 20%, transparent);
+  --field-invalid-ring: color-mix(
+    in oklab,
+    var(--destructive) 20%,
+    transparent
+  );
 
   /* Brand colors - updated for consistency */
   --brand-primary: oklch(0.655 0.113 245.09); /* Brand blue (#4f97d1) */
@@ -116,7 +124,11 @@
 
   /* ThemeToggle's StyleX rules read these before React hydrates. */
   --toggle-hover-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.5);
-  --toggle-glow: linear-gradient(to top right, rgb(252 211 77 / .2), rgb(251 146 60 / .2));
+  --toggle-glow: linear-gradient(
+    to top right,
+    rgb(252 211 77 / 0.2),
+    rgb(251 146 60 / 0.2)
+  );
   --toggle-sun-opacity: 1;
   --toggle-sun-transform: scale(1) rotate(calc(20deg * var(--toggle-hover)));
   --toggle-moon-opacity: 0;
@@ -144,8 +156,12 @@
   --border: oklch(0.2 0 0); /* Dark border */
   --input: oklch(0.2 0 0); /* Dark input border */
   --ring: oklch(0.655 0.113 245.09); /* Primary ring color */
-  --button-invalid-ring: color-mix(in oklab, var(--destructive) 40%, transparent);
-  --button-ghost-hover: color-mix(in oklab, var(--accent) 50%, transparent);
+  --button-invalid-ring: color-mix(
+    in oklab,
+    var(--destructive) 40%,
+    transparent
+  );
+  --button-ghost-hover: color-mix(in oklab, var(--primary) 16%, transparent);
   --shared-card-glass: oklch(0.12 0 0 / 0.7);
   --orbit-ring-outer: rgba(255, 255, 255, 0.05);
   --logo-ink: #fff;
@@ -156,7 +172,11 @@
   --page-hero-radial-opacity: 0.5;
   --page-why-bg: transparent;
   --field-focus-ring: color-mix(in oklab, var(--ring) 50%, transparent);
-  --field-invalid-ring: color-mix(in oklab, var(--destructive) 40%, transparent);
+  --field-invalid-ring: color-mix(
+    in oklab,
+    var(--destructive) 40%,
+    transparent
+  );
 
   /* Brand colors for dark mode */
 
@@ -167,7 +187,11 @@
   --shadow-glow-accent-sm: 0 0 10px oklch(0.75 0.18 45 / 0.3);
 
   --toggle-hover-shadow: 0 6px 20px -8px rgba(255, 255, 255, 0.15);
-  --toggle-glow: linear-gradient(to top right, rgb(96 165 250 / .2), rgb(99 102 241 / .2));
+  --toggle-glow: linear-gradient(
+    to top right,
+    rgb(96 165 250 / 0.2),
+    rgb(99 102 241 / 0.2)
+  );
   --toggle-sun-opacity: 0;
   --toggle-sun-transform: scale(0) rotate(-90deg);
   --toggle-moon-opacity: 1;
@@ -268,7 +292,11 @@
       oklch(0.45 0.15 255 / 0.08) 0px,
       transparent 50%
     ),
-    radial-gradient(at 0% 50%, oklch(0.655 0.113 245.09 / 0.04) 0px, transparent 50%);
+    radial-gradient(
+      at 0% 50%,
+      oklch(0.655 0.113 245.09 / 0.04) 0px,
+      transparent 50%
+    );
 }
 
 /* Glass morphism effect - updated opacity for better cohesion */

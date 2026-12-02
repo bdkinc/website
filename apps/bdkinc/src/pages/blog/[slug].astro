@@ -9,6 +9,7 @@ import EditSection from '@/components/preview/EditSection.astro';
 import { getBlogPostBySlug, type BlogPostContent } from '@/lib/blog';
 import { conceptABlogPaths, getSiteRoutes } from '@bdkinc/content/routes';
 import { publicPageUrl } from '@/lib/public-url';
+import { serializeSchema } from '@/lib/schema';
 import { createAppContentReader, wordpressClient, type ContentProps } from '@/lib/content';
 
 export async function getStaticPaths() {
@@ -107,7 +108,7 @@ const blogPostingSchema = {
   <script
     type="application/ld+json"
     is:inline
-    set:html={JSON.stringify(blogPostingSchema)}
+    set:html={serializeSchema(blogPostingSchema)}
   />
   <EditSection record="settings" section="navigation">
   <Navigation

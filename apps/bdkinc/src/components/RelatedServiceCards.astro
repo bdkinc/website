@@ -1,0 +1,119 @@
+---
+import { cn } from '@bdkinc/design-system';
+import { conceptAPagePaths } from '@bdkinc/content/routes';
+import type { IconType } from 'react-icons';
+import {
+  PiArrowCounterClockwise,
+  PiArrowRight,
+  PiChatsCircle,
+  PiCompass,
+  PiHeadset,
+  PiShieldCheck,
+} from 'react-icons/pi';
+import { TechCard, TechCardGrid } from '@/components/TechCard';
+import { matchPath } from '@/lib/public-url';
+
+interface Props {
+  heading?: string;
+  items: { label: string; href: string; description?: string }[];
+}
+const { heading, items } = Astro.props;
+const words = heading?.trim().split(/\s+/) ?? [];
+const accent = words.splice(words.length >= 5 ? -2 : -1).join(' ');
+const lead = words.join(' ');
+const icons: Record<string, IconType> = {
+  [matchPath(conceptAPagePaths['unlimited-help-desk'])]: PiHeadset,
+  [matchPath(conceptAPagePaths['disaster-recovery-planning'])]:
+    PiArrowCounterClockwise,
+  [matchPath(conceptAPagePaths.communications)]: PiChatsCircle,
+  [matchPath(conceptAPagePaths['service-cybersecurity'])]: PiShieldCheck,
+};
+const tones = [
+  {
+    tracking: 'primary',
+    badge: 'from-primary/10 to-primary/5 border-primary/25 text-primary',
+  },
+  {
+    tracking: 'secondary',
+    badge:
+      'from-secondary/10 to-secondary/5 border-secondary/25 text-secondary',
+  },
+  {
+    tracking: 'accent',
+    badge: 'from-accent/10 to-accent/5 border-accent/25 text-accent',
+  },
+] as const;
+---
+
+<nav
+  aria-label={heading?.trim() || 'Related services'}
+  class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8"
+>
+  {
+    accent && (
+      <h2 class="font-display text-foreground mb-8 text-center text-3xl font-bold tracking-tight text-balance md:mb-10 md:text-4xl">
+        {lead && <span>{lead} </span>}
+        <span class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent">
+          {accent}
+        </span>
+      </h2>
+    )
+  }
+  <TechCardGrid
+    client:visible
+    className={cn(
+      'mb-0! grid-cols-1 gap-4! xl:gap-6!',
+      items.length >= 2 && 'sm:grid-cols-2',
+      items.length >= 4
+        ? 'lg:grid-cols-4'
+        : items.length === 3 && 'lg:grid-cols-3'
+    )}
+  >
+    {
+      items.map(({ href, label, description }, index) => {
+        const Icon = icons[matchPath(href.trim())] ?? PiCompass;
+        const { tracking, badge } = tones[index % tones.length];
+        return (
+          <a
+            href={href}
+            class="group focus-visible:ring-primary focus-visible:ring-offset-background block h-full min-w-0 rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+          >
+            <TechCard
+              size="default"
+              variant="technical"
+              interactive={true}
+              animated={false}
+              trackingColor={tracking}
+            >
+              <div class="flex h-full flex-col items-center text-center">
+                <div
+                  class={cn(
+                    'mb-4 grid size-12 place-items-center rounded-xl border bg-linear-to-br',
+                    badge
+                  )}
+                >
+                  <Icon className="size-6" aria-hidden="true" />
+                </div>
+                <h3 class="font-display text-foreground group-hover:text-secondary group-focus-visible:text-secondary text-xl leading-tight font-bold tracking-tight text-balance transition-colors duration-150 motion-reduce:transition-none">
+                  {label}
+                </h3>
+                {description?.trim() && (
+                  <p class="text-muted-foreground mt-3 text-sm leading-relaxed text-pretty">
+                    {description}
+                  </p>
+                )}
+                <span
+                  aria-hidden="true"
+                  class="text-secondary mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold"
+                >
+                  Learn more{' '}
+                  <PiArrowRight className="size-4 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" />
+                </span>
+              </div>
+            </TechCard>
+          </a>
+        );
+      })
+    }
+  </TechCardGrid>
+</nav>

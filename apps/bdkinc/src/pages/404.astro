@@ -32,7 +32,8 @@ if (settings.redirects?.length) {
     [...routes.map((route) => route.path), ...getUtilityPaths('concept-a')],
     getReservedAliases('concept-a'),
     getReservedAssetPaths('concept-a'),
-    'concept-a'
+    'concept-a',
+    { onInvalid: (error, sourceOrPair) => console.warn('Skipping invalid CMS redirect:', sourceOrPair, error.message) }
   );
   const target = aliases.get(Astro.url.pathname.replace(/\/+$/, '') || '/');
   if (target) return Astro.redirect(target, ['GET', 'HEAD'].includes(Astro.request.method) ? 301 : 308);

@@ -4,14 +4,13 @@ import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
 import { getNavigationData } from '@/lib/navigation-data';
 import { iconMap } from '@/lib/icons';
-import { TechCard, TechCardGrid } from '@/components/TechCard';
+import RelatedServiceCards from '@/components/RelatedServiceCards.astro';
 import ImpactMetricsSection from '@/components/ImpactMetricsSection.astro';
 import CTASection from '@/components/CTASection';
 import TechnicalFAQ from '@/components/TechnicalFAQ';
 import FeatureCarousel from '@/components/FeatureCarousel';
 import CohesiveOrbit from '@/components/visualizations/CohesiveOrbit';
 import ServiceBlockquote from '@/components/ServiceBlockquote.astro';
-import CTAButton from '@/components/CTAButton';
 
 import {
   PiHeadphones,
@@ -35,10 +34,16 @@ import EditSection from '@/components/preview/EditSection.astro';
 import { servicePageSchemas } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
 interface Props extends ContentProps {}
-const { contentContext, publicPath = Astro.url.pathname, reader: suppliedReader } = Astro.props;
+const {
+  contentContext,
+  publicPath = Astro.url.pathname,
+  reader: suppliedReader,
+} = Astro.props;
 const reader = suppliedReader ?? createAppContentReader(contentContext);
 const [service, copy, settings] = await Promise.all([
-  reader.getCollection('services').then((entries) => entries.find((entry) => entry.id === 'managed-it')),
+  reader
+    .getCollection('services')
+    .then((entries) => entries.find((entry) => entry.id === 'managed-it')),
   reader.getPage('service-managed-it'),
   reader.getSettings(),
 ]);
@@ -76,7 +81,6 @@ const metrics = [
 const faqs = copy.faqs;
 // Audit sections are optional until the additive CMS migration runs: an absent or
 // blank section is omitted, never filled from source defaults.
-// One editor-owned ordered list feeds both the below-hero links and the related section.
 const relatedServices = (copy.relatedServices ?? []).filter(
   (item) => item.label.trim() && item.href.trim()
 );
@@ -112,7 +116,8 @@ const strategicFeatures = [
 ];
 ---
 
-<Layout reader={reader}
+<Layout
+  reader={reader}
   title={copy.seo.title}
   description={copy.seo.description}
   ogDescription={copy.seo.ogDescription}
@@ -139,593 +144,478 @@ const strategicFeatures = [
     )
   }
   <EditSection record="settings" section="navigation">
-  <Navigation
-    client:load
-    services={servicesData}
-    blogPosts={recentPosts}
-    currentPath={publicPath}
-    copy={settings.navigation}
-    brand={settings.brand}
-  />
+    <Navigation
+      client:load
+      services={servicesData}
+      blogPosts={recentPosts}
+      currentPath={publicPath}
+      copy={settings.navigation}
+      brand={settings.brand}
+    />
   </EditSection>
   <main id="main-content" class="services-page-shell">
     <EditSection record="service-managed-it" section="hero">
-    <!-- Hero Section -->
-    <section
-      class="relative overflow-hidden px-4 pt-32 pb-12 sm:px-6 md:pb-24 lg:px-8"
-    >
-      <div class="gradient-mesh absolute inset-0 opacity-30"></div>
-      <div class="scanlines pointer-events-none absolute inset-0 opacity-50">
-      </div>
-
-      <!-- Visualization -->
-      <div
-        class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-80 md:opacity-100"
+      <!-- Hero Section -->
+      <section
+        class="relative overflow-hidden px-4 pt-32 pb-12 sm:px-6 md:pb-16 lg:px-8"
       >
-        <CohesiveOrbit client:idle />
-      </div>
-
-      <div class="relative z-10 mx-auto max-w-7xl">
-        <div
-          class="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center"
-        >
-          <!-- Badge -->
-          <div
-            class="glass border-border animate-in fade-in slide-in-from-top-4 fill-mode-both mb-6 inline-flex items-center rounded-full border px-4 py-2 backdrop-blur-xl duration-500"
-          >
-            <div class="flex items-center gap-2 text-sm">
-              <span
-                >{copy.hero.badgePrefix}{' '}<span class="text-accent font-semibold"
-                  >{copy.hero.badgeAccent}</span
-                ></span
-              >
-            </div>
-          </div>
-          <div
-            class="from-primary/10 to-secondary/10 mb-6 inline-flex items-center justify-center rounded-2xl bg-linear-to-br p-4 delay-100 duration-500"
-            transition:name={`service-icon-${service.id}`}
-          >
-            <IconComponent
-              className="text-primary h-12 w-12"
-              aria-hidden="true"
-            />
-          </div>
-          <!-- Heading -->
-          <h1
-            class="fill-mode-both animate-in fade-in slide-in-from-bottom-8 mb-6 text-5xl font-bold tracking-tight delay-100 duration-700 md:text-6xl"
-            transition:name={`service-title-${service.id}`}
-            transition:animate="initial"
-          >
-            <span class="text-foreground"
-              >{titleFirst ? `${titleFirst} ` : ''}</span
-            >
-            <span
-              class="to-secondary from-primary bg-linear-to-br bg-clip-text text-transparent"
-              >{lastTitleWord}</span
-            >
-          </h1>
-          <!-- Subtitle -->
-          <p
-            class="text-muted-foreground fill-mode-both animate-in fade-in slide-in-from-bottom-6 mx-auto mb-16 max-w-3xl text-xl leading-relaxed delay-200 duration-700"
-            transition:name={`service-description-${service.id}`}
-            transition:animate="initial"
-          >
-            {copy.hero.body}
-          </p>
+        <div class="gradient-mesh absolute inset-0 opacity-30"></div>
+        <div class="scanlines pointer-events-none absolute inset-0 opacity-50">
         </div>
-      </div>
-      <div
-        class="from-primary/50 via-secondary/50 absolute right-0 bottom-0 left-0 h-1 bg-linear-to-r to-[--accent]/50"
-      >
-      </div>
-    </section>
+
+        <!-- Visualization -->
+        <div
+          class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-80 md:opacity-100"
+        >
+          <CohesiveOrbit client:idle />
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl">
+          <div
+            class="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center"
+          >
+            <!-- Badge -->
+            <div
+              class="glass border-border animate-in fade-in slide-in-from-top-4 fill-mode-both mb-6 inline-flex items-center rounded-full border px-4 py-2 backdrop-blur-xl duration-500"
+            >
+              <div class="flex items-center gap-2 text-sm">
+                <span
+                  >{copy.hero.badgePrefix}{' '}<span
+                    class="text-accent font-semibold"
+                    >{copy.hero.badgeAccent}</span
+                  ></span
+                >
+              </div>
+            </div>
+            <div
+              class="from-primary/10 to-secondary/10 mb-6 inline-flex items-center justify-center rounded-2xl bg-linear-to-br p-4 delay-100 duration-500"
+              transition:name={`service-icon-${service.id}`}
+            >
+              <IconComponent
+                className="text-primary h-12 w-12"
+                aria-hidden="true"
+              />
+            </div>
+            <!-- Heading -->
+            <h1
+              class="fill-mode-both animate-in fade-in slide-in-from-bottom-8 mb-6 text-5xl font-bold tracking-tight delay-100 duration-700 md:text-6xl"
+              transition:name={`service-title-${service.id}`}
+              transition:animate="initial"
+            >
+              <span class="text-foreground"
+                >{titleFirst ? `${titleFirst} ` : ''}</span
+              >
+              <span
+                class="to-secondary from-primary bg-linear-to-br bg-clip-text text-transparent"
+                >{lastTitleWord}</span
+              >
+            </h1>
+            <!-- Subtitle -->
+            <p
+              class="text-muted-foreground fill-mode-both animate-in fade-in slide-in-from-bottom-6 mx-auto max-w-3xl text-xl leading-relaxed delay-200 duration-700"
+              transition:name={`service-description-${service.id}`}
+              transition:animate="initial"
+            >
+              {copy.hero.body}
+            </p>
+          </div>
+        </div>
+        <div
+          class="from-primary/50 via-secondary/50 absolute right-0 bottom-0 left-0 h-1 bg-linear-to-r to-[--accent]/50"
+        >
+        </div>
+      </section>
     </EditSection>
     {
       relatedServices.length > 0 && (
-        <EditSection record="service-managed-it" section="relatedServices">
-        <!-- Related service links (same list as the related services section) -->
-        <nav
-          aria-label={relatedHeading || undefined}
-          class="px-4 pt-10 sm:px-6 lg:px-8"
+        <EditSection
+          record="service-managed-it"
+          section="relatedServices"
+          also={['relatedServicesHeading']}
         >
-          <ul class="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-3">
-            {relatedServices.map((item) => (
-              <li>
-                <CTAButton href={item.href} variant="outline" size="default" icon="arrow">
-                  {item.label}
-                </CTAButton>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <RelatedServiceCards
+            items={relatedServices}
+            heading={relatedHeading}
+          />
         </EditSection>
       )
     }
-    <EditSection record="service-managed-it" section="capabilities">
-    <!-- Core Services -->
-    <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-      <div class="mx-auto max-w-7xl">
-        <div class="mb-16 text-center">
-          <h2
-            class="font-display mb-4 text-3xl font-bold tracking-tight normal-case md:text-4xl"
-          >
-            <span class="text-foreground">{copy.capabilities.heading}{' '}</span>
-            <span
-              class="to-secondary from-primary bg-linear-to-br bg-clip-text text-transparent"
-              >{copy.capabilities.headingAccent}</span
-            >
-          </h2>
-          <p
-            class="text-muted-foreground mx-auto mt-4 max-w-2xl font-sans text-xl"
-          >
-            {copy.capabilities.bodyBefore}{' '}<span class="text-accent font-semibold">{copy.capabilities.bodyAccent}</span>{copy.capabilities.bodyAfter}
-          </p>
-        </div>
-        <TechCardGrid client:visible className="md:grid-cols-3">
-          <TechCard
-            variant="technical"
-            interactive={true}
-            trackingColor={'primary'}
-          >
-            <div class="flex h-full flex-col items-center p-8 text-center">
-              <div
-                class="from-primary/10 to-primary/5 border-primary/20 group-hover:border-primary/50 mx-auto mb-6 flex w-fit items-center justify-center rounded-xl border bg-linear-to-br p-5 transition-colors duration-500 group-hover:scale-110"
-              >
-                <PiHeadphones
-                  className="text-primary h-10 w-10"
-                  aria-hidden="true"
-                />
-              </div>
-              <h4
-                class="text-foreground font-display group-hover:text-primary mb-4 text-2xl font-bold tracking-tight transition-colors"
-              >
-                {copy.capabilities.enterpriseServiceDesk.title}
-              </h4>
-              <div class="text-muted-foreground text-sm leading-relaxed">
-                {copy.capabilities.enterpriseServiceDesk.description}
-              </div>
-            </div>
-          </TechCard>
-          <TechCard
-            variant="technical"
-            interactive={true}
-            trackingColor={'secondary'}
-          >
-            <div class="flex h-full flex-col items-center p-8 text-center">
-              <div
-                class="from-secondary/10 to-secondary/5 border-secondary/20 group-hover:border-secondary/50 mx-auto mb-6 flex w-fit items-center justify-center rounded-xl border bg-linear-to-br p-5 transition-colors duration-500 group-hover:scale-110"
-              >
-                <PiTrendUp
-                  className="text-secondary h-10 w-10"
-                  aria-hidden="true"
-                />
-              </div>
-              <h4
-                class="text-foreground font-display group-hover:text-secondary mb-4 text-2xl font-bold tracking-tight transition-colors"
-              >
-                {copy.capabilities.predictiveIntelligence.title}
-              </h4>
-              <div class="text-muted-foreground text-sm leading-relaxed">
-                {copy.capabilities.predictiveIntelligence.description}
-              </div>
-            </div>
-          </TechCard>
-          <TechCard
-            variant="technical"
-            interactive={true}
-            trackingColor={'accent'}
-          >
-            <div class="flex h-full flex-col items-center p-8 text-center">
-              <div
-                class="from-accent/20 to-accent/10 border-accent/30 group-hover:border-accent/60 mx-auto mb-6 flex w-fit items-center justify-center rounded-xl border bg-linear-to-br p-5 transition-colors duration-500 group-hover:scale-110"
-              >
-                <PiUsersThree
-                  className="text-accent h-10 w-10"
-                  aria-hidden="true"
-                />
-              </div>
-              <h4
-                class="text-foreground font-display group-hover:text-accent mb-4 text-2xl font-bold tracking-tight transition-colors"
-              >
-                {copy.capabilities.strategicCoManagement.title}
-              </h4>
-              <div class="text-muted-foreground text-sm leading-relaxed">
-                {copy.capabilities.strategicCoManagement.description}
-              </div>
-            </div>
-          </TechCard>
-        </TechCardGrid>
-      </div>
-    </section>
-    </EditSection>
     {
       includedItems.length > 0 && (
         <EditSection record="service-managed-it" section="includes">
-        <!-- What Managed IT Support Includes -->
-        <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-          <div
-            class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-          >
-          </div>
-          <div class="mx-auto max-w-6xl">
-            {(copy.includes?.heading.trim() || copy.includes?.headingAccent.trim()) && (
-              <h2 class="font-display mb-16 text-center text-3xl font-bold tracking-tight md:text-4xl">
-                <span class="text-foreground">{copy.includes?.heading}{' '}</span>
-                <span class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent">
-                  {copy.includes?.headingAccent}
-                </span>
-              </h2>
-            )}
-            <ul class="grid gap-x-12 gap-y-8 md:grid-cols-2">
-              {includedItems.map(({ icon: Icon, text }) => (
-                <li class="flex items-start gap-4">
-                  <div class="from-primary/10 to-primary/5 border-primary/20 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-linear-to-br">
-                    <Icon className="text-primary h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <span class="text-foreground pt-2 leading-relaxed">{text}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+          <section class="relative px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+            <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+            <div class="mx-auto max-w-6xl">
+              {(copy.includes?.heading.trim() ||
+                copy.includes?.headingAccent.trim()) && (
+                <h2 class="font-display mb-10 text-center text-3xl font-bold tracking-tight md:text-4xl">
+                  <span class="text-foreground">{copy.includes?.heading} </span>
+                  <span class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent">
+                    {copy.includes?.headingAccent}
+                  </span>
+                </h2>
+              )}
+              <ul class="grid gap-x-12 gap-y-8 md:grid-cols-2">
+                {includedItems.map(({ icon: Icon, text }) => (
+                  <li class="flex items-start gap-4">
+                    <div class="from-primary/10 to-primary/5 border-primary/20 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-linear-to-br">
+                      <Icon
+                        className="text-primary h-5 w-5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span class="text-foreground pt-2 leading-relaxed">
+                      {text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
         </EditSection>
       )
     }
     {
       supportBlocks.length > 0 && (
-        <EditSection record="service-managed-it" section="proactiveMaintenance" also={['localSupport']}>
-        <!-- Proactive maintenance and local support -->
-        <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-          <div
-            class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-          >
-          </div>
-          <div class="mx-auto grid max-w-6xl gap-16 md:grid-cols-2 md:gap-12 lg:gap-20">
-            {supportBlocks.map((block) => ({ ...block, id: block === copy.proactiveMaintenance ? 'proactive-maintenance' : undefined })).map(({ heading, body, id }) => (
-              <div>
-                {heading.trim() && (
-                  <h2
-                    id={id}
-                    class="font-display text-foreground mb-6 scroll-mt-24 text-2xl font-bold tracking-tight text-balance md:text-3xl"
-                  >
-                    {heading}
-                  </h2>
-                )}
-                {body.trim() && (
-                  <p class="text-muted-foreground text-lg leading-relaxed text-pretty">
-                    {body}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+        <EditSection
+          record="service-managed-it"
+          section="proactiveMaintenance"
+          also={['localSupport']}
+        >
+          <section class="relative px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+            <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+            <div class="mx-auto grid max-w-6xl gap-16 md:grid-cols-2 md:gap-12 lg:gap-20">
+              {supportBlocks
+                .map((block) => ({
+                  ...block,
+                  id:
+                    block === copy.proactiveMaintenance
+                      ? 'proactive-maintenance'
+                      : undefined,
+                }))
+                .map(({ heading, body, id }) => (
+                  <div>
+                    {heading.trim() && (
+                      <h2
+                        id={id}
+                        class="font-display text-foreground mb-6 scroll-mt-24 text-2xl font-bold tracking-tight text-balance md:text-3xl"
+                      >
+                        {heading}
+                      </h2>
+                    )}
+                    {body.trim() && (
+                      <p class="text-muted-foreground text-lg leading-relaxed text-pretty">
+                        {body}
+                      </p>
+                    )}
+                  </div>
+                ))}
+            </div>
+          </section>
         </EditSection>
       )
     }
     <EditSection record="service-managed-it" section="leadership">
-    <!-- Strategic Leadership Section -->
-    <section class="relative overflow-hidden py-24 md:py-32">
-      <div
-        class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-      >
-      </div>
-      <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-16 text-center">
-          <h2
-            class="font-display fill-mode-both animate-in fade-in slide-in-from-bottom-8 mb-6 text-4xl font-bold tracking-tight duration-600 md:text-5xl"
-          >
-            <span class="text-foreground">{copy.leadership.heading}{' '}</span>
-            <span
-              class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent"
-              >{copy.leadership.headingAccent}</span
-            >
-          </h2>
+      <!-- Strategic Leadership Section -->
+      <section class="relative overflow-hidden py-24 md:py-32">
+        <div
+          class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
+        >
         </div>
+        <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div class="mb-16 text-center">
+            <h2
+              class="font-display fill-mode-both animate-in fade-in slide-in-from-bottom-8 mb-6 text-4xl font-bold tracking-tight duration-600 md:text-5xl"
+            >
+              <span class="text-foreground">{copy.leadership.heading}{' '}</span
+              >
+              <span
+                class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent"
+                >{copy.leadership.headingAccent}</span
+              >
+            </h2>
+          </div>
 
-        <ServiceBlockquote>
-          {copy.leadership.quoteBefore}{' '}<span class="text-accent">{copy.leadership.quoteAccent}</span>{' '}{copy.leadership.quoteAfter}
-        </ServiceBlockquote>
-      </div>
-      <div
-        class="via-primary/20 absolute bottom-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-      >
-      </div>
-    </section>
-    </EditSection>
-    <EditSection record="service-managed-it" section="strategy">
-    <!-- Technology Leadership -->
-    <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-      <div class="mx-auto max-w-7xl">
-        <div class="mb-16 text-center">
-          <h2
-            class="font-display mb-4 text-3xl font-bold tracking-tight md:text-4xl"
-          >
-            {copy.strategy.heading}{' '}<span
-              class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent"
-              >{copy.strategy.headingAccent}</span
-            >
-          </h2>
-          <p class="text-muted-foreground mx-auto max-w-2xl text-xl">
-            {copy.strategy.body}
-          </p>
-        </div>
-        <FeatureCarousel client:visible features={strategicFeatures} />
-      </div>
-    </section>
-    </EditSection>
-    <EditSection record="service-managed-it" section="comparison">
-    <!-- The Shift: Before/After Contrast Section -->
-    <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-      <div
-        class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-      >
-      </div>
-      <div class="mx-auto max-w-6xl">
-        <div class="mb-16 text-center">
-          <h2
-            class="font-display mb-4 text-4xl font-bold tracking-tight text-balance md:text-5xl lg:text-6xl"
-          >
-            {copy.comparison.heading}{' '}
-            <span
-              class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent"
-              >{copy.comparison.headingAccent}</span
-            >
-          </h2>
-          <p
-            class="text-muted-foreground mx-auto max-w-2xl text-xl text-balance"
-          >
-            {copy.comparison.body}
-          </p>
+          <ServiceBlockquote>
+            {copy.leadership.quoteBefore}{' '}<span class="text-accent"
+              >{copy.leadership.quoteAccent}</span
+            >{' '}{copy.leadership.quoteAfter}
+          </ServiceBlockquote>
         </div>
         <div
-          class="border-border/50 bg-background/40 relative grid gap-0 overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-xl md:grid-cols-2"
+          class="via-primary/20 absolute bottom-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
         >
-          <!-- Center Arrow (Desktop) -->
+        </div>
+      </section>
+    </EditSection>
+    <EditSection record="service-managed-it" section="strategy">
+      <!-- Technology Leadership -->
+      <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+        <div class="mx-auto max-w-7xl">
+          <div class="mb-16 text-center">
+            <h2
+              class="font-display mb-4 text-3xl font-bold tracking-tight md:text-4xl"
+            >
+              {copy.strategy.heading}{' '}<span
+                class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent"
+                >{copy.strategy.headingAccent}</span
+              >
+            </h2>
+            <p class="text-muted-foreground mx-auto max-w-2xl text-xl">
+              {copy.strategy.body}
+            </p>
+          </div>
+          <FeatureCarousel client:visible features={strategicFeatures} />
+        </div>
+      </section>
+    </EditSection>
+    <EditSection record="service-managed-it" section="comparison">
+      <!-- The Shift: Before/After Contrast Section -->
+      <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+        <div
+          class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
+        >
+        </div>
+        <div class="mx-auto max-w-6xl">
+          <div class="mb-16 text-center">
+            <h2
+              class="font-display mb-4 text-4xl font-bold tracking-tight text-balance md:text-5xl lg:text-6xl"
+            >
+              {copy.comparison.heading}{' '}
+              <span
+                class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent"
+                >{copy.comparison.headingAccent}</span
+              >
+            </h2>
+            <p
+              class="text-muted-foreground mx-auto max-w-2xl text-xl text-balance"
+            >
+              {copy.comparison.body}
+            </p>
+          </div>
           <div
-            class="absolute top-1/2 left-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center md:flex"
+            class="border-border/50 bg-background/40 relative grid gap-0 overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-xl md:grid-cols-2"
           >
+            <!-- Center Arrow (Desktop) -->
             <div
-              class="border-border/50 bg-background relative flex h-14 w-14 items-center justify-center rounded-full border shadow-xl"
+              class="absolute top-1/2 left-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center md:flex"
             >
               <div
-                class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full"
+                class="border-border/50 bg-background relative flex h-14 w-14 items-center justify-center rounded-full border shadow-xl"
               >
-                <PiArrowRight
-                  className="text-primary h-5 w-5"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-          </div>
-          <!-- Left: What You Stop Worrying About -->
-          <div class="bg-muted/30 relative p-8 md:p-12 dark:bg-white/[0.02]">
-            <div
-              class="from-destructive/10 pointer-events-none absolute inset-0 bg-linear-to-br via-transparent to-transparent"
-            >
-            </div>
-            <div
-              class="pointer-events-none absolute inset-0 opacity-[0.02]"
-              style="background-image: repeating-linear-gradient(45deg, #000 0, #000 1px, transparent 0, transparent 50%); background-size: 10px 10px;"
-            >
-            </div>
-            <div class="relative z-10">
-              <div class="mb-10 flex items-center gap-4">
                 <div
-                  class="bg-destructive/10 border-destructive/20 flex h-12 w-12 items-center justify-center rounded-xl border"
+                  class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full"
                 >
-                  <PiMonitor
-                    className="text-destructive h-6 w-6"
+                  <PiArrowRight
+                    className="text-primary h-5 w-5"
                     aria-hidden="true"
                   />
                 </div>
-                <h3
-                  class="font-display text-foreground/80 text-2xl font-bold tracking-tight"
-                >
-                  {copy.comparison.beforeHeading}
-                </h3>
               </div>
-              <ul class="space-y-6">
-                {
-                  [
-                    {
-                      icon: PiClock,
-                      text: copy.comparison.before.item3amAlertsWakingYourTeamForServer.text,
-                    },
-                    {
-                      icon: PiShieldCheck,
-                      text: copy.comparison.before.patchCyclesSlippingAndCreatingSecurityGaps.text,
-                    },
-                    {
-                      icon: PiLightning,
-                      text: copy.comparison.before.unexpectedHardwareFailuresDisruptingOperations.text,
-                    },
-                    {
-                      icon: PiMonitor,
-                      text: copy.comparison.before.shadowItAndUnmanagedEndpoints.text,
-                    },
-                    {
-                      icon: PiUsersThree,
-                      text: copy.comparison.before.recruitingAndRetainingSpecializedItTalent.text,
-                    },
-                    {
-                      icon: PiTrendUp,
-                      text: copy.comparison.before.unpredictableCapitalExpensesForInfrastructure.text,
-                    },
-                  ].map(({ icon: Icon, text }) => (
-                    <li class="group flex items-start gap-4 transition-all duration-300 hover:translate-x-1">
-                      <div class="bg-destructive/10 border-destructive/20 group-hover:bg-destructive/20 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors">
-                        <Icon
-                          className="text-destructive/80 h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <span class="text-muted-foreground group-hover:text-foreground leading-relaxed transition-colors">
-                        {text}
-                      </span>
-                    </li>
-                  ))
-                }
-              </ul>
             </div>
-          </div>
-          <!-- Right: The BDK Way -->
-          <div
-            class="bg-card border-border/50 relative overflow-hidden border-t p-8 md:border-t-0 md:border-l md:p-12"
-          >
-            <div
-              class="from-primary/10 pointer-events-none absolute inset-0 bg-linear-to-br via-transparent to-transparent"
-            >
-            </div>
-            <div
-              class="bg-primary/20 pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-50 blur-3xl"
-            >
-            </div>
-            <div class="relative z-10">
-              <div class="mb-10 flex items-center gap-4">
-                <div
-                  class="bg-primary/20 border-primary/30 flex h-12 w-12 items-center justify-center rounded-xl border shadow-[0_0_15px_rgba(var(--color-primary),0.3)]"
-                >
-                  <PiCheckCircle
-                    className="text-primary h-6 w-6"
-                    aria-hidden="true"
-                  />
+            <!-- Left: What You Stop Worrying About -->
+            <div class="bg-muted/30 relative p-8 md:p-12 dark:bg-white/[0.02]">
+              <div
+                class="from-destructive/10 pointer-events-none absolute inset-0 bg-linear-to-br via-transparent to-transparent"
+              >
+              </div>
+              <div
+                class="pointer-events-none absolute inset-0 opacity-[0.02]"
+                style="background-image: repeating-linear-gradient(45deg, #000 0, #000 1px, transparent 0, transparent 50%); background-size: 10px 10px;"
+              >
+              </div>
+              <div class="relative z-10">
+                <div class="mb-10 flex items-center gap-4">
+                  <div
+                    class="bg-destructive/10 border-destructive/20 flex h-12 w-12 items-center justify-center rounded-xl border"
+                  >
+                    <PiMonitor
+                      className="text-destructive h-6 w-6"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3
+                    class="font-display text-foreground/80 text-2xl font-bold tracking-tight"
+                  >
+                    {copy.comparison.beforeHeading}
+                  </h3>
                 </div>
-                <h3
-                  class="font-display text-foreground text-2xl font-bold tracking-tight"
-                >
-                  {copy.comparison.afterHeading}
-                </h3>
-              </div>
-              <ul class="space-y-6">
-                {
-                  [
-                    {
-                      icon: PiHeadphones,
-                      text: copy.comparison.after.item247NocCoverageWithSub15.text,
-                    },
-                    {
-                      icon: PiShieldCheck,
-                      text: copy.comparison.after.automatedPatchManagementWith99Compliance.text,
-                    },
-                    {
-                      icon: PiLightning,
-                      text: copy.comparison.after.predictiveFailureDetectionBeforeImpactOccurs.text,
-                    },
-                    {
-                      icon: PiMonitor,
-                      text: copy.comparison.after.completeAssetVisibilityAcrossEveryEndpoint.text,
-                    },
-                    {
-                      icon: PiUsersThree,
-                      text: copy.comparison.after.dedicatedSeniorEngineersWhoKnowYourEnvironment.text,
-                    },
-                    {
-                      icon: PiTrendUp,
-                      text: copy.comparison.after.flatFeeModelPredictableMonthlyItSpend.text,
-                    },
-                  ].map(({ icon: Icon, text }) => (
-                    <li class="group flex items-start gap-4 transition-all duration-300 hover:translate-x-1">
-                      <div class="bg-primary/15 border-primary/30 group-hover:bg-primary/25 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border shadow-none transition-all group-hover:shadow-[0_0_10px_rgba(var(--color-primary),0.2)]">
-                        <Icon
-                          className="text-primary h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div class="min-w-0 flex-1">
-                        <span class="text-foreground leading-relaxed font-medium">
+                <ul class="space-y-6">
+                  {
+                    [
+                      {
+                        icon: PiClock,
+                        text: copy.comparison.before
+                          .item3amAlertsWakingYourTeamForServer.text,
+                      },
+                      {
+                        icon: PiShieldCheck,
+                        text: copy.comparison.before
+                          .patchCyclesSlippingAndCreatingSecurityGaps.text,
+                      },
+                      {
+                        icon: PiLightning,
+                        text: copy.comparison.before
+                          .unexpectedHardwareFailuresDisruptingOperations.text,
+                      },
+                      {
+                        icon: PiMonitor,
+                        text: copy.comparison.before
+                          .shadowItAndUnmanagedEndpoints.text,
+                      },
+                      {
+                        icon: PiUsersThree,
+                        text: copy.comparison.before
+                          .recruitingAndRetainingSpecializedItTalent.text,
+                      },
+                      {
+                        icon: PiTrendUp,
+                        text: copy.comparison.before
+                          .unpredictableCapitalExpensesForInfrastructure.text,
+                      },
+                    ].map(({ icon: Icon, text }) => (
+                      <li class="group flex items-start gap-4 transition-all duration-300 hover:translate-x-1">
+                        <div class="bg-destructive/10 border-destructive/20 group-hover:bg-destructive/20 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors">
+                          <Icon
+                            className="text-destructive/80 h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <span class="text-muted-foreground group-hover:text-foreground leading-relaxed transition-colors">
                           {text}
                         </span>
-                      </div>
-                    </li>
-                  ))
-                }
-              </ul>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+            </div>
+            <!-- Right: The BDK Way -->
+            <div
+              class="bg-card border-border/50 relative overflow-hidden border-t p-8 md:border-t-0 md:border-l md:p-12"
+            >
+              <div
+                class="from-primary/10 pointer-events-none absolute inset-0 bg-linear-to-br via-transparent to-transparent"
+              >
+              </div>
+              <div
+                class="bg-primary/20 pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-50 blur-3xl"
+              >
+              </div>
+              <div class="relative z-10">
+                <div class="mb-10 flex items-center gap-4">
+                  <div
+                    class="bg-primary/20 border-primary/30 flex h-12 w-12 items-center justify-center rounded-xl border shadow-[0_0_15px_rgba(var(--color-primary),0.3)]"
+                  >
+                    <PiCheckCircle
+                      className="text-primary h-6 w-6"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3
+                    class="font-display text-foreground text-2xl font-bold tracking-tight"
+                  >
+                    {copy.comparison.afterHeading}
+                  </h3>
+                </div>
+                <ul class="space-y-6">
+                  {
+                    [
+                      {
+                        icon: PiHeadphones,
+                        text: copy.comparison.after.item247NocCoverageWithSub15
+                          .text,
+                      },
+                      {
+                        icon: PiShieldCheck,
+                        text: copy.comparison.after
+                          .automatedPatchManagementWith99Compliance.text,
+                      },
+                      {
+                        icon: PiLightning,
+                        text: copy.comparison.after
+                          .predictiveFailureDetectionBeforeImpactOccurs.text,
+                      },
+                      {
+                        icon: PiMonitor,
+                        text: copy.comparison.after
+                          .completeAssetVisibilityAcrossEveryEndpoint.text,
+                      },
+                      {
+                        icon: PiUsersThree,
+                        text: copy.comparison.after
+                          .dedicatedSeniorEngineersWhoKnowYourEnvironment.text,
+                      },
+                      {
+                        icon: PiTrendUp,
+                        text: copy.comparison.after
+                          .flatFeeModelPredictableMonthlyItSpend.text,
+                      },
+                    ].map(({ icon: Icon, text }) => (
+                      <li class="group flex items-start gap-4 transition-all duration-300 hover:translate-x-1">
+                        <div class="bg-primary/15 border-primary/30 group-hover:bg-primary/25 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border shadow-none transition-all group-hover:shadow-[0_0_10px_rgba(var(--color-primary),0.2)]">
+                          <Icon
+                            className="text-primary h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <span class="text-foreground leading-relaxed font-medium">
+                            {text}
+                          </span>
+                        </div>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
     </EditSection>
-
-    {
-      relatedServices.length > 0 && (
-        <EditSection record="service-managed-it" section="relatedServices" also={['relatedServicesHeading']}>
-        <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-          <div
-            class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-          >
-          </div>
-          <div class="mx-auto max-w-7xl">
-            {relatedHeading && (
-              <h2 class="text-foreground mb-12 text-center text-3xl font-bold tracking-tight">
-                {relatedHeading}
-              </h2>
-            )}
-            <ul class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {relatedServices.map((item) => (
-                <li class="border-border/60 flex flex-col items-start gap-4 border-t pt-6">
-                  <CTAButton href={item.href} variant="outline" size="default" icon="arrow">
-                    {item.label}
-                  </CTAButton>
-                  {item.description && (
-                    <p class="text-muted-foreground leading-relaxed">
-                      {item.description}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-        </EditSection>
-      )
-    }
 
     {
       faqs.length > 0 && (
-        <EditSection record="service-managed-it" section="faqs" also={['faqHeading']}>
-        <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
-          <div
-            class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-          >
-          </div>
-          <div class="mx-auto max-w-5xl">
-            <h2 class="text-foreground mb-12 text-center text-3xl font-bold">
-              {copy.faqHeading}
-            </h2>
-            <div>
-              <TechnicalFAQ client:visible faqs={faqs} />
+        <EditSection
+          record="service-managed-it"
+          section="faqs"
+          also={['faqHeading']}
+        >
+          <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+            <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+            <div class="mx-auto max-w-5xl">
+              <h2 class="text-foreground mb-12 text-center text-3xl font-bold">
+                {copy.faqHeading}
+              </h2>
+              <div>
+                <TechnicalFAQ client:visible faqs={faqs} />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
         </EditSection>
       )
     }
 
     <EditSection record="service-managed-it" section="metrics">
-    <div class="relative">
-      <div
-        class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-      >
+      <div class="relative">
+        <div
+          class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
+        >
+        </div>
+        <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
       </div>
-      <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
-    </div>
     </EditSection>
 
     <EditSection record="service-managed-it" section="cta">
-    <!-- CTA -->
-    <div class="relative">
-      <div
-        class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
-      >
+      <!-- CTA -->
+      <div class="relative">
+        <div
+          class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
+        >
+        </div>
+        <CTASection client:visible copy={settings.cta} {...copy.cta} />
       </div>
-      <CTASection
-        client:visible
-        copy={settings.cta}
-        {...copy.cta}
-      />
-    </div>
     </EditSection>
   </main>
   <Footer reader={reader} contentContext={contentContext} />

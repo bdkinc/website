@@ -154,8 +154,17 @@ export async function getConceptAContentAliasTarget(reader: Pick<ContentReader, 
   return published ? target : undefined;
 }
 
+interface RedirectOptions {
+  /** Runtime only: report and omit invalid redirects instead of throwing. */
+  onInvalid?: (error: Error, sourceOrPair: string) => void;
+}
+
 /** Validate public aliases without adding routes or flattening their direct targets. */
-export function parseRedirects(lines: readonly string[], publicPaths: Iterable<string>, reservedPaths: Iterable<string> = [], assetPaths: Iterable<string> = [], inventory: RouteInventory = 'default'): Map<string, string> {
+export function parseRedirects(lines: readonly string[], publicPaths: Iterable<string>, reservedPaths: Iterable<string> = [], assetPaths: Iterable<string> = [], inventory: RouteInventory = 'default', { onInvalid }: RedirectOptions = {}): Map<string, string> {
+  function invalid(error: Error, sourceOrPair: string): void {
+    if (!onInvalid) throw error;
+    onInvalid(error, sourceOrPair);
+  }
   const assets = new Set(Array.from(assetPaths, path => path.replace(/\/+$/, '') || '/'));
   function normalize(value: string): string {
     const path = value.trim().replace(/\/+$/, '') || (value.trim() === '/' ? '/' : '');
@@ -171,29 +180,42 @@ export function parseRedirects(lines: readonly string[], publicPaths: Iterable<s
   const reserved = new Set(Array.from(reservedPaths, path => path.replace(/\/+$/, '') || '/'));
   const redirects = new Map<string, string>();
   for (const line of lines) {
-    const parts = line.split('->');
-    if (parts.length !== 2) throw new Error(`Invalid redirect pair: ${line}`);
-    const source = normalize(parts[0]);
-    const target = normalize(parts[1]);
-    if (source === target) throw new Error(`Self redirect: ${source}`);
-    if (redirects.has(source)) throw new Error(`Duplicate redirect source: ${source}`);
-    // Concept A owns these source paths before their posts are published; that does not make them targets.
-    if (canonical.has(source) || (inventory === 'concept-a' && conceptARootBlogPaths.has(source)))
-      throw new Error(`Redirect source is a public path: ${source}`);
-    if (reserved.has(source)) throw new Error(`Redirect source is a reserved alias: ${source}`);
-    redirects.set(source, target);
+    try {
+      const parts = line.split('->');
+      if (parts.length !== 2) throw new Error(`Invalid redirect pair: ${line}`);
+      const source = normalize(parts[0]);
+      const target = normalize(parts[1]);
+      if (source === target) throw new Error(`Self redirect: ${source}`);
+      if (redirects.has(source)) throw new Error(`Duplicate redirect source: ${source}`);
+      // Concept A owns these source paths before their posts are published; that does not make them targets.
+      if (canonical.has(source) || (inventory === 'concept-a' && conceptARootBlogPaths.has(source)))
+        throw new Error(`Redirect source is a public path: ${source}`);
+      if (reserved.has(source)) throw new Error(`Redirect source is a reserved alias: ${source}`);
+      redirects.set(source, target);
+    } catch (error) {
+      if (!(error instanceof Error)) throw error;
+      invalid(error, line);
+    }
   }
+  // Resolve chains against the full graph so every alias leading to a loop or stale target is dropped.
+  const invalidSources: string[] = [];
   for (const source of redirects.keys()) {
     const seen = new Set<string>();
     let target = source;
-    while (redirects.has(target)) {
-      if (seen.has(target)) throw new Error(`Redirect loop: ${source}`);
+    while (redirects.has(target) && !seen.has(target)) {
       seen.add(target);
       target = redirects.get(target)!;
     }
     const reservedTarget = reserved.has(target) && (!conceptAContentAliases.has(target) || canonical.has(conceptAAliases[target]));
-    if (!canonical.has(target) && !reservedTarget) throw new Error(`Redirect target is not a public path: ${target}`);
+    const error = seen.has(target) ? new Error(`Redirect loop: ${source}`)
+      : !canonical.has(target) && !reservedTarget ? new Error(`Redirect target is not a public path: ${target}`)
+      : undefined;
+    if (error) {
+      invalid(error, source);
+      invalidSources.push(source);
+    }
   }
+  for (const source of invalidSources) redirects.delete(source);
   return redirects;
 }
 

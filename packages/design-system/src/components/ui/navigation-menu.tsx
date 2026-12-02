@@ -53,11 +53,14 @@ const styles = stylex.create({
     fontWeight: 500,
     backgroundColor: {
       default: 'transparent',
-      [hover]: { default: 'transparent', ':hover': 'var(--accent)' },
+      [hover]: {
+        default: 'transparent',
+        ':hover': 'color-mix(in oklab, var(--primary) 10%, transparent)',
+      },
     },
     color: {
       default: 'inherit',
-      [hover]: { default: 'inherit', ':hover': 'var(--accent-foreground)' },
+      [hover]: { default: 'inherit', ':hover': 'var(--foreground)' },
       '[aria-current="page"]': 'var(--primary)',
     },
     boxShadow: {

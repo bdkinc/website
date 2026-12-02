@@ -98,7 +98,7 @@ const keyBenefits = [
   <script
     type="application/ld+json"
     is:inline
-    set:html={JSON.stringify(breadcrumbSchema)}
+    set:html={serializeSchema(breadcrumbSchema)}
   />
   {
     faqs.length > 0 && (
@@ -290,7 +290,7 @@ const keyBenefits = [
               >
                 <div class="mb-2">
                   <span
-                    class={`font-mono text-[10px] font-bold tracking-widest ${idx === 0 ? 'text-primary' : 'text-secondary'} uppercase`}
+                    class={`font-mono text-[10px] font-bold tracking-widest ${idx === 0 ? 'text-primary' : 'text-secondary'}`}
                   >
                     {column.phaseLabel}
                   </span>

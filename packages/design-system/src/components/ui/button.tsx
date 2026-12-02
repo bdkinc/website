@@ -84,7 +84,7 @@ const styles = stylex.create({
     },
     color: {
       default: 'inherit',
-      [hover]: { default: 'inherit', ':hover': 'var(--accent-foreground)' },
+      [hover]: { default: 'inherit', ':hover': 'var(--foreground)' },
     },
   },
   link: {

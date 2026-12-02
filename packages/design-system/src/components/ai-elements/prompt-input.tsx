@@ -4,11 +4,39 @@ import * as stylex from '@stylexjs/stylex';
 import type { StyleXStyles } from '@stylexjs/stylex';
 import { cn } from '../../lib/cn';
 import { Button } from '../ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '../ui/command';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '../ui/hover-card';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '../ui/input-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from '../ui/command';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '../ui/hover-card';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from '../ui/input-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
 import type { ChatStatus, FileUIPart } from 'ai';
 import {
   PiImage,
@@ -89,17 +117,13 @@ const styles = stylex.create({
     transitionProperty: transitionInteractive,
     transitionDuration: '150ms',
     transitionTimingFunction: 'cubic-bezier(.4, 0, .2, 1)',
-    // Replaces `hover:bg-accent hover:text-accent-foreground
-    // dark:hover:bg-accent/50`: the shared ghost token already encodes that
-    // exact pair (light `var(--accent)`, dark `accent/50`), so the hover
-    // colors stay in sync with the Button ghost variant by construction.
     backgroundColor: {
       default: null,
       [hoverMedia]: { default: null, ':hover': 'var(--button-ghost-hover)' },
     },
     color: {
       default: null,
-      [hoverMedia]: { default: null, ':hover': 'var(--accent-foreground)' },
+      [hoverMedia]: { default: null, ':hover': 'var(--foreground)' },
     },
     // Replaces the legacy `group` / `group-hover:` pair: the parent drives
     // `--attach-reveal` on its own hover and the children read it back.
@@ -228,8 +252,8 @@ const styles = stylex.create({
     transitionTimingFunction: 'cubic-bezier(.4, 0, .2, 1)',
   },
   speechListening: {
-    backgroundColor: 'var(--accent)',
-    color: 'var(--accent-foreground)',
+    backgroundColor: 'color-mix(in oklab, var(--primary) 22%, transparent)',
+    color: 'var(--foreground)',
     animationName: pulseKeyframes,
     animationDuration: '2s',
     animationTimingFunction: 'cubic-bezier(.4, 0, .6, 1)',
@@ -253,8 +277,11 @@ const styles = stylex.create({
     borderStyle: 'none',
     backgroundColor: {
       default: 'transparent',
-      [hoverMedia]: { default: 'transparent', ':hover': 'var(--accent)' },
-      '[aria-expanded="true"]': 'var(--accent)',
+      [hoverMedia]: {
+        default: 'transparent',
+        ':hover': 'var(--button-ghost-hover)',
+      },
+      '[aria-expanded="true"]': 'var(--button-ghost-hover)',
     },
     fontWeight: 500,
     // `shadow-none` also removed the primitive focus ring; both conditions
@@ -285,7 +312,7 @@ const styles = stylex.create({
     lineHeight: '1rem',
     backgroundColor: {
       default: null,
-      [hoverMedia]: { default: null, ':hover': 'var(--accent)' },
+      [hoverMedia]: { default: null, ':hover': 'var(--button-ghost-hover)' },
     },
   },
   icon10: { width: 10, height: 10 },
