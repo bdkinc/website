@@ -6,6 +6,28 @@ export function matchPath(pathname: string): string {
   return pathname.replace(/\/+$/, '') || '/';
 }
 
+/**
+ * Route-match path and `#fragment` of an internal link: a site-relative href, or an absolute
+ * URL on bdkinc.com / www.bdkinc.com / a supplied same-site host. External URLs return
+ * undefined so they never match site pages. Only for comparison; render the original href.
+ */
+export function internalHrefParts(
+  href: string,
+  sameSiteHosts: readonly (string | undefined)[] = []
+): { path: string; hash: string } | undefined {
+  let url: URL;
+  try {
+    url = new URL(href.trim(), SITE_ORIGIN);
+  } catch {
+    return undefined;
+  }
+  const hosts = new Set(['bdkinc.com', 'www.bdkinc.com']);
+  for (const host of sameSiteHosts) if (host) hosts.add(host.toLowerCase());
+  if (!/^https?:$/.test(url.protocol) || !hosts.has(url.hostname))
+    return undefined;
+  return { path: matchPath(url.pathname), hash: url.hash };
+}
+
 export function slashPagePath(pathname: string): string {
   const path = matchPath(pathname);
   return path === '/' ? path : `${path}/`;

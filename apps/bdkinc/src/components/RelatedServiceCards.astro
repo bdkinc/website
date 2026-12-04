@@ -22,7 +22,7 @@ import {
   PiUsersThree,
 } from 'react-icons/pi';
 import { TechCard, TechCardGrid } from '@/components/TechCard';
-import { matchPath } from '@/lib/public-url';
+import { internalHrefParts } from '@/lib/public-url';
 
 interface Props {
   heading?: string;
@@ -41,10 +41,12 @@ const accentSize =
   words.length >= 5 ? (words.at(-2) === '&' ? 3 : 2) : 1;
 const accent = words.splice(-accentSize).join(' ');
 const lead = words.join(' ');
+const sameSiteHosts = [Astro.url.hostname, Astro.site?.hostname];
 // Lookup keys keep the fragment so an in-page anchor (Careers) can differ from its page.
+// External URLs keep their full href, which never collides with a site path key.
 const iconKey = (href: string) => {
-  const [path, fragment] = href.trim().split('#');
-  return `${matchPath(path)}${fragment ? `#${fragment}` : ''}`;
+  const parts = internalHrefParts(href, sameSiteHosts);
+  return parts ? `${parts.path}${parts.hash}` : href.trim();
 };
 const icons: Record<string, IconType> = {
   [iconKey(conceptAPagePaths['unlimited-help-desk'])]: PiHeadset,

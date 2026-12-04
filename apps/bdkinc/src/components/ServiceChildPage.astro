@@ -5,7 +5,11 @@ import { cn } from '@bdkinc/design-system';
 import type { IconType } from 'react-icons';
 import { PiArrowLeft, PiCheckCircle } from 'react-icons/pi';
 import { createAppContentReader, type ContentProps } from '@/lib/content';
-import { matchPath, slashPagePath } from '@/lib/public-url';
+import {
+  internalHrefParts,
+  matchPath,
+  slashPagePath,
+} from '@/lib/public-url';
 import type { iconMap } from '@/lib/icons';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
@@ -153,13 +157,15 @@ const DetailIcon = detailIcon ?? Icon;
 const benefitsHeading = splitHeading(copy.benefits?.heading);
 const benefits = listItems(copy.benefits);
 
-// Siblings come from the parent page; exclude the current public page even in preview.
+// Siblings come from the parent page; exclude the current public page even in preview,
+// including absolute same-site URLs. External hosts are never treated as this page.
 const currentPath = matchPath(conceptAPagePaths[pageKey]);
+const sameSiteHosts = [Astro.url.hostname, Astro.site?.hostname];
 const relatedServices = (parentPage.relatedServices ?? []).filter(
   (item) =>
     item.label.trim() &&
     item.href.trim() &&
-    matchPath(item.href.trim()) !== currentPath
+    internalHrefParts(item.href, sameSiteHosts)?.path !== currentPath
 );
 const section = 'relative px-4 py-12 sm:px-6 md:py-16 lg:px-8';
 const heading =
