@@ -1,0 +1,141 @@
+{
+  "key": "service-ibm-watsonx",
+  "kind": "page",
+  "title": "IBM watsonx",
+  "fields": {
+    "hero": {
+      "type": "group",
+      "label": "Hero introduction",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Introduction" }
+      }
+    },
+    "intro": {
+      "type": "group",
+      "label": "Overview",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" }
+      }
+    },
+    "features": {
+      "type": "group",
+      "label": "IBM watsonx and AI products",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "items": {
+          "type": "group",
+          "label": "Items",
+          "fields": {
+            "watsonxAi": {
+              "type": "group",
+              "label": "watsonx.ai",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "watsonxData": {
+              "type": "group",
+              "label": "watsonx.data",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "watsonxGovernance": {
+              "type": "group",
+              "label": "watsonx.governance",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "watsonxOrchestrate": {
+              "type": "group",
+              "label": "watsonx Orchestrate",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "type": "group",
+      "label": "IBM Power and ERP integration",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" }
+      }
+    },
+    "cta": {
+      "type": "group",
+      "label": "Closing call to action",
+      "fields": {
+        "title": { "type": "text", "label": "Title" },
+        "description": { "type": "textarea", "label": "Description" },
+        "buttonText": { "type": "text", "label": "Button label" },
+        "buttonHref": { "type": "url", "label": "Button destination" }
+      }
+    },
+    "seo": {
+      "type": "group",
+      "label": "Search and sharing",
+      "fields": {
+        "title": { "type": "text", "label": "Title" },
+        "description": { "type": "textarea", "label": "Description" },
+        "ogDescription": { "type": "textarea", "label": "Social sharing description" }
+      }
+    }
+  },
+  "defaults": {
+    "hero": {
+      "heading": "IBM watsonx",
+      "body": "Use IBM watsonx and IBM AI products to build generative AI applications, govern enterprise data and models, and automate repetitive workflows."
+    },
+    "intro": {
+      "heading": "Start with a business workflow worth improving",
+      "body": "BDK helps you choose a practical use case, like finding answers in internal documents or routing routine ERP requests. We identify the data and permissions it needs and define how to measure results before expanding the rollout."
+    },
+    "features": {
+      "heading": "IBM watsonx and AI products",
+      "items": {
+        "watsonxAi": {
+          "title": "watsonx.ai: enterprise generative AI",
+          "body": "Select and evaluate foundation models for tasks such as enterprise search, summarization, and document processing. Test outputs against real examples before releasing them to users."
+        },
+        "watsonxData": {
+          "title": "watsonx.data: governed lakehouse",
+          "body": "Make approved data available to analytics and AI through an open lakehouse, with controls for who can access it and how it is used."
+        },
+        "watsonxGovernance": {
+          "title": "watsonx.governance: AI oversight",
+          "body": "Document AI policies, track models and their use cases for auditability, and monitor risks as applications move into production."
+        },
+        "watsonxOrchestrate": {
+          "title": "watsonx Orchestrate: workflow automation",
+          "body": "Connect tools to automate repeatable steps such as gathering information and routing requests, with human approvals where judgment is needed."
+        }
+      }
+    },
+    "detail": {
+      "heading": "Connect AI to IBM Power and ERP workflows",
+      "body": "BDK implements watsonx and integrates it with existing IBM Power applications and ERP systems. We map the data and interfaces the workflow needs, define where approvals belong, and verify the integration before rollout."
+    },
+    "cta": {
+      "title": "Choose your first watsonx use case",
+      "description": "Bring a workflow you'd like to improve. We'll work through the data, integrations, and controls it would take to pilot it.",
+      "buttonText": "Talk to BDK about watsonx",
+      "buttonHref": "/contact-us/"
+    },
+    "seo": {
+      "title": "IBM watsonx and IBM AI Implementation | BDKinc",
+      "description": "Implement IBM watsonx for enterprise generative AI, governed data, and workflow automation. Integrate with IBM Power and ERP systems.",
+      "ogDescription": "Explore IBM watsonx products and BDK's implementation and integration services."
+    }
+  }
+}

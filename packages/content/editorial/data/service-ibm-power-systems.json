@@ -1,0 +1,141 @@
+{
+  "key": "service-ibm-power-systems",
+  "kind": "page",
+  "title": "IBM Power",
+  "fields": {
+    "hero": {
+      "type": "group",
+      "label": "Hero introduction",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Introduction" }
+      }
+    },
+    "intro": {
+      "type": "group",
+      "label": "Overview",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" }
+      }
+    },
+    "features": {
+      "type": "group",
+      "label": "IBM Power services",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "items": {
+          "type": "group",
+          "label": "Items",
+          "fields": {
+            "sizing": {
+              "type": "group",
+              "label": "Workload sizing",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "migration": {
+              "type": "group",
+              "label": "Migration planning",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "managedOperations": {
+              "type": "group",
+              "label": "Managed IBM Power operations",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "availabilityRecovery": {
+              "type": "group",
+              "label": "High availability and disaster recovery",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "type": "group",
+      "label": "Deployment options",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" }
+      }
+    },
+    "cta": {
+      "type": "group",
+      "label": "Closing call to action",
+      "fields": {
+        "title": { "type": "text", "label": "Title" },
+        "description": { "type": "textarea", "label": "Description" },
+        "buttonText": { "type": "text", "label": "Button label" },
+        "buttonHref": { "type": "url", "label": "Button destination" }
+      }
+    },
+    "seo": {
+      "type": "group",
+      "label": "Search and sharing",
+      "fields": {
+        "title": { "type": "text", "label": "Title" },
+        "description": { "type": "textarea", "label": "Description" },
+        "ogDescription": { "type": "textarea", "label": "Social sharing description" }
+      }
+    }
+  },
+  "defaults": {
+    "hero": {
+      "heading": "IBM Power",
+      "body": "Run IBM i, Linux, and AIX workloads on-premises, in BDK Cloud, or in IBM Power Virtual Server (PowerVS), with BDK support from sizing through daily operations."
+    },
+    "intro": {
+      "heading": "Keep critical applications running as your Power environment changes",
+      "body": "Whether you're replacing hardware or planning a move to the cloud, BDK starts with the applications your business depends on. We assess their capacity, dependencies, and recovery needs before recommending where they should run and how to move them."
+    },
+    "features": {
+      "heading": "IBM Power services",
+      "items": {
+        "sizing": {
+          "title": "Workload sizing",
+          "body": "Review CPU, memory, and storage usage to size partitions for current demand, peak periods, and expected growth."
+        },
+        "migration": {
+          "title": "Migration planning and execution",
+          "body": "Check application and operating system compatibility, plan the cutover and rollback, and validate critical workloads after the move."
+        },
+        "managedOperations": {
+          "title": "24/7 managed IBM Power operations",
+          "body": "BDK monitors the environment around the clock and handles day-to-day administration, operating system updates, and IBM i Program Temporary Fixes (PTFs)."
+        },
+        "availabilityRecovery": {
+          "title": "High availability and disaster recovery",
+          "body": "Set recovery time and data-loss targets, then design replication, backups, and failover around them. Test recovery before you need it."
+        }
+      }
+    },
+    "detail": {
+      "heading": "Choose where your workloads run",
+      "body": "Keep IBM Power on-premises where local dependencies call for it, host in BDK Cloud, or use IBM PowerVS for Power infrastructure in IBM Cloud. BDK helps compare the options against your connectivity, operating, and recovery needs."
+    },
+    "cta": {
+      "title": "Plan your next IBM Power move",
+      "description": "Tell us what you run today and what needs to change. We'll help you scope the right environment and migration plan.",
+      "buttonText": "Talk to an IBM Power specialist",
+      "buttonHref": "/contact-us/"
+    },
+    "seo": {
+      "title": "IBM Power Systems and Managed Services | BDKinc",
+      "description": "Plan, migrate, and manage IBM i, Linux, and AIX on IBM Power on-premises, in BDK Cloud, or in IBM PowerVS with BDK.",
+      "ogDescription": "Explore IBM Power hosting, migration, and 24/7 managed operations with BDK."
+    }
+  }
+}

@@ -597,6 +597,28 @@
         }
       }
     },
+    "relatedServicesHeading": { "type": "text", "label": "Related services section heading", "optional": true },
+    "relatedServices": {
+      "type": "list",
+      "label": "Related services (links below the introduction and in the related services section)",
+      "itemLabel": "Sub-page Link",
+      "optional": true,
+      "fields": {
+        "label": {
+          "type": "text",
+          "label": "Button label"
+        },
+        "href": {
+          "type": "url",
+          "label": "Button destination"
+        },
+        "description": {
+          "type": "textarea",
+          "label": "Description (related services section)",
+          "optional": true
+        }
+      }
+    },
     "seo": {
       "type": "group",
       "label": "Search and sharing",
@@ -789,6 +811,24 @@
         }
       }
     },
+    "relatedServicesHeading": "Explore IBM Solutions",
+    "relatedServices": [
+      {
+        "label": "IBM Power",
+        "href": "/ibm-power-servers/ibm-solutions/ibm-power/",
+        "description": "IBM i, Linux, and AIX workloads hosted in BDK Cloud or IBM PowerVS."
+      },
+      {
+        "label": "IBM Storage",
+        "href": "/ibm-power-servers/ibm-solutions/ibm-storage/",
+        "description": "High-performance, cyber-resilient IBM FlashSystem SANs built for mission-critical data."
+      },
+      {
+        "label": "IBM watsonx",
+        "href": "/ibm-watsonx/",
+        "description": "Enterprise AI, data, and governance powered by IBM watsonx and IBM AI products."
+      }
+    ],
     "seo": {
       "title": "IBM Solutions: IBM Power Systems & IBM i Services | BDKinc",
       "description": "Modernize and manage IBM Power Systems and IBM i with BDK. Explore hosting, high availability, IBM FlashSystem storage, and IBM watsonx solutions."
