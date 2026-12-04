@@ -13,6 +13,30 @@ if (!defined('ABSPATH')) {
 
 add_action('init', 'bdk_content_register');
 
+// Let Yoast edit SEO for headless marketing pages without making them public in WordPress.
+add_filter('wpseo_accessible_post_types', function ($post_types) {
+    if (post_type_exists('bdk_page')) {
+        $post_types['bdk_page'] = 'bdk_page';
+    }
+    return $post_types;
+});
+// Yoast sets a default for public types only; preserve an explicit setting if present.
+add_filter('wpseo_enable_editor_features_bdk_page', function ($enabled) {
+    return $enabled ?? true;
+});
+
+// Already-provisioned sites need the same access as fresh installs. Run before Yoast's admin setup.
+add_action('plugins_loaded', function () {
+    $editor = get_role('editor');
+    if (!$editor) { return; }
+    if (!$editor->has_cap('upload_files')) {
+        $editor->add_cap('upload_files');
+    }
+    if (defined('WPSEO_VERSION') && !$editor->has_cap('wpseo_edit_advanced_metadata')) {
+        $editor->add_cap('wpseo_edit_advanced_metadata');
+    }
+});
+
 function bdk_content_register()
 {
     // One "Website" menu: Marketing pages is the parent; submenus follow registration order.
