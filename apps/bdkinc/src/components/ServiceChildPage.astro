@@ -1,5 +1,5 @@
 ---
-/** Shared static template for the Managed IT child pages at their production paths. */
+/** Shared static template for service child pages (Managed IT, IBM Solutions) at their production paths. */
 import { conceptAPagePaths } from '@bdkinc/content/routes';
 import { cn } from '@bdkinc/design-system';
 import type { IconType } from 'react-icons';
@@ -19,7 +19,22 @@ import { getNavigationData } from '@/lib/navigation-data';
 import { breadcrumbListSchema, serializeSchema } from '@/lib/schema';
 
 export type ServiceChildPageKey =
-  'unlimited-help-desk' | 'disaster-recovery-planning' | 'communications';
+  | 'unlimited-help-desk'
+  | 'disaster-recovery-planning'
+  | 'communications'
+  | 'service-ibm-power-systems'
+  | 'service-ibm-storage'
+  | 'service-ibm-watsonx';
+export type ServiceChildParentKey = 'service-managed-it' | 'service-ibm-power';
+
+// Developer-owned parent wiring: services-collection slug and fallback name.
+const parents = {
+  'service-managed-it': { slug: 'managed-it', fallbackName: 'Managed IT' },
+  'service-ibm-power': { slug: 'ibm-power', fallbackName: 'IBM Solutions' },
+} as const satisfies Record<
+  ServiceChildParentKey,
+  { slug: string; fallbackName: string }
+>;
 
 interface ChildItem {
   title: string;
@@ -51,6 +66,8 @@ interface ChildPageCopy {
 
 interface Props extends ContentProps {
   pageKey: ServiceChildPageKey;
+  /** Parent service page supplying the back link, breadcrumb and sibling links. */
+  parentKey?: ServiceChildParentKey;
   /** Developer-owned hero icon. */
   icon: IconType;
   /** Developer-owned `iconMap` keys keyed by `features.items` key; unknown keys fall back. */
@@ -63,6 +80,7 @@ interface Props extends ContentProps {
 
 const {
   pageKey,
+  parentKey = 'service-managed-it',
   icon: Icon,
   featureIcons = {},
   benefitIcons = {},
@@ -74,20 +92,21 @@ const {
 const reader = suppliedReader ?? createAppContentReader(contentContext);
 const [page, parentPage, settings] = await Promise.all([
   reader.getPage(pageKey),
-  reader.getPage('service-managed-it'),
+  reader.getPage(parentKey),
   reader.getSettings(),
 ]);
 const copy: ChildPageCopy = page;
 const { servicesData, recentPosts } = await getNavigationData(reader);
+const parent = parents[parentKey];
 const parentName =
-  servicesData.find((service) => service.slug === 'managed-it')?.title ??
-  'Managed IT';
-const parentHref = slashPagePath(conceptAPagePaths['service-managed-it']);
+  servicesData.find((service) => service.slug === parent.slug)?.title ??
+  parent.fallbackName;
+const parentHref = slashPagePath(conceptAPagePaths[parentKey]);
 const breadcrumb = breadcrumbListSchema(
   [
     { name: settings.navigation.home, item: conceptAPagePaths.home },
     { name: settings.navigation.services, item: conceptAPagePaths.services },
-    { name: parentName, item: conceptAPagePaths['service-managed-it'] },
+    { name: parentName, item: conceptAPagePaths[parentKey] },
     { name: copy.hero.heading.trim(), item: conceptAPagePaths[pageKey] },
   ],
   Astro.site?.origin ?? settings.organization.url
@@ -134,7 +153,7 @@ const DetailIcon = detailIcon ?? Icon;
 const benefitsHeading = splitHeading(copy.benefits?.heading);
 const benefits = listItems(copy.benefits);
 
-// Siblings come from Managed IT; exclude the current public page even in preview.
+// Siblings come from the parent page; exclude the current public page even in preview.
 const currentPath = matchPath(conceptAPagePaths[pageKey]);
 const relatedServices = (parentPage.relatedServices ?? []).filter(
   (item) =>
@@ -366,7 +385,7 @@ const gradientText =
     {
       relatedServices.length > 0 && (
         <EditSection
-          record="service-managed-it"
+          record={parentKey}
           section="relatedServices"
           also={['relatedServicesHeading']}
         >

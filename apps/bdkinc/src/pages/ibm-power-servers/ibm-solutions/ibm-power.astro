@@ -1,0 +1,20 @@
+---
+import { PiCloud, PiCpu } from 'react-icons/pi';
+import type { ContentProps } from '@/lib/content';
+import ServiceChildPage from '@/components/ServiceChildPage.astro';
+interface Props extends ContentProps {}
+---
+
+<ServiceChildPage
+  {...Astro.props}
+  pageKey="service-ibm-power-systems"
+  parentKey="service-ibm-power"
+  icon={PiCpu}
+  featureIcons={{
+    sizing: 'ChartLine',
+    migration: 'ArrowsLeftRight',
+    managedOperations: 'Activity',
+    availabilityRecovery: 'ArrowsClockwise',
+  }}
+  detailIcon={PiCloud}
+/>

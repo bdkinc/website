@@ -2,6 +2,7 @@
 import { createAppContentReader, type ContentProps } from '@/lib/content';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
+import RelatedServiceCards from '@/components/RelatedServiceCards.astro';
 import { getNavigationData } from '@/lib/navigation-data';
 import { iconMap } from '@/lib/icons';
 import ImpactMetricsSection from '@/components/ImpactMetricsSection.astro';
@@ -54,6 +55,12 @@ const metrics = [
   { ...copy.metrics.powerEngineers, icon: PiUsers },
 ];
 const faqs = copy.faqs;
+// Sub-page links are optional until the additive CMS migration runs: absent or blank
+// entries are omitted, never filled from source defaults.
+const relatedServices = (copy.relatedServices ?? []).filter(
+  (item) => item.label.trim() && item.href.trim()
+);
+const relatedHeading = copy.relatedServicesHeading?.trim() ?? '';
 const { breadcrumb: breadcrumbSchema, faq: faqSchema } = servicePageSchemas({
   serviceName: service.data.title,
   servicePath: conceptAPagePaths['service-ibm-power'],
@@ -202,6 +209,20 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    {
+      relatedServices.length > 0 && (
+        <EditSection
+          record="service-ibm-power"
+          section="relatedServices"
+          also={['relatedServicesHeading']}
+        >
+          <RelatedServiceCards
+            items={relatedServices}
+            heading={relatedHeading}
+          />
+        </EditSection>
+      )
+    }
     <EditSection record="service-ibm-power" section="infrastructure">
     <!-- Core Services -->
     <section class="px-4 py-24 sm:px-6 lg:px-8">
