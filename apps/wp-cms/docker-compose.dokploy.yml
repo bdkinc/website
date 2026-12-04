@@ -66,6 +66,16 @@ services:
       - path: .env
         required: false
     volumes: *wordpress-volumes
+    # Docker initializes an empty named volume as root:root; ensure www-data owns wp_uploads before Apache starts.
+    entrypoint:
+      - /bin/sh
+      - -eu
+      - -c
+      - |
+        mkdir -p /var/www/html/wp-content/uploads
+        find /var/www/html/wp-content/uploads \( ! -user www-data -o ! -group www-data \) -exec chown www-data:www-data {} +
+        chmod u+rwx /var/www/html/wp-content/uploads
+        exec docker-entrypoint.sh apache2-foreground
     labels:
       # Dokploy adds dokploy-network beside wp; pin Traefik to the network it can reach.
       - traefik.docker.network=dokploy-network
