@@ -1,7 +1,7 @@
 ---
 /**
  * Static shell for legacy production pages kept at their original paths
- * (team, community, public & private hosting, watsonx). Copy comes from each
+ * (team, community). Copy comes from each
  * page's own CMS record; the leaf renders its body sections into the default
  * slot and may replace the hero image through the `hero-media` slot.
  * No islands beyond the shared Navigation; Footer and CTA render as static HTML.
@@ -16,7 +16,7 @@ import EditSection from '@/components/preview/EditSection.astro';
 import { getNavigationData } from '@/lib/navigation-data';
 import { breadcrumbListSchema, serializeSchema } from '@/lib/schema';
 
-export type LegacyFixedPageKey = 'the-bdk-team' | 'bdk-in-the-community' | 'public-private-hosting' | 'ibm-watsonx';
+export type LegacyFixedPageKey = 'the-bdk-team' | 'bdk-in-the-community';
 
 export interface LegacyImage {
   src: string;

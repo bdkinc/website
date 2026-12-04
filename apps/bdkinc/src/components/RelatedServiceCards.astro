@@ -5,28 +5,62 @@ import type { IconType } from 'react-icons';
 import {
   PiArrowCounterClockwise,
   PiArrowRight,
+  PiArrowsLeftRight,
+  PiBrain,
+  PiBriefcase,
+  PiChartBar,
   PiChatsCircle,
+  PiCloud,
   PiCompass,
+  PiHandHeart,
+  PiHardDrives,
   PiHeadset,
+  PiMonitor,
   PiShieldCheck,
+  PiStack,
+  PiUsersThree,
 } from 'react-icons/pi';
 import { TechCard, TechCardGrid } from '@/components/TechCard';
 import { matchPath } from '@/lib/public-url';
 
 interface Props {
   heading?: string;
-  items: { label: string; href: string; description?: string }[];
+  items: {
+    label: string;
+    href: string;
+    description?: string;
+    /** Visible call to action; defaults to "Learn more". */
+    ctaLabel?: string;
+  }[];
 }
 const { heading, items } = Astro.props;
 const words = heading?.trim().split(/\s+/) ?? [];
-const accent = words.splice(words.length >= 5 ? -2 : -1).join(' ');
+// Long headings emphasize two words; the emphasis never starts on a bare "&".
+const accentSize =
+  words.length >= 5 ? (words.at(-2) === '&' ? 3 : 2) : 1;
+const accent = words.splice(-accentSize).join(' ');
 const lead = words.join(' ');
+// Lookup keys keep the fragment so an in-page anchor (Careers) can differ from its page.
+const iconKey = (href: string) => {
+  const [path, fragment] = href.trim().split('#');
+  return `${matchPath(path)}${fragment ? `#${fragment}` : ''}`;
+};
 const icons: Record<string, IconType> = {
-  [matchPath(conceptAPagePaths['unlimited-help-desk'])]: PiHeadset,
-  [matchPath(conceptAPagePaths['disaster-recovery-planning'])]:
+  [iconKey(conceptAPagePaths['unlimited-help-desk'])]: PiHeadset,
+  [iconKey(conceptAPagePaths['disaster-recovery-planning'])]:
     PiArrowCounterClockwise,
-  [matchPath(conceptAPagePaths.communications)]: PiChatsCircle,
-  [matchPath(conceptAPagePaths['service-cybersecurity'])]: PiShieldCheck,
+  [iconKey(conceptAPagePaths.communications)]: PiChatsCircle,
+  [iconKey(conceptAPagePaths['service-cybersecurity'])]: PiShieldCheck,
+  [iconKey(conceptAPagePaths['the-bdk-team'])]: PiUsersThree,
+  [iconKey(conceptAPagePaths['bdk-in-the-community'])]: PiHandHeart,
+  [iconKey(`${conceptAPagePaths['the-bdk-team']}#work-for-bdk`)]: PiBriefcase,
+  [iconKey(conceptAPagePaths['service-managed-it'])]: PiMonitor,
+  [iconKey(conceptAPagePaths['service-cloud-hosting'])]: PiCloud,
+  [iconKey(conceptAPagePaths['service-ibm-power'])]: PiHardDrives,
+  [iconKey(conceptAPagePaths['service-business-analytics'])]: PiChartBar,
+  [iconKey(conceptAPagePaths['service-hosted-erp'])]: PiStack,
+  [iconKey(conceptAPagePaths['service-edi-solutions'])]: PiArrowsLeftRight,
+  [iconKey(conceptAPagePaths['service-artificial-intelligence'])]: PiBrain,
 };
 const tones = [
   {
@@ -70,8 +104,8 @@ const tones = [
     )}
   >
     {
-      items.map(({ href, label, description }, index) => {
-        const Icon = icons[matchPath(href.trim())] ?? PiCompass;
+      items.map(({ href, label, description, ctaLabel }, index) => {
+        const Icon = icons[iconKey(href)] ?? PiCompass;
         const { tracking, badge } = tones[index % tones.length];
         return (
           <a
@@ -106,7 +140,7 @@ const tones = [
                   aria-hidden="true"
                   class="text-secondary mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold"
                 >
-                  Learn more{' '}
+                  {ctaLabel?.trim() || 'Learn more'}{' '}
                   <PiArrowRight className="size-4 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" />
                 </span>
               </div>

@@ -25,6 +25,8 @@ import {
   PiGlobe,
   PiStack,
   PiCurrencyDollar,
+  PiArticle,
+  PiArrowRight,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
 import EditSection from '@/components/preview/EditSection.astro';
@@ -86,6 +88,14 @@ const providers = [
   { ...copy.providers.items.bdkcloud, logo: null },
   copy.providers.items.cloudflare,
 ];
+
+// Optional article links; incomplete rows are skipped rather than rendered as dead links.
+const relatedPosts = (copy.relatedPosts ?? []).filter(
+  (post) => post.label.trim() && post.href.trim()
+);
+const relatedPostsHeadingWords = (copy.relatedPostsHeading ?? '').trim().split(/\s+/).filter(Boolean);
+const relatedPostsAccent = relatedPostsHeadingWords.splice(-1).join(' ');
+const relatedPostsLead = relatedPostsHeadingWords.join(' ');
 
 const keyBenefits = [
   { ...copy.benefits.items.enhancedReliability, icon: PiShield },
@@ -428,6 +438,67 @@ const keyBenefits = [
             </div>
           </div>
         </section>
+        </EditSection>
+      )
+    }
+    {
+      relatedPosts.length > 0 && (
+        <EditSection
+          record="service-cloud-hosting"
+          section="relatedPosts"
+          also={['relatedPostsHeading']}
+        >
+          <section
+            aria-labelledby={relatedPostsAccent ? 'cloud-related-posts' : undefined}
+            aria-label={relatedPostsAccent ? undefined : 'Related articles'}
+            class="relative px-4 py-24 sm:px-6 lg:px-8"
+          >
+            <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+            <div class="mx-auto max-w-6xl">
+              {relatedPostsAccent && (
+                <h2
+                  id="cloud-related-posts"
+                  class="font-display text-foreground mb-12 text-center text-3xl font-bold tracking-tight text-balance md:text-4xl"
+                >
+                  {relatedPostsLead && <span>{relatedPostsLead} </span>}
+                  <span class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent">
+                    {relatedPostsAccent}
+                  </span>
+                </h2>
+              )}
+              <ul class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+                {relatedPosts.map(({ label, href, description }) => (
+                  <li class="border-border/70 border-t">
+                    <a
+                      href={href}
+                      class="group focus-visible:ring-primary focus-visible:ring-offset-background flex h-full gap-4 rounded-sm py-6 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                    >
+                      <span class="from-primary/10 to-primary/5 border-primary/20 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl border bg-linear-to-br">
+                        <PiArticle className="size-5" aria-hidden="true" />
+                      </span>
+                      <span class="flex min-w-0 flex-col">
+                        <span class="font-display text-foreground group-hover:text-primary group-focus-visible:text-primary text-lg leading-snug font-semibold text-pretty transition-colors duration-150 motion-reduce:transition-none">
+                          {label}
+                        </span>
+                        {description?.trim() && (
+                          <span class="text-muted-foreground mt-2 text-sm leading-relaxed text-pretty">
+                            {description}
+                          </span>
+                        )}
+                        <span
+                          aria-hidden="true"
+                          class="text-secondary mt-auto inline-flex items-center gap-2 pt-3 text-sm font-semibold"
+                        >
+                          Read article
+                          <PiArrowRight className="size-4 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none" />
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
         </EditSection>
       )
     }

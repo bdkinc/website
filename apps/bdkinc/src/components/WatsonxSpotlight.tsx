@@ -137,6 +137,48 @@ const styles = stylex.create({
     fontWeight: 500,
     letterSpacing: '0.025em',
   },
+  // Supported platforms read as an open list: no extra card chrome.
+  platforms: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
+    columnGap: '2rem',
+    margin: 0,
+    padding: 0,
+    listStyle: 'none',
+  },
+  platformsCols: {
+    gridTemplateColumns: { [sm]: 'repeat(2, minmax(0, 1fr))' },
+  },
+  platform: {
+    display: 'flex',
+    gap: '0.75rem',
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: 'color-mix(in oklab, var(--primary) 15%, transparent)',
+    paddingBlock: '1rem',
+  },
+  platformIcon: {
+    height: '1.25rem',
+    width: '1.25rem',
+    flexShrink: 0,
+    marginTop: '0.125rem',
+    color: 'var(--primary)',
+  },
+  platformName: {
+    fontFamily: 'var(--font-display)',
+    color: 'var(--foreground)',
+    fontSize: '1rem',
+    lineHeight: '1.5rem',
+    fontWeight: 700,
+    letterSpacing: '-0.0125em',
+  },
+  platformDesc: {
+    marginTop: '0.25rem',
+    color: 'var(--muted-foreground)',
+    fontSize: '0.875rem',
+    lineHeight: 1.5,
+    textWrap: 'pretty',
+  },
   visual: {
     position: 'relative',
   },
@@ -330,6 +372,8 @@ interface Props {
 
 export default function WatsonxSpotlight({ copy, className, xstyle }: Props) {
   const section = stylex.props(styles.section, xstyle);
+  // Multi-model records list their platforms; legacy records keep the watsonx feature checklist.
+  const platforms = (copy.platforms ?? []).filter(({ name }) => name.trim());
   const scanlines = stylex.props(styles.scanlines);
   const circuit = stylex.props(styles.circuit);
   return (
@@ -353,19 +397,40 @@ export default function WatsonxSpotlight({ copy, className, xstyle }: Props) {
             </span>
           </h2>
           <p {...stylex.props(styles.body)}>{copy.body}</p>
-          <div {...stylex.props(styles.features, styles.featuresCols)}>
-            {[
-              copy.features.watsonxAiForGenerativeModels,
-              copy.features.watsonxDataForLakehouseScale,
-              copy.features.watsonxGovernanceForCompliance,
-              copy.features.openshiftContainerization,
-            ].map((feature, i) => (
-              <div key={i} {...stylex.props(styles.feature)}>
-                <PiCheckCircle {...stylex.props(styles.featureIcon)} />
-                <span {...stylex.props(styles.featureLabel)}>{feature}</span>
-              </div>
-            ))}
-          </div>
+          {platforms.length > 0 ? (
+            <ul {...stylex.props(styles.platforms, styles.platformsCols)}>
+              {platforms.map(({ name, description }) => (
+                <li key={name} {...stylex.props(styles.platform)}>
+                  <PiCheckCircle
+                    aria-hidden="true"
+                    {...stylex.props(styles.platformIcon)}
+                  />
+                  <div>
+                    <p {...stylex.props(styles.platformName)}>{name}</p>
+                    {description.trim() && (
+                      <p {...stylex.props(styles.platformDesc)}>
+                        {description}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div {...stylex.props(styles.features, styles.featuresCols)}>
+              {[
+                copy.features.watsonxAiForGenerativeModels,
+                copy.features.watsonxDataForLakehouseScale,
+                copy.features.watsonxGovernanceForCompliance,
+                copy.features.openshiftContainerization,
+              ].map((feature, i) => (
+                <div key={i} {...stylex.props(styles.feature)}>
+                  <PiCheckCircle {...stylex.props(styles.featureIcon)} />
+                  <span {...stylex.props(styles.featureLabel)}>{feature}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         {/* Visual Side - "Module" Look */}
         <div {...stylex.props(styles.visual)}>

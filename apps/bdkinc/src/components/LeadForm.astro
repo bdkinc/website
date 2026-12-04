@@ -1,0 +1,196 @@
+---
+/**
+ * Static lead form for hidden campaign landing pages (referral, post-event follow up).
+ * Labels come from each page's CMS record; field names, types and validation stay code-owned.
+ * Lead delivery is not wired here: the inline enhancement validates, then shows a notice that
+ * points urgent requests to the phone line and Contact page. Without JavaScript the submit
+ * button stays disabled and the <noscript> notice offers the same alternatives.
+ */
+interface Field {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'website' | 'textarea';
+  autocomplete?: string;
+  required?: boolean;
+  /** Spans both columns (row flow only). */
+  wide?: boolean;
+}
+interface Props {
+  id: string;
+  fields: Field[];
+  submitLabel: string;
+  /** `column` fills the left column first (e.g. your details, then the referral's). */
+  flow?: 'row' | 'column';
+  phoneDisplay: string;
+  phoneHref: string;
+  contactHref: string;
+}
+const {
+  id,
+  fields,
+  submitLabel,
+  flow = 'row',
+  phoneDisplay,
+  phoneHref,
+  contactHref,
+} = Astro.props;
+const rows = Math.ceil(fields.length / 2);
+const control =
+  'border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/30 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 w-full rounded-lg border px-3.5 text-base transition-[border-color,box-shadow] duration-150 outline-none focus-visible:ring-4 motion-reduce:transition-none';
+const link =
+  'text-primary hover:text-secondary focus-visible:ring-primary rounded-sm font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-hidden';
+---
+
+<form
+  id={id}
+  method="post"
+  data-lead-form
+  class="flex flex-col gap-8"
+>
+  <div
+    class:list={[
+      'grid gap-x-6 gap-y-5 sm:grid-cols-2',
+      flow === 'column' && 'sm:grid-flow-col sm:grid-rows-[repeat(var(--rows),auto)]',
+    ]}
+    style={flow === 'column' ? `--rows: ${rows}` : undefined}
+  >
+    {
+      fields.map(({ name, label, type = 'text', autocomplete, required = false, wide }) => {
+        const fieldId = `${id}-${name}`;
+        const shared = {
+          id: fieldId,
+          name,
+          required,
+          autocomplete,
+          'aria-describedby': `${fieldId}-error`,
+        };
+        return (
+          <div class:list={['flex min-w-0 flex-col gap-2', wide && flow === 'row' && 'sm:col-span-2']}>
+            <label for={fieldId} class="text-foreground text-sm font-medium">
+              {label}
+              {!required && (
+                <span class="text-muted-foreground font-normal"> (optional)</span>
+              )}
+            </label>
+            {type === 'textarea' ? (
+              <textarea {...shared} rows="5" class:list={[control, 'min-h-32 resize-y py-3']} />
+            ) : (
+              <input
+                {...shared}
+                type={type === 'website' ? 'text' : type}
+                inputmode={type === 'website' ? 'url' : undefined}
+                spellcheck={type === 'email' || type === 'website' ? 'false' : undefined}
+                class:list={[control, 'h-11']}
+              />
+            )}
+            <p id={`${fieldId}-error`} class="text-destructive text-sm" data-error hidden />
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <button
+      type="submit"
+      disabled
+      data-submit
+      class="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary focus-visible:ring-offset-background inline-flex h-12 min-w-36 items-center justify-center rounded-lg px-8 text-base font-semibold transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+    >
+      {submitLabel}
+    </button>
+    <noscript>
+      <p class="text-muted-foreground text-sm">
+        This form needs JavaScript. Call <a href={phoneHref} class={link}>{phoneDisplay}</a> or
+        use our <a href={contactHref} class={link}>contact page</a>.
+      </p>
+    </noscript>
+  </div>
+
+  <!-- The live region stays mounted so revealing its content is announced. -->
+  <div role="status" aria-live="polite">
+    <div
+      data-notice
+      hidden
+      class="border-primary/25 from-primary/10 to-secondary/5 text-foreground rounded-xl border bg-linear-to-br p-5 text-base leading-relaxed"
+    >
+      <p class="font-semibold">Thanks for reaching out to BDK.</p>
+      <p class="text-muted-foreground mt-1">
+        If your request is urgent, call <a href={phoneHref} class={link}>{phoneDisplay}</a> or reach
+        us through our <a href={contactHref} class={link}>contact page</a>.
+      </p>
+    </div>
+  </div>
+</form>
+
+<script>
+  const messages = (input: HTMLInputElement | HTMLTextAreaElement, label: string) => {
+    const { validity } = input;
+    if (validity.valueMissing) return `${label} is required.`;
+    if (validity.typeMismatch) return 'Enter a valid email address, such as name@company.com.';
+    return input.validationMessage;
+  };
+
+  function enhance(form: HTMLFormElement) {
+    if (form.dataset.enhanced) return;
+    form.dataset.enhanced = 'true';
+    form.noValidate = true;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const notice = form.querySelector<HTMLElement>('[data-notice]');
+    if (submit) submit.disabled = false;
+    const controls = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+
+    const show = (control: HTMLInputElement | HTMLTextAreaElement) => {
+      const error = form.querySelector<HTMLElement>(`#${CSS.escape(control.id)}-error`);
+      // The label's first text node excludes the "(optional)" hint.
+      const label =
+        form
+          .querySelector(`label[for="${CSS.escape(control.id)}"]`)
+          ?.firstChild?.textContent?.trim() || 'This field';
+      // Phone numbers need at least seven digits; spaces, ( ) + . - separators are fine.
+      if (control.type === 'tel') {
+        const value = control.value.trim();
+        const digits = value.replace(/\D/g, '').length;
+        control.setCustomValidity(
+          value && (digits < 7 || /[^\d\s()+.-]/.test(value))
+            ? 'Enter a valid phone number.'
+            : ''
+        );
+      }
+      const valid = control.checkValidity();
+      control.toggleAttribute('aria-invalid', !valid);
+      if (error) {
+        error.textContent = valid ? '' : messages(control, label);
+        error.hidden = valid;
+      }
+      return valid;
+    };
+
+    for (const control of controls) {
+      // Re-check only fields already flagged, so errors clear as soon as they are fixed.
+      control.addEventListener('input', () => {
+        if (control.hasAttribute('aria-invalid')) show(control);
+      });
+      control.addEventListener('blur', () => {
+        if (control.value.trim()) show(control);
+      });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      for (const control of controls) control.value = control.value.trim();
+      const invalid = controls.filter((control) => !show(control));
+      if (invalid.length) {
+        if (notice) notice.hidden = true;
+        invalid[0].focus();
+        return;
+      }
+      form.reset();
+      if (notice) notice.hidden = false;
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLFormElement>('form[data-lead-form]').forEach(enhance);
+  });
+</script>

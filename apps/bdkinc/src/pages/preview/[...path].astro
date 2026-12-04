@@ -5,6 +5,8 @@ import About from '@/pages/about.astro';
 import Services from '@/pages/services.astro';
 import Blog from '@/pages/blog.astro';
 import Contact from '@/pages/contact-us.astro';
+import Referral from '@/pages/referral.astro';
+import ThanksForVisitingBdk from '@/pages/thanks-for-visiting-bdk.astro';
 import NotFound from '@/pages/404.astro';
 import Maryland from '@/pages/locations/maryland-eastern-shore.astro';
 import Delaware from '@/pages/locations/delaware-eastern-shore.astro';
@@ -16,17 +18,12 @@ import Cybersecurity from '@/pages/managed-cybersecurity.astro';
 import EdiSolutions from '@/pages/electronic-data-interchange-edi.astro';
 import HostedErp from '@/pages/hosted-erp.astro';
 import IbmPower from '@/pages/ibm-power-servers.astro';
-import IbmPowerSolutions from '@/pages/ibm-power-servers/ibm-solutions/ibm-power.astro';
 import ManagedIt from '@/pages/managed-it.astro';
 import UnlimitedHelpDesk from '@/pages/unlimited-help-desk.astro';
 import DisasterRecoveryPlanning from '@/pages/disaster-recovery-planning.astro';
 import Communications from '@/pages/communications.astro';
 import TheBdkTeam from '@/pages/about/the-bdk-team.astro';
 import BdkInTheCommunity from '@/pages/about/bdk-in-the-community.astro';
-import PublicPrivateHosting from '@/pages/public-private-hosting.astro';
-import IbmSolutions from '@/pages/ibm-power-servers/ibm-solutions/index.astro';
-import IbmStorage from '@/pages/ibm-power-servers/ibm-solutions/ibm-storage.astro';
-import IbmWatsonx from '@/pages/ibm-watsonx.astro';
 import WpautotermsPrivacy from '@/pages/wpautoterms/privacy-policy.astro';
 import WpautotermsTerms from '@/pages/wpautoterms/terms-and-conditions.astro';
 import BlogPost from '@/pages/blog/[slug].astro';
@@ -52,6 +49,8 @@ const pages = {
   services: Services,
   blog: Blog,
   contact: Contact,
+  referral: Referral,
+  'thanks-for-visiting-bdk': ThanksForVisitingBdk,
   'not-found': NotFound,
   'location-maryland-eastern-shore': Maryland,
   'location-delaware-eastern-shore': Delaware,
@@ -63,17 +62,12 @@ const pages = {
   'service-edi-solutions': EdiSolutions,
   'service-hosted-erp': HostedErp,
   'service-ibm-power': IbmPower,
-  'ibm-power-solutions': IbmPowerSolutions,
   'service-managed-it': ManagedIt,
   'unlimited-help-desk': UnlimitedHelpDesk,
   'disaster-recovery-planning': DisasterRecoveryPlanning,
   communications: Communications,
   'the-bdk-team': TheBdkTeam,
   'bdk-in-the-community': BdkInTheCommunity,
-  'public-private-hosting': PublicPrivateHosting,
-  'ibm-solutions': IbmSolutions,
-  'ibm-storage': IbmStorage,
-  'ibm-watsonx': IbmWatsonx,
   'wpautoterms-privacy': WpautotermsPrivacy,
   'wpautoterms-terms': WpautotermsTerms,
 };

@@ -22,6 +22,9 @@ import {
   PiArrowsClockwise,
   PiPulse,
   PiTerminalWindow,
+  PiHardDrives,
+  PiBrain,
+  PiGearSix,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
 import EditSection from '@/components/preview/EditSection.astro';
@@ -63,6 +66,24 @@ const strategicFeatures = [
   { ...copy.strategy.features.hybridResilience, icon: 'Stack' },
   { ...copy.strategy.features.slaBackedOperations, icon: 'ShieldCheck' },
 ];
+// IBM portfolio beyond Power Systems. Order, anchors and icons stay code-owned; each block
+// renders only when its optional record group carries copy (pre-migration records omit them).
+const portfolio = (
+  [
+    { section: 'storage', id: 'ibm-storage', icon: PiHardDrives, tone: 'primary', copy: copy.storage },
+    { section: 'watsonx', id: 'ibm-watsonx', icon: PiBrain, tone: 'secondary', copy: copy.watsonx },
+    { section: 'ibmiManaged', id: 'ibm-i-managed-services', icon: PiGearSix, tone: 'accent', copy: copy.ibmiManaged },
+  ] as const
+).flatMap(({ copy: block, ...item }) =>
+  block?.heading.trim() && block.description.trim()
+    ? [{ ...item, heading: block.heading, paragraphs: block.description.split(/\n+/).map((line) => line.trim()).filter(Boolean) }]
+    : []
+);
+const portfolioTones = {
+  primary: 'from-primary/10 to-primary/5 border-primary/20 text-primary',
+  secondary: 'from-secondary/10 to-secondary/5 border-secondary/20 text-secondary',
+  accent: 'from-accent/10 to-accent/5 border-accent/20 text-accent',
+} as const;
 const keyBenefits = [
   { ...copy.benefits.items.item25YearsMastery, icon: PiMedal },
   { ...copy.benefits.items.certifiedPartner, icon: PiMedal },
@@ -206,6 +227,43 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    {
+      portfolio.length > 0 && (
+        <section class="relative px-4 py-24 sm:px-6 lg:px-8">
+          <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+          <div
+            class:list={[
+              'mx-auto grid max-w-7xl gap-x-12 gap-y-14',
+              portfolio.length >= 2 && 'md:grid-cols-2',
+              portfolio.length >= 3 && 'lg:grid-cols-3',
+            ]}
+          >
+            {portfolio.map(({ section, id, icon: Icon, tone, heading, paragraphs }) => (
+              <EditSection record="service-ibm-power" section={section}>
+                <article id={id} class="scroll-mt-28">
+                  <div
+                    class:list={[
+                      'mb-6 flex size-12 items-center justify-center rounded-xl border bg-linear-to-br',
+                      portfolioTones[tone],
+                    ]}
+                  >
+                    <Icon className="size-6" aria-hidden="true" />
+                  </div>
+                  <h2 class="font-display text-foreground mb-4 text-2xl font-bold tracking-tight text-balance md:text-3xl">
+                    {heading}
+                  </h2>
+                  {paragraphs.map((paragraph) => (
+                    <p class="text-muted-foreground mt-3 text-lg leading-relaxed text-pretty first-of-type:mt-0">
+                      {paragraph}
+                    </p>
+                  ))}
+                </article>
+              </EditSection>
+            ))}
+          </div>
+        </section>
+      )
+    }
     <EditSection record="service-ibm-power" section="leadership">
     <!-- Strategic Leadership Section -->
     <section class="relative overflow-hidden py-24">

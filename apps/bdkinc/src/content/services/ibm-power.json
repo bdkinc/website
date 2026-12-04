@@ -1,6 +1,6 @@
 {
-  "title": "IBM Power Systems",
-  "description": "IBM Power expertise for modernization and reliability, from administration and HA/DR to migrations and performance tuning.",
+  "title": "IBM Solutions",
+  "description": "IBM Power Systems expertise for modernization and reliability, from IBM i administration and HA/DR to IBM Storage, FlashSystem, and watsonx.",
   "icon": "HardDrive",
   "order": 3
 }

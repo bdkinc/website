@@ -1,0 +1,133 @@
+---
+/**
+ * Hidden Customer Referral Program landing page (noindex; linked from client outreach only).
+ * Copy comes from the `referral` record; layout, field names and validation stay code-owned.
+ */
+import { conceptAPagePaths } from '@bdkinc/content/routes';
+import { createAppContentReader, type ContentProps } from '@/lib/content';
+import Layout from '@/layouts/Layout.astro';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import PageHeroEffects from '@/components/PageHeroEffects';
+import EditSection from '@/components/preview/EditSection.astro';
+import { getNavigationData } from '@/lib/navigation-data';
+import { slashPagePath } from '@/lib/public-url';
+interface Props extends ContentProps {}
+const { contentContext, publicPath = Astro.url.pathname, reader: suppliedReader } = Astro.props;
+const reader = suppliedReader ?? createAppContentReader(contentContext);
+const [copy, settings] = await Promise.all([reader.getPage('referral'), reader.getSettings()]);
+const { servicesData, recentPosts } = await getNavigationData(reader);
+
+const paragraphs = (value = '') => value.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+// The reward amount ("up to $250") is the hook; emphasize it wherever the copy mentions it.
+const rewardPattern = /(up to \$[\d,]+(?:\.\d{2})?)/i;
+const intro = paragraphs(copy.body).map((paragraph) => paragraph.split(rewardPattern));
+const headingWords = copy.heading.trim().split(/\s+/);
+const headingAccent = headingWords.splice(-2).join(' ');
+const headingLead = headingWords.join(' ');
+const { form } = copy;
+const fields = [
+  { name: 'your_name', label: form.nameLabel, autocomplete: 'name' },
+  { name: 'your_company', label: form.companyLabel, autocomplete: 'organization' },
+  { name: 'your_email', label: form.emailLabel, type: 'email', autocomplete: 'email' },
+  { name: 'your_phone', label: form.phoneLabel, type: 'tel', autocomplete: 'tel' },
+  { name: 'referral_name', label: form.referralNameLabel, autocomplete: 'off' },
+  { name: 'referral_company', label: form.referralCompanyLabel, autocomplete: 'off' },
+  { name: 'referral_email', label: form.referralEmailLabel, type: 'email', autocomplete: 'off' },
+  { name: 'referral_phone', label: form.referralPhoneLabel, type: 'tel', autocomplete: 'off' },
+] as const;
+const description = copy.seo.description || paragraphs(copy.body)[0];
+---
+
+<Layout
+  reader={reader}
+  contentContext={contentContext}
+  publicPath={publicPath}
+  title={copy.seo.title || copy.heading}
+  description={description}
+  robots="noindex,nofollow"
+>
+  <EditSection record="settings" section="navigation">
+    <Navigation
+      client:load
+      services={servicesData}
+      blogPosts={recentPosts}
+      currentPath={publicPath}
+      copy={settings.navigation}
+      brand={settings.brand}
+    />
+  </EditSection>
+  <main id="main-content">
+    <EditSection record="referral" section="heading" also={['body']}>
+      <section class="relative overflow-hidden px-4 pt-32 pb-12 sm:px-6 lg:px-8">
+        <PageHeroEffects client:idle />
+        <div class="relative z-10 mx-auto max-w-3xl text-center">
+          <h1
+            class="font-display fill-mode-both animate-in fade-in slide-in-from-bottom-8 mb-6 text-4xl font-bold tracking-tight text-balance duration-700 md:text-6xl"
+          >
+            {headingLead && <span class="text-foreground">{headingLead} </span>}
+            <span class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent">
+              {headingAccent}
+            </span>
+          </h1>
+          {
+            intro.map((parts) => (
+              <p class="text-muted-foreground fill-mode-both animate-in fade-in slide-in-from-bottom-6 mt-4 text-lg leading-relaxed text-pretty delay-100 duration-700 md:text-xl">
+                {parts.map((part) =>
+                  rewardPattern.test(part) ? (
+                    <strong class="text-foreground font-semibold">{part}</strong>
+                  ) : (
+                    part
+                  )
+                )}
+              </p>
+            ))
+          }
+        </div>
+      </section>
+    </EditSection>
+
+    <section class="px-4 pb-24 sm:px-6 lg:px-8" aria-labelledby="referral-form-heading">
+      <div class="mx-auto max-w-4xl">
+        <EditSection record="referral" section="form">
+          <div
+            class="border-border/60 bg-card/60 rounded-2xl border p-6 shadow-[0_24px_60px_-32px_oklch(0.2_0.05_255/0.35)] backdrop-blur-sm sm:p-10"
+          >
+            <h2
+              id="referral-form-heading"
+              class="font-display text-foreground mb-8 text-2xl font-bold tracking-tight md:text-3xl"
+            >
+              {form.heading}
+            </h2>
+            <LeadForm
+              id="referral-form"
+              flow="column"
+              fields={fields.map((field) => ({ ...field, required: true }))}
+              submitLabel={form.submitLabel}
+              phoneDisplay={settings.contact.phoneDisplay}
+              phoneHref={settings.contact.phoneHref}
+              contactHref={slashPagePath(conceptAPagePaths.contact)}
+            />
+          </div>
+        </EditSection>
+
+        <EditSection record="referral" section="terms" also={['termsHeading']}>
+          <div class="mt-12 max-w-3xl">
+            <h2 class="font-display text-foreground mb-3 text-lg font-bold tracking-tight">
+              {copy.termsHeading}
+            </h2>
+            {
+              paragraphs(copy.terms).map((paragraph) => (
+                <p class="text-muted-foreground mt-2 text-sm leading-relaxed text-pretty">
+                  {paragraph}
+                </p>
+              ))
+            }
+          </div>
+        </EditSection>
+      </div>
+    </section>
+  </main>
+  <Footer reader={reader} contentContext={contentContext} />
+</Layout>

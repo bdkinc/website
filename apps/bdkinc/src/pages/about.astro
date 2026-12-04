@@ -11,6 +11,7 @@ import FoundingStory from '@/components/FoundingStory.astro';
 import TrustShowcase from '@/components/TrustShowcase';
 import PageHeroEffects from '@/components/PageHeroEffects';
 import EditSection from '@/components/preview/EditSection.astro';
+import RelatedServiceCards from '@/components/RelatedServiceCards.astro';
 
 import { createAppContentReader, type ContentProps } from '@/lib/content';
 import { serializeSchema } from '@/lib/schema';
@@ -58,6 +59,10 @@ const valuesData = [
   { icon: 'Award', ...copy.values.excellence },
   { icon: 'Clock', ...copy.values.support },
 ];
+// Sub-page links render only once the record carries at least one complete link.
+const relatedPages = (copy.relatedPages ?? []).filter(
+  (item) => item.label.trim() && item.href.trim()
+);
 const milestonesData = [copy.journey.foundation, copy.journey.expansion,
   copy.journey.cloudHosting, copy.journey.infrastructure, copy.journey.publicCloud,
   copy.journey.premierPartnership, copy.journey.artificialIntelligence];
@@ -169,6 +174,21 @@ const milestonesData = [copy.journey.foundation, copy.journey.expansion,
       </div>
     </section>
     </EditSection>
+
+    {
+      relatedPages.length > 0 && (
+        <EditSection
+          record="about"
+          section="relatedPages"
+          also={['relatedPagesHeading']}
+        >
+          <RelatedServiceCards
+            items={relatedPages}
+            heading={copy.relatedPagesHeading}
+          />
+        </EditSection>
+      )
+    }
 
     <EditSection record="about" section="foundingStory">
       <FoundingStory copy={copy.foundingStory} />

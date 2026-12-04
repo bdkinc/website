@@ -14,6 +14,7 @@ import WatsonxSpotlight from '@/components/WatsonxSpotlight';
 import CohesiveOrbit from '@/components/visualizations/CohesiveOrbit';
 import FeatureCarousel, { type Feature } from '@/components/FeatureCarousel';
 import ServiceBlockquote from '@/components/ServiceBlockquote.astro';
+import CTAButton from '@/components/CTAButton';
 import {
   PiLightning,
   PiTrendUp,
@@ -54,6 +55,14 @@ const { breadcrumb: breadcrumbSchema, faq: faqSchema } = servicePageSchemas({
   servicePath: `/services/${service.id}`,
   faqs,
 });
+// Optional governance consulting block; pre-migration records omit it entirely.
+const governance = copy.governance?.heading.trim() ? copy.governance : undefined;
+const governancePillars = (governance?.pillars ?? []).filter(
+  (pillar) => pillar.title.trim() || pillar.description.trim()
+);
+const governanceHeadingWords = governance?.heading.trim().split(/\s+/) ?? [];
+const governanceAccent = governanceHeadingWords.splice(-1).join(' ');
+const governanceLead = governanceHeadingWords.join(' ');
 const strategicFeatures: Feature[] = [
   { ...copy.strategy.features.neuralOrchestration, icon: 'Brain' },
   { ...copy.strategy.features.retrievalAugmentedIntelligence, icon: 'Target' },
@@ -395,6 +404,74 @@ const strategicFeatures: Feature[] = [
       </div>
     </section>
     </EditSection>
+    {
+      governance && (
+        <EditSection record="service-artificial-intelligence" section="governance">
+          <section
+            id="ai-governance"
+            aria-labelledby="ai-governance-heading"
+            class="relative scroll-mt-28 px-4 py-24 sm:px-6 lg:px-8"
+          >
+            <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+            <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+              <div class="lg:sticky lg:top-28 lg:self-start">
+                {governance.eyebrow.trim() && (
+                  <p class="text-secondary mb-4 inline-flex items-center gap-2 text-sm font-semibold tracking-wide">
+                    <PiShieldCheck className="size-4" aria-hidden="true" />
+                    {governance.eyebrow}
+                  </p>
+                )}
+                <h2
+                  id="ai-governance-heading"
+                  class="font-display text-foreground mb-6 text-3xl font-bold tracking-tight text-balance md:text-4xl"
+                >
+                  {governanceLead && <span>{governanceLead} </span>}
+                  <span class="from-primary to-secondary bg-linear-to-br bg-clip-text text-transparent">
+                    {governanceAccent}
+                  </span>
+                </h2>
+                {governance.description.trim() && (
+                  <p class="text-muted-foreground text-lg leading-relaxed text-pretty">
+                    {governance.description}
+                  </p>
+                )}
+                {governance.cta.buttonText.trim() && governance.cta.buttonHref.trim() && (
+                  <div class="mt-8">
+                    <CTAButton href={governance.cta.buttonHref} icon="arrow">
+                      {governance.cta.buttonText}
+                    </CTAButton>
+                  </div>
+                )}
+              </div>
+              {governancePillars.length > 0 && (
+                <ol class="divide-border/70 border-border/70 divide-y border-y">
+                  {governancePillars.map(({ title, description }, index) => (
+                    <li class="flex gap-5 py-7">
+                      <span
+                        aria-hidden="true"
+                        class="text-primary w-8 shrink-0 pt-1 font-mono text-xs font-bold tabular-nums"
+                      >
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div class="min-w-0">
+                        <h3 class="font-display text-foreground text-lg font-bold tracking-tight">
+                          {title}
+                        </h3>
+                        {description.trim() && (
+                          <p class="text-muted-foreground mt-2 leading-relaxed text-pretty">
+                            {description}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </section>
+        </EditSection>
+      )
+    }
     <EditSection record="service-artificial-intelligence" section="comparison">
     <!-- Before AI / After AI Contrast Section -->
     <section class="px-4 py-24 sm:px-6 lg:px-8">
