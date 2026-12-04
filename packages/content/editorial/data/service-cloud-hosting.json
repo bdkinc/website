@@ -735,7 +735,7 @@
     ],
     "relatedPostsHeading": "Related Cloud & Infrastructure Articles",
     "relatedPosts": [
-      { "label": "Cloud Hosting Explained", "href": "/cloud-hosting-explained" },
+      { "label": "Cloud Hosting Explained", "href": "/cloud-hosting-explained", "description": "A primer on cloud hosting and how it works." },
       { "label": "BDK Cloud Hosting Solutions", "href": "/bdk-inc-cloud-hosting-solutions-powering-businesses-blog" },
       { "label": "The Ins and Outs of IT Business Continuity Planning", "href": "/the-ins-and-outs-of-it-business-continuity-planning" },
       { "label": "Avoid Losing Your Data with the Cloud", "href": "/avoid-losing-your-data-with-the-cloud" },

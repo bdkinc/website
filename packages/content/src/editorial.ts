@@ -34,7 +34,29 @@ export interface EditorialDefinition {
 }
 export type Widen<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T extends readonly (infer U)[] ? Widen<U>[] : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
 export type PageKey = keyof typeof originalPageDefinitions;
-type OriginalPageData<K extends PageKey> = Widen<(typeof originalPageDefinitions)[K]['defaults']>;
+// JSON imports widen `true` to boolean; descriptors write `optional: true` or omit it.
+// A schema-level default still guarantees a value, unlike the page's migration copy.
+type OptionalFieldKeys<F> = {
+  [K in keyof F]: F[K] extends { optional: boolean }
+    ? F[K] extends { default: unknown } ? never : K
+    : never;
+}[keyof F];
+type ApplyFieldOptionality<T, F> = T extends readonly (infer Item)[]
+  ? ApplyFieldOptionality<Item, F>[]
+  : T extends object
+    ? MarkOptional<{
+        [K in keyof T]: K extends keyof F
+          ? F[K] extends { fields: infer Children } ? ApplyFieldOptionality<T[K], Children> : T[K]
+          : T[K];
+      }, OptionalFieldKeys<F>>
+    : T;
+type MarkOptional<T, K> = [K & keyof T] extends [never]
+  ? T
+  : Omit<T, K & keyof T> & Partial<Pick<T, K & keyof T>>;
+type OriginalPageData<K extends PageKey> = ApplyFieldOptionality<
+  Widen<(typeof originalPageDefinitions)[K]['defaults']>,
+  (typeof originalPageDefinitions)[K]['fields']
+>;
 type WithSEO<T> = T extends { seo: infer S } ? Omit<T, 'seo'> & { seo: S & SEO }
   : T extends { metadata: infer M } ? Omit<T, 'metadata'> & { metadata: M & SEO }
   : T & { seo?: SEO };
