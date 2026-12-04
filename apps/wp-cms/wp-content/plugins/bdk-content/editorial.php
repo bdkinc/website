@@ -150,9 +150,11 @@ function bdk_safe_url($value) {
 // Canonical identities mirror getSiteRoutes (Concept A inventory); duplicate service identities share one path.
 function bdk_redirect_public_paths() {
     $fixed = bdk_fixed_routes('current');
-    $ibm_power = get_page_by_path('ibm-power-solutions', OBJECT, 'bdk_page');
-    if (bdk_public_path($ibm_power) !== $fixed['ibm-power-solutions'] || !is_string(bdk_copy_data($ibm_power)['heading'] ?? null)) {
-        unset($fixed['ibm-power-solutions']);
+    if (isset($fixed['ibm-power-solutions'])) {
+        $ibm_power = get_page_by_path('ibm-power-solutions', OBJECT, 'bdk_page');
+        if (bdk_public_path($ibm_power) !== $fixed['ibm-power-solutions'] || !is_string(bdk_copy_data($ibm_power)['heading'] ?? null)) {
+            unset($fixed['ibm-power-solutions']);
+        }
     }
     $paths = array_values($fixed);
     $posts = get_posts(['post_type' => ['post', 'service', 'pseo_service', 'pseo_industry', 'location'], 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC']);
@@ -192,7 +194,11 @@ function bdk_validate_site_redirects($data) {
     $reserved = array_fill_keys(bdk_reserved_alias_paths(), true);
     $aliases = bdk_concept_a_routes()['aliases'];
     $root_blog_paths = array_fill_keys(array_values(bdk_concept_a_routes()['blogPaths']), true);
-    $content_targets = $root_blog_paths + [bdk_fixed_routes('current')['ibm-power-solutions'] => true];
+    $fixed = bdk_fixed_routes('current');
+    $content_targets = $root_blog_paths;
+    if (isset($fixed['ibm-power-solutions'])) {
+        $content_targets[$fixed['ibm-power-solutions']] = true;
+    }
     $redirects = [];
     foreach ($data['redirects'] as $line) {
         $parts = explode('->', $line);
