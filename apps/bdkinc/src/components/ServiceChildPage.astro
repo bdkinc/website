@@ -165,7 +165,8 @@ const relatedServices = (parentPage.relatedServices ?? []).filter(
   (item) =>
     item.label.trim() &&
     item.href.trim() &&
-    internalHrefParts(item.href, sameSiteHosts)?.path !== currentPath
+    internalHrefParts(item.href, sameSiteHosts, currentPath)?.path !==
+      currentPath
 );
 const section = 'relative px-4 py-12 sm:px-6 md:py-16 lg:px-8';
 const heading =

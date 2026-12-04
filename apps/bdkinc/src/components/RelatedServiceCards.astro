@@ -45,7 +45,7 @@ const sameSiteHosts = [Astro.url.hostname, Astro.site?.hostname];
 // Lookup keys keep the fragment so an in-page anchor (Careers) can differ from its page.
 // External URLs keep their full href, which never collides with a site path key.
 const iconKey = (href: string) => {
-  const parts = internalHrefParts(href, sameSiteHosts);
+  const parts = internalHrefParts(href, sameSiteHosts, Astro.url.pathname);
   return parts ? `${parts.path}${parts.hash}` : href.trim();
 };
 const icons: Record<string, IconType> = {

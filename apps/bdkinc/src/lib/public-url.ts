@@ -10,14 +10,16 @@ export function matchPath(pathname: string): string {
  * Route-match path and `#fragment` of an internal link: a site-relative href, or an absolute
  * URL on bdkinc.com / www.bdkinc.com / a supplied same-site host. External URLs return
  * undefined so they never match site pages. Only for comparison; render the original href.
+ * `basePath` is the current page, so fragment-only hrefs (`#details`) resolve to it.
  */
 export function internalHrefParts(
   href: string,
-  sameSiteHosts: readonly (string | undefined)[] = []
+  sameSiteHosts: readonly (string | undefined)[] = [],
+  basePath = '/'
 ): { path: string; hash: string } | undefined {
   let url: URL;
   try {
-    url = new URL(href.trim(), SITE_ORIGIN);
+    url = new URL(href.trim(), new URL(basePath, SITE_ORIGIN));
   } catch {
     return undefined;
   }
