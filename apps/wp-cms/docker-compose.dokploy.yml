@@ -58,6 +58,21 @@ services:
       retries: 20
     networks: [wp]
 
+  # Run before either uploads writer starts. Stop both writers before manually rerunning this job.
+  uploads-init:
+    image: wordpress:6.8-php8.3-apache
+    restart: "no"
+    volumes:
+      - wp_uploads:/uploads
+    entrypoint:
+      - /bin/sh
+      - -eu
+      - -c
+      - |
+        find /uploads \( -type d -o -type f \) \( ! -user www-data -o ! -group www-data \) -exec chown -h www-data:www-data {} +
+        find /uploads -type d ! -perm -0700 -exec chmod u+rwx {} +
+        find /uploads -type f ! -perm -0600 -exec chmod u+rw {} +
+
   wordpress:
     image: wordpress:6.8-php8.3-apache
     restart: unless-stopped
@@ -66,23 +81,14 @@ services:
       - path: .env
         required: false
     volumes: *wordpress-volumes
-    # Repair ownership and owner permissions on the uploads volume before Apache starts.
-    entrypoint:
-      - /bin/sh
-      - -eu
-      - -c
-      - |
-        mkdir -p /var/www/html/wp-content/uploads
-        find /var/www/html/wp-content/uploads \( -type d -o -type f \) \( ! -user www-data -o ! -group www-data \) -exec chown www-data:www-data {} +
-        find /var/www/html/wp-content/uploads -type d ! -perm -0700 -exec chmod u+rwx {} +
-        find /var/www/html/wp-content/uploads -type f ! -perm -0600 -exec chmod u+rw {} +
-        exec docker-entrypoint.sh apache2-foreground
     labels:
       # Dokploy adds dokploy-network beside wp; pin Traefik to the network it can reach.
       - traefik.docker.network=dokploy-network
     depends_on:
       db:
         condition: service_healthy
+      uploads-init:
+        condition: service_completed_successfully
     networks: [wp]
 
   scheduler:
@@ -102,6 +108,8 @@ services:
         condition: service_healthy
       wordpress:
         condition: service_started
+      uploads-init:
+        condition: service_completed_successfully
     networks: [wp]
     working_dir: /var/www/html
     entrypoint: ["/bin/sh", "-c"]

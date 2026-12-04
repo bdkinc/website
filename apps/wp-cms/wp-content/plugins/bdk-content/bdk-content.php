@@ -25,8 +25,8 @@ add_filter('wpseo_enable_editor_features_bdk_page', function ($enabled) {
     return $enabled ?? true;
 });
 
-// Already-provisioned sites need the same access as fresh installs. Run before Yoast's admin setup.
-add_action('plugins_loaded', function () {
+// Repair existing roles after WordPress initializes them.
+add_action('init', function () {
     $editor = get_role('editor');
     if (!$editor) { return; }
     if (!$editor->has_cap('upload_files')) {
@@ -35,7 +35,7 @@ add_action('plugins_loaded', function () {
     if (defined('WPSEO_VERSION') && !$editor->has_cap('wpseo_edit_advanced_metadata')) {
         $editor->add_cap('wpseo_edit_advanced_metadata');
     }
-});
+}, 5);
 
 function bdk_content_register()
 {
