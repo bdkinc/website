@@ -1,7 +1,7 @@
 {
   "key": "service-ibm-power",
   "kind": "page",
-  "title": "IBM Power page",
+  "title": "IBM Solutions page",
   "fields": {
     "hero": {
       "type": "group",
@@ -469,6 +469,33 @@
         }
       }
     },
+    "storage": {
+      "type": "group",
+      "label": "IBM Storage & FlashSystem",
+      "optional": true,
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "description": { "type": "textarea", "label": "IBM Storage and FlashSystem overview" }
+      }
+    },
+    "watsonx": {
+      "type": "group",
+      "label": "IBM watsonx",
+      "optional": true,
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "description": { "type": "textarea", "label": "Enterprise AI and automation overview" }
+      }
+    },
+    "ibmiManaged": {
+      "type": "group",
+      "label": "IBM i Managed Services",
+      "optional": true,
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "description": { "type": "textarea", "label": "IBM i administration and modernization overview" }
+      }
+    },
     "faqHeading": { "type": "text", "label": "FAQ heading" },
     "faqs": {
       "type": "list",
@@ -586,11 +613,23 @@
     }
   },
   "defaults": {
+    "storage": {
+      "heading": "IBM Storage & FlashSystem",
+      "description": "Modernize storage for your IBM Power and other enterprise workloads. IBM FlashSystem pairs low-latency all-flash performance with centralized storage management. BDK helps size storage for your workloads and plan data protection with replication and Safeguarded Copy snapshots where supported."
+    },
+    "watsonx": {
+      "heading": "IBM watsonx",
+      "description": "Put enterprise data to work with IBM watsonx. BDK helps you build generative AI applications with watsonx.ai, connect data for analytics with the watsonx.data open lakehouse, and automate repetitive workflows with watsonx Orchestrate. We also help you plan how to govern models and data as your use of AI grows."
+    },
+    "ibmiManaged": {
+      "heading": "IBM i Managed Services",
+      "description": "Get day-to-day IBM i administration and 24/7 monitoring. BDK manages PTFs and operating system upgrades, oversees high availability and disaster recovery (HA/DR), and helps plan modernization without losing sight of the applications your business relies on."
+    },
     "faqHeading": "Frequently Asked Questions",
     "hero": {
       "badgePrefix": "Power Systems",
       "badgeAccent": "Experts",
-      "body": "Maximize your AS/400 and iSeries legacy. Premier IBM Power orchestration, managed hosting, and modernization services for high-availability enterprise environments.",
+      "body": "BDK’s IBM Solutions center on IBM Power Systems: managed hosting, IBM i administration, and modernization for critical workloads on IBM i, iSeries, and AS/400. We also help you plan enterprise storage and put IBM watsonx to work.",
       "backgroundLogo": "/logos/partners/ibm.svg"
     },
     "leadership": {
@@ -751,8 +790,8 @@
       }
     },
     "seo": {
-      "title": "IBM Power Systems - Managed Hosting & Modernization | BDKinc",
-      "description": "Maximize your AS/400 and iSeries legacy. Premier IBM Power orchestration, managed hosting, and modernization services for high-availability enterprise environments."
+      "title": "IBM Solutions: IBM Power Systems & IBM i Services | BDKinc",
+      "description": "Modernize and manage IBM Power Systems and IBM i with BDK. Explore hosting, high availability, IBM FlashSystem storage, and IBM watsonx solutions."
     },
     "cta": {
       "title": "Your Power Systems Deserve Expert Hands",

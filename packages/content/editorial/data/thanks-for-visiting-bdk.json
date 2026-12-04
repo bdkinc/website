@@ -1,0 +1,107 @@
+{
+  "key": "thanks-for-visiting-bdk",
+  "kind": "page",
+  "title": "BDK Post Event Follow Up",
+  "fields": {
+    "heading": { "type": "text", "label": "Page heading" },
+    "intro": { "type": "textarea", "label": "Welcome message" },
+    "consultationHeading": { "type": "text", "label": "Consultation section heading" },
+    "consultationItems": { "type": "strings", "label": "What the free consultation includes (one per line)" },
+    "form": {
+      "type": "group",
+      "label": "Consultation form copy",
+      "fields": {
+        "intro": { "type": "textarea", "label": "Form introduction" },
+        "firstNameLabel": { "type": "text", "label": "First name field label" },
+        "lastNameLabel": { "type": "text", "label": "Last name field label" },
+        "emailLabel": { "type": "text", "label": "Email field label" },
+        "phoneLabel": { "type": "text", "label": "Phone number field label" },
+        "companyLabel": { "type": "text", "label": "Company name field label" },
+        "websiteLabel": { "type": "text", "label": "Website field label" },
+        "messageLabel": { "type": "text", "label": "IT needs field label" },
+        "submitLabel": { "type": "text", "label": "Submit button label" }
+      }
+    },
+    "servicesHeading": { "type": "text", "label": "Services section heading" },
+    "services": {
+      "type": "list",
+      "label": "Service cards",
+      "itemLabel": "Service Card",
+      "fields": {
+        "title": { "type": "text", "label": "Service name" },
+        "description": { "type": "textarea", "label": "Service description" },
+        "href": { "type": "url", "label": "Service page URL" },
+        "ctaLabel": { "type": "text", "label": "Button label" }
+      }
+    },
+    "seo": { "type": "group", "label": "Search and sharing", "ref": "seo" }
+  },
+  "defaults": {
+    "heading": "Your Free IT Consultation Starts Here",
+    "intro": "Thanks for stopping by and learning more about BDK! Let's keep the conversation going and discover how technology can help drive your business forward.",
+    "consultationHeading": "Your Free Consultation Includes:",
+    "consultationItems": [
+      "A discussion of your current technology environment",
+      "Identification of potential risks, challenges, or opportunities",
+      "Recommendations tailored to your business goals",
+      "Answers to your IT, cybersecurity, cloud, data, and business systems questions"
+    ],
+    "form": {
+      "intro": "Fill out the form below and one of our IT experts will reach out to you shortly.",
+      "firstNameLabel": "First Name",
+      "lastNameLabel": "Last Name",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone Number",
+      "companyLabel": "Company Name",
+      "websiteLabel": "Website Address",
+      "messageLabel": "Anything you'd like us to know about your IT needs.",
+      "submitLabel": "Send"
+    },
+    "servicesHeading": "Explore BDK's Solutions & Services",
+    "services": [
+      {
+        "title": "Managed IT Services",
+        "description": "Proactive support, help desk services, cybersecurity, patching, monitoring, and disaster recovery planning.",
+        "href": "/managed-it/",
+        "ctaLabel": "Learn More"
+      },
+      {
+        "title": "Cloud Hosting",
+        "description": "Secure, scalable hosting solutions backed by BDK's nationwide data center infrastructure. Offering public, private, and hybrid cloud.",
+        "href": "/cloud-services/",
+        "ctaLabel": "Learn More"
+      },
+      {
+        "title": "IBM Solutions",
+        "description": "Expert support, modernization, hosting, and cloud solutions for IBM Power environments.",
+        "href": "/ibm-power-servers/",
+        "ctaLabel": "Learn More"
+      },
+      {
+        "title": "Business Intelligence & Analytics",
+        "description": "Transform data into actionable insights through automated reporting, dashboards, and analytics.",
+        "href": "/business-analytics/",
+        "ctaLabel": "Learn More"
+      },
+      {
+        "title": "Enterprise Resource Planning (ERP)",
+        "description": "Streamline operations, improve visibility, and support growth with enterprise resource planning solutions.",
+        "href": "/hosted-erp/",
+        "ctaLabel": "Learn More"
+      },
+      {
+        "title": "Electronic Data Interchange (EDI)",
+        "description": "Automate business transactions, reduce manual processes, and connect with major retailers and trading partners.",
+        "href": "/electronic-data-interchange-edi/",
+        "ctaLabel": "Learn More"
+      },
+      {
+        "title": "AI & Business Automation",
+        "description": "Leverage modern AI and automation technologies to improve efficiency and accelerate decision-making.",
+        "href": "/services/artificial-intelligence/",
+        "ctaLabel": "Learn More"
+      }
+    ],
+    "seo": { "title": "BDK Post Event Follow Up", "noindex": true }
+  }
+}

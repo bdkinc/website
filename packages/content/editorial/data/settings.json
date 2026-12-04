@@ -23,7 +23,7 @@
       "instagram":{"type":"url","label":"Instagram URL"},
       "linkedinLabel":{"type":"text","label":"LinkedIn accessible label"},"facebookLabel":{"type":"text","label":"Facebook accessible label"},"instagramLabel":{"type":"text","label":"Instagram accessible label"},"socialLabel":{"type":"text","label":"Social links accessible label"},
       "about":{"type":"text","label":"About link"},"services":{"type":"text","label":"Services link"},"blog":{"type":"text","label":"Blog link"},"contact":{"type":"text","label":"Contact link and heading"},
-      "cybersecurity":{"type":"text","label":"Cybersecurity link"},"managedIT":{"type":"text","label":"Managed IT link"},"cloudHosting":{"type":"text","label":"Cloud hosting link"},"ibmPower":{"type":"text","label":"IBM Power link"},
+      "cybersecurity":{"type":"text","label":"Cybersecurity link"},"managedIT":{"type":"text","label":"Managed IT link"},"cloudHosting":{"type":"text","label":"Cloud hosting link"},"ibmPower":{"type":"text","label":"IBM Solutions link"},
       "privacy":{"type":"text","label":"Privacy link"},"terms":{"type":"text","label":"Terms link"},"rights":{"type":"text","label":"Copyright ending"},"signature":{"type":"text","label":"Footer closing message"}
     }},
     "brand":{"type":"group","label":"Brand media","fields":{
@@ -55,7 +55,7 @@
       "companyHeading":"Company", "expertiseHeading":"Expertise",
       "linkedin":"https://www.linkedin.com/company/bdk-inc./", "facebook":"https://www.facebook.com/bdkinctech", "instagram":"https://www.instagram.com/bdkinctech/",
       "linkedinLabel":"BDKinc on LinkedIn","facebookLabel":"BDKinc on Facebook","instagramLabel":"BDKinc on Instagram","socialLabel":"BDKinc social media",
-      "about":"About","services":"Services","blog":"Blog","contact":"Contact","cybersecurity":"Cyber Security","managedIT":"Managed IT Services","cloudHosting":"Cloud Hosting","ibmPower":"IBM Power","privacy":"Privacy","terms":"Terms","rights":". All rights reserved.","signature":"Security-first. Compliance-ready. Human support."
+      "about":"About","services":"Services","blog":"Blog","contact":"Contact","cybersecurity":"Cyber Security","managedIT":"Managed IT Services","cloudHosting":"Cloud Hosting","ibmPower":"IBM Solutions","privacy":"Privacy","terms":"Terms","rights":". All rights reserved.","signature":"Security-first. Compliance-ready. Human support."
     },
     "brand":{"logo":"","logoAlt":"BDKinc — IT Made Simple","favicon":"/favicon.svg"},
     "organization":{"legalName":"BDK Inc","url":"https://www.bdkinc.com","logo":"/favicon.svg","image":"/favicon.svg","description":"Premier technology partner delivering Managed IT, Cloud Solutions, and Custom Software with enterprise-grade expertise.","foundingDate":"1999","streetAddress":"29515 Canvasback Drive","addressLocality":"Easton","addressRegion":"MD","postalCode":"21601","addressCountry":"US","latitude":38.7846,"longitude":-76.0756,"areaServed":"US","availableLanguage":["English"],"supportType":"customer support","salesType":"sales"},

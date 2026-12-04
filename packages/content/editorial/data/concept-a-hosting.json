@@ -132,6 +132,7 @@
     "seo": {
       "type": "group",
       "label": "Search and sharing",
+      "ref": "seo",
       "fields": {
         "title": {
           "type": "text",

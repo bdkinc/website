@@ -9,16 +9,13 @@
     "service-cybersecurity": "/managed-cybersecurity",
     "service-cloud-hosting": "/cloud-services",
     "service-ibm-power": "/ibm-power-servers",
-    "ibm-power-solutions": "/ibm-power-servers/ibm-solutions/ibm-power",
     "unlimited-help-desk": "/unlimited-help-desk",
     "disaster-recovery-planning": "/disaster-recovery-planning",
     "communications": "/communications",
     "the-bdk-team": "/about/the-bdk-team",
     "bdk-in-the-community": "/about/bdk-in-the-community",
-    "public-private-hosting": "/public-private-hosting",
-    "ibm-solutions": "/ibm-power-servers/ibm-solutions",
-    "ibm-storage": "/ibm-power-servers/ibm-solutions/ibm-storage",
-    "ibm-watsonx": "/ibm-watsonx",
+    "referral": "/referral",
+    "thanks-for-visiting-bdk": "/thanks-for-visiting-bdk",
     "wpautoterms-privacy": "/wpautoterms/privacy-policy",
     "wpautoterms-terms": "/wpautoterms/terms-and-conditions"
   },
@@ -33,7 +30,14 @@
     "/services/hosted-erp": "/hosted-erp",
     "/services/cloud-hosting": "/cloud-hosting-explained",
     "/services/cybersecurity": "/cybersecurity-best-practices",
-    "/services/ibm-power": "/ibm-power-servers/ibm-solutions/ibm-power"
+    "/services/ibm-power": "/ibm-power-servers",
+    "/ibm-power-servers/ibm-solutions": "/ibm-power-servers",
+    "/ibm-power-servers/ibm-solutions/ibm-power": "/ibm-power-servers",
+    "/ibm-power-servers/ibm-solutions/ibm-storage": "/ibm-power-servers",
+    "/ibm-watsonx": "/ibm-power-servers",
+    "/public-private-hosting": "/cloud-services",
+    "/service-request-form": "/contact-us",
+    "/patches-updates": "/managed-it"
   },
   "blogPaths": {
     "10-steps-to-take-to-ensure-your-business-data-is-secure": "/10-steps-to-take-to-ensure-your-business-data-is-secure",
@@ -109,6 +113,6 @@
     "windows-10-support-ended-blog": "/windows-10-support-ended-blog"
   },
   "blogReservedRootSegments": ["_actions", "_astro", "_image", "_server-islands", "api", "images", "industries", "logos", "preview", "wp-admin", "wp-content", "wp-includes", "wp-json"],
-  "utilityPaths": ["/search", "/patches-updates"],
+  "utilityPaths": ["/search"],
   "reservedPaths": ["/search-index.json"]
 }
