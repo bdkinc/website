@@ -254,7 +254,9 @@ const link =
       const body = controls
         .filter((control) => control.value)
         .map((control) => `${labelFor(control)}: ${control.value}`)
-        .join('\r\n');
+        .join('\r\n')
+        // RFC 6068 §5: line breaks inside textarea values must also be CRLF (%0D%0A).
+        .replace(/\r\n|\r|\n/g, '\r\n');
       details = `To: ${email}\r\nSubject: ${subject}\r\n\r\n${body}`;
       const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       if (mailtoLink) mailtoLink.href = mailto;
