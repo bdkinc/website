@@ -39,12 +39,12 @@ function validateConceptABlogPaths(): void {
   }
 }
 validateConceptABlogPaths();
-const ibmPowerSolutionsPath = conceptAPagePaths['ibm-power-solutions'];
 const conceptARootBlogPaths = new Set<string>(Object.values(conceptA.blogPaths));
-const cmsAliasTargets = new Set([ibmPowerSolutionsPath, ...conceptARootBlogPaths]);
 /** These Concept A aliases need a publication check and an exact HTTP status. */
 export const conceptAContentAliases = new Set(
-  Object.entries(conceptAAliases).filter(([source, target]) => cmsAliasTargets.has(target) || conceptARetiredSources.has(source)).map(([source]) => source)
+  Object.entries(conceptAAliases)
+    .filter(([source, target]) => conceptARootBlogPaths.has(target) || conceptARetiredSources.has(source) || source === pagePaths['service-ibm-power'])
+    .map(([source]) => source)
 );
 export type RouteInventory = 'default' | 'concept-a';
 export function isBlogSlugInInventory(slug: string, inventory: RouteInventory = 'default'): boolean {
@@ -120,16 +120,7 @@ export async function getConceptARootBlogRoutes(
   return routes;
 }
 
-async function hasPublishedIbmPowerSolutions(reader: Pick<ContentReader, 'getPage'>): Promise<boolean> {
-  try {
-    await reader.getPage('ibm-power-solutions');
-    return true;
-  } catch {
-    // An unavailable catalog must never become a redirect destination.
-    return false;
-  }
-}
-/** A retired shared path redirects only once its approved Concept A record is published. */
+/** A content alias to a fixed page resolves only once its Concept A record is published. */
 async function hasPublishedConceptAPage(reader: Pick<ContentReader, 'getPage'>, path: string): Promise<boolean> {
   const key = Object.entries(conceptAPublicPagePaths).find(([, candidate]) => candidate === path)?.[0];
   if (!key) return false;
@@ -148,9 +139,7 @@ export async function getConceptAContentAliasTarget(reader: Pick<ContentReader, 
   const slug = blogSlugForPath(target, 'concept-a');
   const published = slug
     ? (await reader.getCollection('blog')).some(post => post.id === slug && !post.data.draft)
-    : conceptARetiredSources.has(source)
-      ? await hasPublishedConceptAPage(reader, target)
-      : target === ibmPowerSolutionsPath && await hasPublishedIbmPowerSolutions(reader);
+    : await hasPublishedConceptAPage(reader, target);
   return published ? target : undefined;
 }
 
@@ -225,10 +214,7 @@ export async function getSiteRoutes(client: Client, inventory: RouteInventory = 
     client.getCollection('services'), client.getCollection('pseoServices'),
     client.getCollection('pseoIndustries'), client.getCollection('locations'), client.getCollection('blog'),
   ]);
-  const hasIbmPage = inventory !== 'concept-a' || !client.getPage
-    || await hasPublishedIbmPowerSolutions({ getPage: client.getPage.bind(client) });
   const routes: SiteRoute[] = Object.entries(getPagePaths(inventory))
-    .filter(([, path]) => hasIbmPage || path !== ibmPowerSolutionsPath)
     .map(([pageKey, path]) => ({ path, template: 'page', pageKey: pageKey as FixedPageKey }));
   for (const post of posts) {
     if (isBlogSlugInInventory(post.id, inventory))
@@ -248,10 +234,6 @@ export function getPreviewRoute(routes: SiteRoute[], target: { kind: 'page' | 'c
   if (target.kind === 'settings') return target.key === 'site' ? routes.find(r => r.path === '/') : undefined;
   if (target.kind === 'page') {
     if (target.key === 'service-location' || target.key === 'industry-location') return routes.find(r => r.template === target.key);
-    // Like blog drafts, the fixed IBM child can preview before its first publication.
-    if (target.key === 'ibm-power-solutions' && inventoryForPreviewTarget(target.previewTarget) === 'concept-a') {
-      return { path: ibmPowerSolutionsPath, template: 'page', pageKey: target.key };
-    }
     return routes.find(r => r.template === 'page' && r.pageKey === target.key);
   }
   switch (target.key) {

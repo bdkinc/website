@@ -3,6 +3,8 @@ import about from './about.json' with { type: 'json' };
 import services from './services.json' with { type: 'json' };
 import blog from './blog.json' with { type: 'json' };
 import contact from './contact.json' with { type: 'json' };
+import referral from './referral.json' with { type: 'json' };
+import thanksForVisitingBdk from './thanks-for-visiting-bdk.json' with { type: 'json' };
 import privacy from './privacy.json' with { type: 'json' };
 import terms from './terms.json' with { type: 'json' };
 import notFound from './not-found.json' with { type: 'json' };
@@ -41,6 +43,8 @@ export const pageDefinitions = {
   services,
   blog,
   contact,
+  referral,
+  'thanks-for-visiting-bdk': thanksForVisitingBdk,
   privacy,
   terms,
   'not-found': notFound,
@@ -56,17 +60,17 @@ export const pageDefinitions = {
   'service-edi-solutions': ediSolutions,
   'service-hosted-erp': hostedErp,
   'service-ibm-power': ibmPower,
-  'ibm-power-solutions': ibmPowerSolutions,
   'service-managed-it': managedIt,
   // Managed IT child pages at preserved root paths; not services-collection records.
   'unlimited-help-desk': unlimitedHelpDesk,
   'disaster-recovery-planning': disasterRecoveryPlanning,
   communications,
-  // Legacy production pages at preserved paths (/about/the-bdk-team, /about/bdk-in-the-community, /public-private-hosting).
+  // Legacy About pages at preserved paths.
   'the-bdk-team': theBdkTeam,
   'bdk-in-the-community': bdkInTheCommunity,
+  // Retained catalogs still referenced by existing templates; public routes are aliases.
   'public-private-hosting': publicPrivateHosting,
-  // Vendor catalogue pages under /ibm-power-servers/ibm-solutions; embed URLs stay developer-owned.
+  'ibm-power-solutions': ibmPowerSolutions,
   'ibm-solutions': ibmSolutions,
   'ibm-storage': ibmStorage,
   'ibm-watsonx': ibmWatsonx,

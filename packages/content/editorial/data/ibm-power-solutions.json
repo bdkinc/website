@@ -3,7 +3,8 @@
   "kind": "page",
   "title": "IBM Power",
   "fields": {
-    "heading": { "type": "text", "label": "Heading" }
+    "heading": { "type": "text", "label": "Heading" },
+    "seo": { "type": "group", "label": "Search and sharing", "ref": "seo", "optional": true }
   },
   "defaults": {
     "heading": "IBM Power"

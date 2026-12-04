@@ -451,6 +451,18 @@
         }
       }
     },
+    "relatedPostsHeading": { "type": "text", "label": "Related articles section heading", "optional": true },
+    "relatedPosts": {
+      "type": "list",
+      "label": "Related cloud and infrastructure articles",
+      "itemLabel": "Blog Post Link",
+      "optional": true,
+      "fields": {
+        "label": { "type": "text", "label": "Article link label" },
+        "href": { "type": "url", "label": "Article URL" },
+        "description": { "type": "textarea", "label": "Article description (optional)", "optional": true }
+      }
+    },
     "faqHeading": { "type": "text", "label": "FAQ section heading" },
     "faqs": {
       "type": "list",
@@ -590,7 +602,7 @@
     "hero": {
       "badgePrefix": "Secure &",
       "badgeAccent": "Scalable",
-      "body": "Secure, scalable cloud solutions for the enterprise. BDKinc delivers intelligent orchestration across private, public, and hybrid environments with premier management and 24/7 support."
+      "body": "Keep critical workloads running with BDK’s Private Cloud, High Availability & Disaster Recovery (HA/DR), and IBM i Managed Services. We also design and manage public and hybrid cloud environments with 24/7 support."
     },
     "deployment": {
       "heading": "Deployment",
@@ -715,7 +727,20 @@
       {
         "question": "What does 'Managed Cloud' actually include?",
         "answer": "It means total accountability. We handle patching, backups, security monitoring, performance tuning, and 24/7 incident response. You focus on your applications and business logic; we ensure the infrastructure never blinks."
+      },
+      {
+        "question": "What do IBM i Managed Services include?",
+        "answer": "BDK helps run your IBM i environment with day-to-day administration, 24/7 monitoring, PTF and operating system updates, and management of backups, replication, and recovery plans. We can also help you plan upgrades and modernization."
       }
+    ],
+    "relatedPostsHeading": "Related Cloud & Infrastructure Articles",
+    "relatedPosts": [
+      { "label": "Cloud Hosting Explained", "href": "/cloud-hosting-explained" },
+      { "label": "BDK Cloud Hosting Solutions", "href": "/bdk-inc-cloud-hosting-solutions-powering-businesses-blog" },
+      { "label": "The Ins and Outs of IT Business Continuity Planning", "href": "/the-ins-and-outs-of-it-business-continuity-planning" },
+      { "label": "Avoid Losing Your Data with the Cloud", "href": "/avoid-losing-your-data-with-the-cloud" },
+      { "label": "Ask an IBM i Expert: Modernization", "href": "/ask-an-ibm-i-expert-modernization" },
+      { "label": "IBM PowerVS: What It Is and Why You Should Consider It", "href": "/ibm-powervs-what-it-is-why-you-should-consider-it-blog" }
     ],
     "benefits": {
       "items": {
@@ -728,8 +753,8 @@
           "description": "Shift from volatile capital expenses to predictable, value-driven operational models."
         },
         "businessContinuity": {
-          "title": "Business Continuity",
-          "description": "Built-in disaster recovery and immutable backup solutions keep your business running."
+          "title": "High Availability & Disaster Recovery (HA/DR)",
+          "description": "Plan for outages with replication, protected backups, and tested recovery procedures based on your recovery time and data loss targets."
         },
         "architecturalExpertise": {
           "title": "Architectural Expertise",

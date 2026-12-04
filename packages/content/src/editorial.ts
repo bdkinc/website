@@ -38,7 +38,9 @@ type OriginalPageData<K extends PageKey> = Widen<(typeof originalPageDefinitions
 type WithSEO<T> = T extends { seo: infer S } ? Omit<T, 'seo'> & { seo: S & SEO }
   : T extends { metadata: infer M } ? Omit<T, 'metadata'> & { metadata: M & SEO }
   : T & { seo?: SEO };
-export type PageData<K extends PageKey> = K extends keyof typeof routes | 'service-location' | 'industry-location' ? WithSEO<OriginalPageData<K>> : OriginalPageData<K>;
+export type PageData<K extends PageKey> = K extends keyof typeof routes | 'service-location' | 'industry-location'
+  ? WithSEO<OriginalPageData<K>>
+  : 'seo' extends keyof (typeof originalPageDefinitions)[K]['fields'] ? WithSEO<OriginalPageData<K>> : OriginalPageData<K>;
 
 export function expandSEOFields(fields: Record<string, EditorialField>): Record<string, EditorialField> {
   return Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.type === 'group'
@@ -49,7 +51,8 @@ export function expandSEOFields(fields: Record<string, EditorialField>): Record<
 }
 export const pageDefinitions = Object.fromEntries(Object.entries(originalPageDefinitions).map(([key, definition]) => {
   const fields = definition.fields as Record<string, EditorialField>;
-  if (!(key in routes) && key !== 'service-location' && key !== 'industry-location') return [key, definition];
+  if (!(key in routes) && key !== 'service-location' && key !== 'industry-location')
+    return [key, { ...definition, fields: expandSEOFields(fields) }];
   const group = fields.seo ? 'seo' : fields.metadata ? 'metadata' : 'seo';
   return [key, { ...definition, fields: expandSEOFields({ ...fields, [group]: { ...(fields[group] ?? { type: 'group', label: 'Search and sharing', optional: true }), ref: 'seo' } }) }];
 })) as { [K in PageKey]: Omit<(typeof originalPageDefinitions)[K], 'fields'> & { fields: Record<string, EditorialField> } };

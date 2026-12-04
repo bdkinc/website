@@ -229,7 +229,7 @@
     },
     "watsonx": {
       "type": "group",
-      "label": "IBM watsonx spotlight",
+      "label": "AI Platforms & Models (IBM watsonx, GPT, Claude, Gemini)",
       "fields": {
         "eyebrow": {
           "type": "text",
@@ -267,6 +267,16 @@
               "type": "text",
               "label": "Openshift Containerization"
             }
+          }
+        },
+        "platforms": {
+          "type": "list",
+          "label": "Supported AI platforms and models",
+          "itemLabel": "AI Platform or Model",
+          "optional": true,
+          "fields": {
+            "name": { "type": "text", "label": "Platform or model name" },
+            "description": { "type": "textarea", "label": "Typical uses" }
           }
         },
         "nodeStatus": {
@@ -417,6 +427,33 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "group",
+      "label": "AI Governance & AI Policy Consulting",
+      "optional": true,
+      "fields": {
+        "eyebrow": { "type": "text", "label": "Eyebrow" },
+        "heading": { "type": "text", "label": "Heading" },
+        "description": { "type": "textarea", "label": "Consulting overview" },
+        "pillars": {
+          "type": "list",
+          "label": "Governance and policy consulting pillars",
+          "itemLabel": "Consulting Pillar",
+          "fields": {
+            "title": { "type": "text", "label": "Pillar title" },
+            "description": { "type": "textarea", "label": "Pillar description" }
+          }
+        },
+        "cta": {
+          "type": "group",
+          "label": "Consulting invitation",
+          "fields": {
+            "buttonText": { "type": "text", "label": "Button label" },
+            "buttonHref": { "type": "url", "label": "Button destination" }
           }
         }
       }
@@ -736,7 +773,7 @@
     "hero": {
       "badgePrefix": "Enterprise",
       "badgeAccent": "AI Intelligence",
-      "body": "BDKinc delivers engineered intelligence using IBM watsonx and proven ML workflows. We design secure, governed AI ecosystems that integrate cleanly with your core systems."
+      "body": "BDK helps you bring AI into your core systems with the right models, clear policies, and controls for sensitive data. We work with IBM watsonx, OpenAI GPT, Anthropic Claude, and Google Gemini."
     },
     "capabilities": {
       "heading": "Core",
@@ -746,7 +783,7 @@
       "bodyAfter": ".",
       "generativeAi": {
         "title": "Generative AI & LLMs",
-        "description": "Build secure, domain-specific generative models using RAG architectures. We implement watsonx.ai to ensure your assistants are grounded in your proprietary data."
+        "description": "Build domain-specific assistants with models selected for the task. We use retrieval-augmented generation (RAG) to help assistants ground their responses in approved business data."
       },
       "predictiveAnalytics": {
         "title": "Predictive Analytics",
@@ -771,9 +808,9 @@
       "features": {
         "neuralOrchestration": {
           "title": "Neural Orchestration",
-          "description": "Secure, governed AI ecosystems powered by IBM watsonx.",
+          "description": "Secure AI deployments with model oversight built in.",
           "highlight": "Secure AI ecosystems",
-          "detail": "We design AI architectures that prioritize security and governance. By utilizing watsonx.governance, we ensure that every model in your ecosystem is transparent, explainable, and aligned with your operational standards."
+          "detail": "We select models and tools based on your hosting, data handling, and oversight requirements. Where appropriate, we use tools like watsonx.governance to track model performance and risk."
         },
         "retrievalAugmentedIntelligence": {
           "title": "Retrieval-Augmented Intelligence",
@@ -821,6 +858,18 @@
           "tag": "Content AI"
         }
       }
+    },
+    "governance": {
+      "eyebrow": "Responsible AI Adoption",
+      "heading": "AI Governance & AI Policy Consulting",
+      "description": "Give your teams clear rules for using AI. BDK helps you understand how AI is already being used, define what is acceptable, and put practical controls in place before expanding to more people or workflows.",
+      "pillars": [
+        { "title": "Acceptable Use & AI Policy", "description": "Define approved tools and use cases, clarify who makes decisions, and establish when human review is required." },
+        { "title": "Data Privacy & Compliance Guardrails", "description": "Identify which data can go into AI tools and set requirements for access, retention, and review." },
+        { "title": "Shadow AI Risk Assessment", "description": "Identify unsanctioned AI tools and workflows, assess where they expose sensitive data, and prioritize safer alternatives." },
+        { "title": "Model & Vendor Governance", "description": "Review provider data practices, document model evaluations, and define approval and monitoring responsibilities." }
+      ],
+      "cta": { "buttonText": "Talk to BDK About AI Governance", "buttonHref": "/contact-us#chat" }
     },
     "comparison": {
       "heading": "Before AI.",
@@ -873,7 +922,7 @@
         },
         "modelEngineering": {
           "title": "Model Engineering",
-          "description": "Custom training & fine-tuning with watsonx"
+          "description": "Model evaluation and fine-tuning where appropriate"
         },
         "productionDeployment": {
           "title": "Production Deployment",
@@ -915,15 +964,21 @@
     ],
     "cta": {
       "title": "Plan Your AI Roadmap",
-      "description": "Define the first 90 days of a governed AI program powered by IBM watsonx.",
+      "description": "Plan the first 90 days of your AI program, from choosing the right models to setting policies for their use.",
       "buttonText": "Book an AI Strategy Session",
       "buttonHref": "/contact#chat"
     },
     "watsonx": {
-      "eyebrow": "Premier Toolkit // watsonx",
-      "heading": "Powered by",
-      "headingAccent": "IBM watsonx",
-      "body": "We don't just use AI APIs; we engineer enterprise-grade AI platforms. Leveraging the watsonx stack, we deliver models that are transparent, governable, and trained on your proprietary data—not the public internet.",
+      "eyebrow": "Enterprise AI Toolkit",
+      "heading": "The Right Models for",
+      "headingAccent": "Your Workflows",
+      "body": "We work with IBM watsonx, OpenAI GPT, Anthropic Claude, and Google Gemini. BDK helps choose and evaluate platforms based on your use case, data handling requirements, deployment options, and cost.",
+      "platforms": [
+        { "name": "IBM watsonx", "description": "Enterprise AI development, data integration, and model governance." },
+        { "name": "OpenAI GPT", "description": "Conversational assistants, document analysis, and workflow automation." },
+        { "name": "Anthropic Claude", "description": "Long-document analysis, writing, and coding assistance." },
+        { "name": "Google Gemini", "description": "Multimodal workflows that use text, images, and documents." }
+      ],
       "features": {
         "watsonxAiForGenerativeModels": "watsonx.ai for Generative Models",
         "watsonxDataForLakehouseScale": "watsonx.data for Lakehouse Scale",
@@ -933,7 +988,7 @@
       "nodeStatus": "Node Status: Optimized",
       "foundationModels": {
         "title": "Foundation Models",
-        "description": "GRANITE-13B, LLAMA-3, FALCON-180B"
+        "description": "IBM watsonx, OpenAI GPT, Anthropic Claude, and Google Gemini"
       },
       "vectorStore": {
         "title": "Vector Store",

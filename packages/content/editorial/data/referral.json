@@ -1,0 +1,47 @@
+{
+  "key": "referral",
+  "kind": "page",
+  "title": "Customer Referral Program",
+  "fields": {
+    "heading": { "type": "text", "label": "Page heading" },
+    "body": { "type": "textarea", "label": "Referral program introduction" },
+    "termsHeading": { "type": "text", "label": "Terms heading" },
+    "terms": { "type": "textarea", "label": "Referral terms and conditions" },
+    "form": {
+      "type": "group",
+      "label": "Referral form copy",
+      "fields": {
+        "heading": { "type": "text", "label": "Form heading" },
+        "nameLabel": { "type": "text", "label": "Your name field label" },
+        "companyLabel": { "type": "text", "label": "Your company field label" },
+        "emailLabel": { "type": "text", "label": "Your email field label" },
+        "phoneLabel": { "type": "text", "label": "Your phone field label" },
+        "referralNameLabel": { "type": "text", "label": "Referral name field label" },
+        "referralCompanyLabel": { "type": "text", "label": "Referral company field label" },
+        "referralEmailLabel": { "type": "text", "label": "Referral email field label" },
+        "referralPhoneLabel": { "type": "text", "label": "Referral phone field label" },
+        "submitLabel": { "type": "text", "label": "Submit button label" }
+      }
+    },
+    "seo": { "type": "group", "label": "Search and sharing", "ref": "seo" }
+  },
+  "defaults": {
+    "heading": "BDK's Customer Referral Program",
+    "body": "Know a business that's never worked with BDK before? Send them our way! When you refer a brand-new company that becomes a BDK client, you'll be eligible for special rewards through our Referral Program. Earn up to $250 per referral. Compensation varies based on the opportunity—so the more impactful the referral, the greater your benefit. Just fill out the form below and we'll take it from there!",
+    "termsHeading": "Terms and Conditions",
+    "terms": "A referral is considered \"qualified\" when the referred organization has a minimum of 10 employees and/or computers and completes at least one (1) meeting with a BDK consultant. BDK reserves the right to modify the rewards and program criteria at any time at its sole discretion.",
+    "form": {
+      "heading": "Refer a Business to BDK",
+      "nameLabel": "Your Name",
+      "companyLabel": "Company",
+      "emailLabel": "Your Email",
+      "phoneLabel": "Your Phone Number",
+      "referralNameLabel": "Referral's Name",
+      "referralCompanyLabel": "Referral's Company Name",
+      "referralEmailLabel": "Referral's Email",
+      "referralPhoneLabel": "Referral's Phone Number",
+      "submitLabel": "Send"
+    },
+    "seo": { "title": "Customer Referral Program", "noindex": true }
+  }
+}
