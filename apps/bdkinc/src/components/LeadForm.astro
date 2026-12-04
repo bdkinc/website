@@ -2,9 +2,10 @@
 /**
  * Static lead form for hidden campaign landing pages (referral, post-event follow up).
  * Labels come from each page's CMS record; field names, types and validation stay code-owned.
- * Lead delivery is not wired here: the inline enhancement validates, then shows a notice that
- * points urgent requests to the phone line and Contact page. Without JavaScript the submit
- * button stays disabled and the <noscript> notice offers the same alternatives.
+ * There is no submission backend: a valid submit keeps the entered values, opens a pre-filled
+ * `mailto:` to `email`, and shows a handoff panel with the same link, a copy button and phone /
+ * Contact page fallbacks. It never claims the lead was received. Without JavaScript the submit
+ * button stays disabled and the <noscript> notice offers the phone line and Contact page.
  */
 interface Field {
   name: string;
@@ -19,6 +20,10 @@ interface Props {
   id: string;
   fields: Field[];
   submitLabel: string;
+  /** Email subject identifying the form, e.g. "Referral Program submission". */
+  subject: string;
+  /** Inbox that receives the pre-filled email. */
+  email: string;
   /** `column` fills the left column first (e.g. your details, then the referral's). */
   flow?: 'row' | 'column';
   phoneDisplay: string;
@@ -29,6 +34,8 @@ const {
   id,
   fields,
   submitLabel,
+  subject,
+  email,
   flow = 'row',
   phoneDisplay,
   phoneHref,
@@ -45,6 +52,8 @@ const link =
   id={id}
   method="post"
   data-lead-form
+  data-email={email}
+  data-subject={subject}
   class="flex flex-col gap-8"
 >
   <div
@@ -99,6 +108,9 @@ const link =
     >
       {submitLabel}
     </button>
+    <p class="text-muted-foreground text-sm" data-js-note hidden>
+      Submitting opens a pre-filled email to {email} with your details.
+    </p>
     <noscript>
       <p class="text-muted-foreground text-sm">
         This form needs JavaScript. Call <a href={phoneHref} class={link}>{phoneDisplay}</a> or
@@ -114,10 +126,38 @@ const link =
       hidden
       class="border-primary/25 from-primary/10 to-secondary/5 text-foreground rounded-xl border bg-linear-to-br p-5 text-base leading-relaxed"
     >
-      <p class="font-semibold">Thanks for reaching out to BDK.</p>
+      <p class="font-semibold">One more step: send the email.</p>
       <p class="text-muted-foreground mt-1">
-        If your request is urgent, call <a href={phoneHref} class={link}>{phoneDisplay}</a> or reach
-        us through our <a href={contactHref} class={link}>contact page</a>.
+        Your details are in a pre-filled email to {email}. We receive them once you send it. If
+        your email app didn't open, use the link below or copy the details into any email.
+      </p>
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <a
+          data-mailto
+          href={`mailto:${email}`}
+          class="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary focus-visible:ring-offset-background inline-flex min-h-11 items-center justify-center rounded-lg px-5 text-sm font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden motion-reduce:transition-none"
+        >
+          Open pre-filled email to {email}
+        </a>
+        <button
+          type="button"
+          data-copy
+          class="border-input bg-background text-foreground hover:bg-muted focus-visible:ring-primary focus-visible:ring-offset-background inline-flex min-h-11 items-center justify-center rounded-lg border px-5 text-sm font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden motion-reduce:transition-none"
+        >
+          Copy details
+        </button>
+        <span class="text-muted-foreground text-sm" data-copy-status></span>
+      </div>
+      <textarea
+        data-copy-fallback
+        readonly
+        hidden
+        rows="6"
+        aria-label="Your details to copy"
+        class:list={[control, 'mt-3 py-3 font-mono text-sm']}></textarea>
+      <p class="text-muted-foreground mt-4">
+        Prefer not to email? Call <a href={phoneHref} class={link}>{phoneDisplay}</a> or use our
+        <a href={contactHref} class={link}>contact page</a>.
       </p>
     </div>
   </div>
@@ -132,21 +172,43 @@ const link =
   };
 
   function enhance(form: HTMLFormElement) {
-    if (form.dataset.enhanced) return;
-    form.dataset.enhanced = 'true';
+    if (form.hasAttribute('data-lead-form-bound')) return;
+    form.setAttribute('data-lead-form-bound', '');
     form.noValidate = true;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
     const notice = form.querySelector<HTMLElement>('[data-notice]');
+    const mailtoLink = form.querySelector<HTMLAnchorElement>('[data-mailto]');
+    const copyButton = form.querySelector<HTMLButtonElement>('[data-copy]');
+    const copyStatus = form.querySelector<HTMLElement>('[data-copy-status]');
+    const copyFallback = form.querySelector<HTMLTextAreaElement>('[data-copy-fallback]');
+    const jsNote = form.querySelector<HTMLElement>('[data-js-note]');
     if (submit) submit.disabled = false;
-    const controls = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+    if (jsNote) jsNote.hidden = false;
+    // Field controls only; the handoff panel's copy textarea is not a form field.
+    const controls = [
+      ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input[name], textarea[name]'
+      ),
+    ];
+    const email = form.dataset.email ?? '';
+    const subject = form.dataset.subject ?? '';
+    let details = '';
+
+    // The label's first text node excludes the "(optional)" hint.
+    const labelFor = (control: HTMLInputElement | HTMLTextAreaElement) =>
+      form
+        .querySelector(`label[for="${CSS.escape(control.id)}"]`)
+        ?.firstChild?.textContent?.trim() || control.name;
+
+    const hideHandoff = () => {
+      if (notice) notice.hidden = true;
+      if (copyStatus) copyStatus.textContent = '';
+      if (copyFallback) copyFallback.hidden = true;
+    };
 
     const show = (control: HTMLInputElement | HTMLTextAreaElement) => {
       const error = form.querySelector<HTMLElement>(`#${CSS.escape(control.id)}-error`);
-      // The label's first text node excludes the "(optional)" hint.
-      const label =
-        form
-          .querySelector(`label[for="${CSS.escape(control.id)}"]`)
-          ?.firstChild?.textContent?.trim() || 'This field';
+      const label = labelFor(control);
       // Phone numbers need at least seven digits; spaces, ( ) + . - separators are fine.
       if (control.type === 'tel') {
         const value = control.value.trim();
@@ -158,7 +220,8 @@ const link =
         );
       }
       const valid = control.checkValidity();
-      control.toggleAttribute('aria-invalid', !valid);
+      if (valid) control.removeAttribute('aria-invalid');
+      else control.setAttribute('aria-invalid', 'true');
       if (error) {
         error.textContent = valid ? '' : messages(control, label);
         error.hidden = valid;
@@ -170,6 +233,8 @@ const link =
       // Re-check only fields already flagged, so errors clear as soon as they are fixed.
       control.addEventListener('input', () => {
         if (control.hasAttribute('aria-invalid')) show(control);
+        // Edits make the prepared email stale; submitting again rebuilds it.
+        hideHandoff();
       });
       control.addEventListener('blur', () => {
         if (control.value.trim()) show(control);
@@ -181,16 +246,47 @@ const link =
       for (const control of controls) control.value = control.value.trim();
       const invalid = controls.filter((control) => !show(control));
       if (invalid.length) {
-        if (notice) notice.hidden = true;
+        hideHandoff();
         invalid[0].focus();
         return;
       }
-      form.reset();
+      // Field values stay in place so nothing is lost if the email is never sent.
+      const body = controls
+        .filter((control) => control.value)
+        .map((control) => `${labelFor(control)}: ${control.value}`)
+        .join('\r\n');
+      details = `To: ${email}\r\nSubject: ${subject}\r\n\r\n${body}`;
+      const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (mailtoLink) mailtoLink.href = mailto;
+      hideHandoff();
       if (notice) notice.hidden = false;
+      window.location.href = mailto;
+    });
+
+    copyButton?.addEventListener('click', async () => {
+      if (!details) return;
+      try {
+        await navigator.clipboard.writeText(details);
+        if (copyStatus) copyStatus.textContent = 'Details copied.';
+        if (copyFallback) copyFallback.hidden = true;
+      } catch {
+        // Clipboard API missing or blocked: expose the text for a manual copy.
+        if (copyFallback) {
+          copyFallback.value = details;
+          copyFallback.hidden = false;
+          copyFallback.focus();
+          copyFallback.select();
+        }
+        if (copyStatus) copyStatus.textContent = 'Copy the selected details below.';
+      }
     });
   }
 
-  document.addEventListener('astro:page-load', () => {
+  const init = () =>
     document.querySelectorAll<HTMLFormElement>('form[data-lead-form]').forEach(enhance);
-  });
+  // Direct loads and preview renders bind immediately; client-side navigations use astro:page-load.
+  // The data-lead-form-bound guard keeps both paths from double-binding.
+  if (document.readyState !== 'loading') init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
+  document.addEventListener('astro:page-load', init);
 </script>

@@ -105,6 +105,8 @@ const description = copy.seo.description || paragraphs(copy.body)[0];
               flow="column"
               fields={fields.map((field) => ({ ...field, required: true }))}
               submitLabel={form.submitLabel}
+              subject="Referral Program submission"
+              email={settings.contact.email}
               phoneDisplay={settings.contact.phoneDisplay}
               phoneHref={settings.contact.phoneHref}
               contactHref={slashPagePath(conceptAPagePaths.contact)}
