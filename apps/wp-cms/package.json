@@ -7,6 +7,7 @@
     "wp:down": "docker compose down",
     "wp:cli": "docker compose run --rm cli wp",
     "wp:seed": "node --experimental-strip-types scripts/seed.mjs",
+    "wp:migrate-media": "node scripts/migrate-legacy-media.mjs",
     "wp:init": "node scripts/setup.mjs"
   },
   "dependencies": {

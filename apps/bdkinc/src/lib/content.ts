@@ -7,6 +7,7 @@ import {
   type ContentRecord,
   type ContentSource,
 } from '@bdkinc/content/reader';
+import { pageYoastSeoSchema, type PageYoastSeo } from '@bdkinc/content/seo';
 import type { PreviewContext } from '@bdkinc/content/preview';
 
 export type ContentContext = PreviewContext;
@@ -57,6 +58,15 @@ export function createAppContentReader(context?: ContentContext): ContentReader 
       if (!entry || entry.data.key !== key)
         throw new Error(`Published marketing page snapshot is missing: ${key}`);
       return pageSchemas[key].parse(entry.data.data) as PageData<K>;
+    },
+    async getPageYoastSeo(key: PageKey): Promise<PageYoastSeo | undefined> {
+      if (context) return undefined;
+      if (client) return client.getPublishedPageYoastSeo(key);
+      const entry = await getEntry('marketingPages', key);
+      if (!entry || entry.data.key !== key || !('yoastSeo' in entry.data) || !entry.data.yoastSeo)
+        return undefined;
+      const parsed = pageYoastSeoSchema.safeParse(entry.data.yoastSeo);
+      return parsed.success ? parsed.data : undefined;
     },
     async getSettings(): Promise<SiteSettings> {
       if (client) return client.getSettings();

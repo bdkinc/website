@@ -4,11 +4,26 @@ import type { SEO } from './schemas.ts';
 import { blogSlugForPath, getSiteRoutes, getPagePaths, type FixedPageKey, type RouteInventory } from './routes.ts';
 
 const seoText = z.string().trim().min(1).regex(/^[^<>\p{Cc}]+$/u).optional().catch(undefined);
-const secureImage = z.string().trim().refine((value) => {
+function isSecureHttpsImage(value: string): boolean {
   const url = URL.parse(value);
   return /^https:\/\/[^\s\\]+$/i.test(value) &&
     url?.protocol === 'https:' && !url.username && !url.password;
-}).optional().catch(undefined);
+}
+
+function isSafeRelativeImage(value: string): boolean {
+  if (!/^\/(?!\/)[^\s\\<>\p{Cc}]+$/u.test(value)) return false;
+  let path = value;
+  try { path = decodeURIComponent(value); } catch { /* Check raw path if malformed. */ }
+  return !path.split('/').some((part) => part === '.' || part === '..')
+    && !/\/(?:wp-admin|wp-login\.php|wp-json)(?:\/|$)/i.test(path);
+}
+
+const secureImage = z.string().trim().refine(isSecureHttpsImage).optional().catch(undefined);
+
+const pageYoastImage = z.string().trim()
+  .refine((value) => isSecureHttpsImage(value) || isSafeRelativeImage(value))
+  .optional()
+  .catch(undefined);
 
 /** Transport metadata, separate from the generated editorial schema. */
 export const blogYoastSeoSchema = z.object({
@@ -20,6 +35,16 @@ export const blogYoastSeoSchema = z.object({
 });
 export type BlogYoastSeo = z.infer<typeof blogYoastSeoSchema>;
 
+export const pageYoastSeoSchema = z.object({
+  title: seoText,
+  description: seoText,
+  ogTitle: seoText,
+  ogDescription: seoText,
+  image: pageYoastImage,
+  noindex: z.literal(true).optional().catch(undefined),
+});
+export type PageYoastSeo = z.infer<typeof pageYoastSeoSchema>;
+
 const yoastHead = z.object({
   title: seoText,
   description: seoText,
@@ -29,12 +54,7 @@ const yoastHead = z.object({
   og_image: z.array(z.object({ url: secureImage }).nullable().catch(null)).optional().catch(undefined),
 });
 
-export function parseBlogYoastSeo(
-  value: unknown,
-  wordpressHostname: string
-): BlogYoastSeo | undefined {
-  const parsed = yoastHead.safeParse(value);
-  if (!parsed.success) return undefined;
+function createCmsUrlFilter(wordpressHostname: string) {
   const hostnameKey = (host: string) => host.replace(/^www\./, '').replace(/\.$/, '');
   const cmsHost = hostnameKey(wordpressHostname);
   const isCmsOrAdminUrl = (url: URL) => {
@@ -51,6 +71,16 @@ export function parseBlogYoastSeo(
     }
     return text;
   };
+  return { isCmsOrAdminUrl, publicText };
+}
+
+export function parseBlogYoastSeo(
+  value: unknown,
+  wordpressHostname: string
+): BlogYoastSeo | undefined {
+  const parsed = yoastHead.safeParse(value);
+  if (!parsed.success) return undefined;
+  const { isCmsOrAdminUrl, publicText } = createCmsUrlFilter(wordpressHostname);
   const title = publicText(parsed.data.title);
   const description = publicText(parsed.data.description);
   const ogTitle = publicText(parsed.data.og_title);
@@ -60,18 +90,47 @@ export function parseBlogYoastSeo(
   return { title, description, ogTitle, ogDescription, image: image?.url };
 }
 
-/** Only public blog detail pages supply Yoast; explicit editorial overrides still win. */
+export function parsePageYoastSeo(
+  value: unknown,
+  wordpressHostname: string
+): PageYoastSeo | undefined {
+  const parsed = pageYoastSeoSchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  const { isCmsOrAdminUrl, publicText } = createCmsUrlFilter(wordpressHostname);
+  const title = publicText(parsed.data.title);
+  const description = publicText(parsed.data.description);
+  const ogTitle = publicText(parsed.data.ogTitle);
+  const ogDescription = publicText(parsed.data.ogDescription);
+  const rawImage = parsed.data.image;
+  const image = rawImage
+    ? rawImage.startsWith('/')
+      ? rawImage
+      : !isCmsOrAdminUrl(new URL(rawImage))
+        ? rawImage
+        : undefined
+    : undefined;
+  const noindex = parsed.data.noindex === true ? true : undefined;
+  if (!title && !description && !ogTitle && !ogDescription && !image && !noindex) return undefined;
+  return { title, description, ogTitle, ogDescription, image, noindex };
+}
+
+/**
+ * Resolve page metadata:
+ * - Explicit marketing-page Yoast overrides (`pageYoast`) win over seeded editorial defaults.
+ * - For blog posts, explicit editorial SEO still wins over Yoast's generated `yoast_head_json`.
+ */
 export function resolvePageMetadata(
   editorial: SEO,
   defaults: Required<BlogYoastSeo>,
-  yoast?: BlogYoastSeo
+  yoast?: BlogYoastSeo,
+  pageYoast?: PageYoastSeo
 ): Required<BlogYoastSeo> {
   return {
-    title: editorial.title || yoast?.title || defaults.title,
-    description: editorial.description || yoast?.description || defaults.description,
-    ogTitle: editorial.title || yoast?.ogTitle || defaults.ogTitle,
-    ogDescription: editorial.description || yoast?.ogDescription || defaults.ogDescription,
-    image: editorial.image || yoast?.image || defaults.image,
+    title: pageYoast?.title || editorial.title || yoast?.title || defaults.title,
+    description: pageYoast?.description || editorial.description || yoast?.description || defaults.description,
+    ogTitle: pageYoast?.ogTitle || pageYoast?.title || editorial.title || yoast?.ogTitle || defaults.ogTitle,
+    ogDescription: pageYoast?.ogDescription || pageYoast?.description || editorial.description || yoast?.ogDescription || defaults.ogDescription,
+    image: pageYoast?.image || editorial.image || yoast?.image || defaults.image,
   };
 }
 
@@ -131,6 +190,27 @@ export async function getRouteSeo(reader: ContentReader, requestPath: string, in
   return mergeSeo([copy.metadata, record.data.seo, location.data.seo], values);
 }
 
+export function getFixedPageKeyForPath(
+  requestPath: string,
+  inventory: RouteInventory = 'default'
+): FixedPageKey | undefined {
+  const publicPath = requestPath.replace(/\/+$/, '') || '/';
+  for (const [key, path] of Object.entries(getPagePaths(inventory))) {
+    if (path === publicPath) return key as FixedPageKey;
+  }
+  return undefined;
+}
+
+export async function getRoutePageYoastSeo(
+  reader: ContentReader,
+  requestPath: string,
+  inventory: RouteInventory = 'default'
+): Promise<PageYoastSeo | undefined> {
+  if (!reader.getPageYoastSeo) return undefined;
+  const key = getFixedPageKeyForPath(requestPath, inventory);
+  return key ? reader.getPageYoastSeo(key) : undefined;
+}
+
 export async function getNoindexPaths(reader: ContentReader, inventory: RouteInventory = 'default'): Promise<Set<string>> {
   const flags = new Map<string, Set<string>>();
   const [routes, fixed, serviceRecipe, industryRecipe] = await Promise.all([
@@ -143,7 +223,11 @@ export async function getNoindexPaths(reader: ContentReader, inventory: RouteInv
     }, inventory),
     Promise.all(Object.keys(getPagePaths(inventory)).map(async key => {
       const pageKey = key as FixedPageKey;
-      return [pageKey, pageSeo(await reader.getPage(pageKey)).noindex === true] as const;
+      const [page, pageYoast] = await Promise.all([
+        reader.getPage(pageKey),
+        reader.getPageYoastSeo ? reader.getPageYoastSeo(pageKey) : Promise.resolve(undefined),
+      ]);
+      return [pageKey, pageSeo(page).noindex === true || pageYoast?.noindex === true] as const;
     })),
     reader.getPage('service-location'), reader.getPage('industry-location'),
   ]);

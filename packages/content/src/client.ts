@@ -1,7 +1,7 @@
 // Server-only entry point: do not import from hydrated components.
 import { Buffer } from 'node:buffer';
 import { z } from 'zod/v4';
-import { parseBlogYoastSeo } from './seo.ts';
+import { parseBlogYoastSeo, parsePageYoastSeo } from './seo.ts';
 import { isBlogSlugInInventory, type RouteInventory } from './routes.ts';
 import {
   collectionSchemas,
@@ -65,6 +65,12 @@ const wpPublicPostSeo = z.object({
   status: z.literal('publish'),
   content: z.object({ protected: z.literal(false) }),
   yoast_head_json: z.unknown().optional(),
+});
+const wpPublicPageSeo = z.object({
+  id: z.number(),
+  slug: z.string().min(1),
+  status: z.literal('publish'),
+  bdk_yoast_seo: z.unknown().optional(),
 });
 const sourceModifiedAtSchema = z.iso.datetime();
 
@@ -264,6 +270,32 @@ export function createContentClient(options: ContentClientOptions) {
           return parseBlogYoastSeo(post.data.yoast_head_json, origin.hostname);
       } catch {
         // Optional metadata must not prevent rendering the published article.
+      }
+      return undefined;
+    },
+    async getPublishedPageYoastSeo(key: PageKey) {
+      if (options.inventory !== 'concept-a' || !(key in pageSchemas))
+        return undefined;
+      try {
+        const { data } = await request('marketing-pages', {
+          slug: key,
+          per_page: '1',
+          status: 'publish',
+          context: 'view',
+          _fields: 'id,slug,status,bdk_yoast_seo',
+        });
+        const records = z.array(wpPublicPageSeo).safeParse(data);
+        if (!records.success || records.data.length !== 1 || records.data[0].slug !== key)
+          return undefined;
+        const raw = records.data[0].bdk_yoast_seo;
+        if (!raw || typeof raw !== 'object') return undefined;
+        const normalized = { ...(raw as Record<string, unknown>) };
+        if (typeof normalized.image === 'string') {
+          normalized.image = mapMedia(normalized.image);
+        }
+        return parsePageYoastSeo(normalized, origin.hostname);
+      } catch {
+        // Optional metadata must not prevent rendering the published page.
       }
       return undefined;
     },

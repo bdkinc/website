@@ -3,6 +3,7 @@ import type { ContentClient, ContentEntry } from './client.ts';
 import type { CollectionName } from './schemas.ts';
 import type { PageKey, PageData, SiteSettings } from './editorial.ts';
 import type { PreviewContext } from './preview.ts';
+import type { PageYoastSeo } from './seo.ts';
 
 /** Astro's published store has slug identity but may not retain a WordPress ID. */
 export type ContentRecord<K extends CollectionName> = Omit<ContentEntry<K>, 'wpId'> & {
@@ -12,6 +13,7 @@ export type ContentRecord<K extends CollectionName> = Omit<ContentEntry<K>, 'wpI
 export interface ContentSource {
   getCollection<K extends CollectionName>(key: K): Promise<ContentRecord<K>[]>;
   getPage<K extends PageKey>(key: K): Promise<PageData<K>>;
+  getPageYoastSeo?(key: PageKey): Promise<PageYoastSeo | undefined>;
   getSettings(): Promise<SiteSettings>;
 }
 export type ContentReader = ContentSource;
@@ -29,6 +31,7 @@ export function createContentReader(options: {
   const mapper = options.preview?.mapper;
   const collections = new Map<string, Promise<unknown>>();
   const pages = new Map<string, Promise<unknown>>();
+  const pageYoast = new Map<string, Promise<unknown>>();
   const settings = new Map<string, Promise<unknown>>();
 
   async function read<T>(cache: Map<string, Promise<unknown>>, key: string, acquire: () => Promise<T>): Promise<T> {
@@ -64,6 +67,14 @@ export function createContentReader(options: {
           ? mapper.mapPage(key, context.snapshot)
           : published.getPage(key));
     },
+    ...(published.getPageYoastSeo
+      ? {
+          getPageYoastSeo(key: PageKey) {
+            if (context) return Promise.resolve(undefined);
+            return read(pageYoast, key, () => published.getPageYoastSeo!(key));
+          },
+        }
+      : {}),
     getSettings() {
       return read(settings, 'site', async () =>
         context?.target.kind === 'settings' && context.target.key === 'site' && mapper

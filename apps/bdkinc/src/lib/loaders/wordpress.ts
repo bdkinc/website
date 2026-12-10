@@ -7,16 +7,25 @@ function publishedClient() {
   return createContentClient({ url, inventory: 'concept-a' });
 }
 
-export function wordpressPagesLoader(): Loader {
+export function wordpressPagesLoader({ includePageYoast = false } = {}): Loader {
   return {
     name: 'wordpress-marketing-pages',
     async load({ store, parseData, generateDigest }) {
       const client = publishedClient();
       const entries = await Promise.all(
-        (Object.keys(pageSchemas) as PageKey[]).map(async (key) => ({
-          id: key,
-          data: await parseData({ id: key, data: { key, data: await client.getPage(key) } }),
-        }))
+        (Object.keys(pageSchemas) as PageKey[]).map(async (key) => {
+          const [pageData, yoastSeo] = await Promise.all([
+            client.getPage(key),
+            includePageYoast ? client.getPublishedPageYoastSeo(key) : Promise.resolve(undefined),
+          ]);
+          return {
+            id: key,
+            data: await parseData({
+              id: key,
+              data: { key, data: pageData, ...(yoastSeo ? { yoastSeo } : {}) },
+            }),
+          };
+        })
       );
       store.clear();
       for (const entry of entries) {

@@ -425,6 +425,15 @@ const blogPostingSchema = {
           transparent 1.5px
         );
       }
+
+      .blog-prose :global(iframe) {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        height: auto;
+        border: 0;
+        border-radius: 0.75rem;
+      }
     </style>
 
     <!-- Featured article illustration -->
@@ -461,7 +470,7 @@ const blogPostingSchema = {
       <div
         class="animate-in fade-in slide-in-from-bottom-4 fill-mode-both mx-auto max-w-4xl delay-200 duration-700"
       >
-        <div class="prose prose-neutral prose-lg dark:prose-invert max-w-none">
+        <div class="blog-prose prose prose-neutral prose-lg dark:prose-invert max-w-none">
           <Fragment set:html={contentHtml} />
         </div>
       </div>

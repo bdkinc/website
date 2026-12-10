@@ -45,10 +45,22 @@ function bdk_deployment_enqueue() {
 add_action('transition_post_status', function ($new, $old, $post) {
     if (bdk_definition($post) && ($new === 'publish' || $old === 'publish')) { bdk_queue_deployment(); }
 }, 10, 3);
+$bdk_yoast_deploy_meta_keys = [
+    '_yoast_wpseo_title',
+    '_yoast_wpseo_metadesc',
+    '_yoast_wpseo_opengraph-title',
+    '_yoast_wpseo_opengraph-description',
+    '_yoast_wpseo_opengraph-image',
+    '_yoast_wpseo_meta-robots-noindex',
+];
 foreach (['added_post_meta', 'updated_post_meta', 'deleted_post_meta'] as $hook) {
-    add_action($hook, function ($meta_id, $id, $key) {
+    add_action($hook, function ($meta_id, $id, $key) use ($bdk_yoast_deploy_meta_keys) {
         $post = get_post($id);
-        if ($post && $post->post_status === 'publish' && $key === '_bdk_data' && bdk_definition($post)) { bdk_queue_deployment(); }
+        if (!$post || $post->post_status !== 'publish' || !bdk_definition($post)) { return; }
+        $is_yoast = defined('WPSEO_VERSION')
+            && in_array($post->post_type, ['post', 'bdk_page'], true)
+            && in_array($key, $bdk_yoast_deploy_meta_keys, true);
+        if ($key === '_bdk_data' || $is_yoast) { bdk_queue_deployment(); }
     }, 10, 3);
 }
 add_action('before_delete_post', function ($id, $post) {

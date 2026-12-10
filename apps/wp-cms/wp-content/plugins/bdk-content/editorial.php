@@ -582,7 +582,7 @@ add_filter('map_meta_cap', function ($caps, $cap, $user_id, $args) {
 
 add_filter('allowed_block_types_all', function ($allowed, $context) {
     if (isset($context->post) && $context->post->post_type === 'post') {
-        $blocks = ['core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/image', 'core/code', 'core/separator'];
+        $blocks = ['core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/image', 'core/code', 'core/separator', 'core/embed'];
         if ($context instanceof WP_Block_Editor_Context && $context->name === 'core/edit-post'
             && $context->post instanceof WP_Post && $context->post->ID > 0
             && bdk_article_markup_slug(get_post($context->post->ID)) !== null) {
@@ -626,6 +626,25 @@ function bdk_article_heading_ids($slug) {
     return $ids[$slug] ?? [];
 }
 
+function bdk_youtube_embed_iframe($tag_html) {
+    $processor = new WP_HTML_Tag_Processor($tag_html);
+    if (!$processor->next_tag('iframe')) { return ''; }
+    $src = trim((string) ($processor->get_attribute('src') ?? ''));
+    if (!preg_match('~^https://(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com)/embed/([A-Za-z0-9_-]{11})(?:\?([^#]*))?$~i', $src, $matches)) {
+        return '';
+    }
+    $embed_url = 'https://www.youtube-nocookie.com/embed/' . $matches[1];
+    if (!empty($matches[2])) {
+        parse_str($matches[2], $query);
+        if (isset($query['start']) && is_string($query['start']) && preg_match('/^\d+$/', $query['start'])) {
+            $embed_url .= '?start=' . $query['start'];
+        }
+    }
+    $title = trim((string) ($processor->get_attribute('title') ?? ''));
+    if ($title === '') { $title = 'Embedded YouTube video'; }
+    return '<iframe src="' . esc_url($embed_url) . '" title="' . esc_attr($title) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+}
+
 function bdk_prose_html($html, $article_slug = null) {
     $processor = new WP_HTML_Tag_Processor($html);
     while ($processor->next_tag('a')) {
@@ -640,12 +659,18 @@ function bdk_prose_html($html, $article_slug = null) {
         'blockquote' => [], 'code' => [], 'pre' => [], 'hr' => [],
         'a' => ['href' => true, 'title' => true],
         'figure' => [], 'figcaption' => [], 'img' => ['src' => true, 'alt' => true, 'width' => true, 'height' => true, 'loading' => true],
+        'iframe' => ['src' => true, 'title' => true],
     ];
     if ($article_slug !== null) {
         $allowed += ['table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'td' => [],
             'th' => ['scope' => ['values' => ['col']]], 'sup' => [], 'u' => []];
     }
     $html = wp_kses($processor->get_updated_html(), $allowed, ['http', 'https', 'mailto', 'tel']);
+    $html = preg_replace_callback(
+        '~<iframe\b[^>]*>(?:.*?</iframe>)?~is',
+        static function ($matches) { return bdk_youtube_embed_iframe($matches[0]); },
+        $html
+    );
     if (!$heading_ids) { return $html; }
 
     // Keep the first occurrence of each exact source fragment for this article only.

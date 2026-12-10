@@ -9,6 +9,7 @@ import {
   conceptAAliases,
   conceptABlogPaths,
   conceptAContentAliases,
+  conceptAPagePaths,
   getPagePaths,
   getReservedAssetPaths,
   getUtilityPaths,
@@ -84,17 +85,22 @@ async function readNoindexPaths() {
     async getPage(key) {
       return entry('marketingPages', key).data.data;
     },
+    async getPageYoastSeo(key) {
+      return entry('marketingPages', key).data.yoastSeo;
+    },
     async getSettings() {
       return entry('siteSettings', 'site').data;
     },
   }, 'concept-a');
 }
 
-// Code-owned utility pages, assets and aliases (including the SSR Contact alias) aren't sitemap pages.
+// Code-owned utility pages, assets, aliases and always-noindex landing pages aren't sitemap pages.
 const sitemapExclusions = new Set([
   ...getUtilityPaths('concept-a'),
   ...getReservedAssetPaths('concept-a'),
   ...Object.keys(conceptAAliases),
+  conceptAPagePaths.referral,
+  conceptAPagePaths['thanks-for-visiting-bdk'],
 ]);
 
 const validatedAliases = parseRedirects(

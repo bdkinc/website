@@ -1,11 +1,11 @@
 import { defineCollection, z } from 'astro:content';
 import { pageSchemas, settingsSchema } from '@bdkinc/content/editorial';
 import { collectionSchemas } from '@bdkinc/content/schemas';
-import { blogYoastSeoSchema } from '@bdkinc/content/seo';
+import { blogYoastSeoSchema, pageYoastSeoSchema } from '@bdkinc/content/seo';
 import { wordpressLoader, wordpressPagesLoader, wordpressSettingsLoader } from './lib/loaders/wordpress';
 
 const variants = Object.entries(pageSchemas).map(([key, schema]) =>
-  z.object({ key: z.literal(key), data: schema })
+  z.object({ key: z.literal(key), data: schema, yoastSeo: pageYoastSeoSchema.optional() })
 );
 const pageVariants = variants as [
   (typeof variants)[number],
@@ -14,7 +14,7 @@ const pageVariants = variants as [
 
 export const collections = {
   marketingPages: defineCollection({
-    loader: wordpressPagesLoader(),
+    loader: wordpressPagesLoader({ includePageYoast: !import.meta.env.DEV }),
     schema: z.union(pageVariants),
   }),
   siteSettings: defineCollection({
