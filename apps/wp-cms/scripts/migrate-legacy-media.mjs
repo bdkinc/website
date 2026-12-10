@@ -239,7 +239,8 @@ function createWpClient(creds) {
     });
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
-      throw new Error(`WP ${method} ${endpoint}: HTTP ${response.status} (${err.code ?? 'unknown'})`);
+      const detail = err.message ? `: ${err.message}` : '';
+      throw new Error(`WP ${method} ${endpoint}: HTTP ${response.status} (${err.code ?? 'unknown'}${detail})`);
     }
     return { response, data: await response.json() };
   }
@@ -361,7 +362,17 @@ async function runLocalMode(args, manifest) {
 
 async function runWpMode(args, manifest) {
   const creds = await loadWpCredentials(args.credentialsFile);
+  console.log(`Target WordPress: ${creds.url} (user: ${creds.username})`);
   const wp = createWpClient(creds);
+  try {
+    const { data: me } = await wp.requestJson('users/me?context=edit');
+    console.log(`Authenticated as ${me.name || me.slug} (roles: ${(me.roles || []).join(', ') || 'unknown'})`);
+  } catch (error) {
+    throw new Error(
+      `WordPress authentication failed for ${creds.url} as "${creds.username}". ` +
+        `Make sure WORDPRESS_APPLICATION_PASSWORD is a WordPress Application Password (Users → Profile → Application Passwords), not the normal login password. (${error.message})`
+    );
+  }
   const endpoints = ['marketing-pages', 'site-settings', 'posts', 'services', 'partners', 'locations'];
 
   const wpRecordsByEndpoint = new Map();
@@ -401,13 +412,26 @@ async function runWpMode(args, manifest) {
     return;
   }
 
+  const targetOrigin = new URL(creds.url).origin;
+  manifest.wpByOrigin ??= {};
+  manifest.wpByOrigin[targetOrigin] ??= {};
+  const originManifest = manifest.wpByOrigin[targetOrigin];
+
   const replacements = new Map();
   let uploaded = 0;
   let reused = 0;
 
   for (const [url, relPath] of uniqueUrls) {
-    const existing = manifest.wp[url];
-    if (!args.force && existing?.sourceUrl) {
+    const existing = originManifest[url];
+    let matchesTargetOrigin = false;
+    if (existing?.sourceUrl) {
+      try {
+        matchesTargetOrigin = new URL(existing.sourceUrl).origin === targetOrigin;
+      } catch {
+        matchesTargetOrigin = false;
+      }
+    }
+    if (!args.force && matchesTargetOrigin) {
       replacements.set(url, existing.sourceUrl);
       reused++;
       continue;
@@ -417,7 +441,7 @@ async function runWpMode(args, manifest) {
     const media = await wp.uploadMedia(filename, buffer, contentType);
     const sourceUrl = media.source_url;
     if (!sourceUrl) throw new Error(`WordPress media upload returned no source_url for ${url}`);
-    manifest.wp[url] = {
+    originManifest[url] = {
       attachmentId: media.id,
       sourceUrl,
       bytes: buffer.length,

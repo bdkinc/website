@@ -8,7 +8,17 @@ import { collectionSchemas } from '../../../packages/content/src/schemas.ts';
 import { editorialSchema } from '../../../packages/content/src/editorial.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const credentials = JSON.parse(await readFile(new URL('./.local/credentials.json', import.meta.url), 'utf8'));
+const credentials =
+  process.env.WORDPRESS_URL &&
+  process.env.WORDPRESS_USERNAME &&
+  process.env.WORDPRESS_APPLICATION_PASSWORD
+    ? {
+        url: process.env.WORDPRESS_URL,
+        username: process.env.WORDPRESS_USERNAME,
+        applicationPassword: process.env.WORDPRESS_APPLICATION_PASSWORD,
+      }
+    : JSON.parse(await readFile(new URL('./.local/credentials.json', import.meta.url), 'utf8'));
+console.log(`Seeding WordPress at ${credentials.url} as ${credentials.username}`);
 const definitions = JSON.parse(await readFile(path.join(root, 'packages/content/editorial/collections.json'), 'utf8'));
 const base = `${credentials.url.replace(/\/$/, '')}/wp-json/wp/v2/`;
 const authorization = `Basic ${Buffer.from(`${credentials.username}:${credentials.applicationPassword}`).toString('base64')}`;
