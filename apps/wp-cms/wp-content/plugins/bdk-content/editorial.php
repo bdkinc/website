@@ -20,6 +20,7 @@ function bdk_definitions() {
     $root = '/var/www/bdk-editorial';
     $definitions = json_decode(file_get_contents($root . '/collections.json'), true, 512, JSON_THROW_ON_ERROR);
     $seo = json_decode(file_get_contents($root . '/seo.json'), true, 512, JSON_THROW_ON_ERROR);
+    $video = json_decode(file_get_contents($root . '/video.json'), true, 512, JSON_THROW_ON_ERROR);
     // Every routed fixed page in any inventory carries SEO fields (mirrors editorial.ts).
     $routes = array_merge(bdk_fixed_routes('default'), bdk_fixed_routes('current'));
     foreach (glob($root . '/data/*.json') as $file) {
@@ -27,6 +28,14 @@ function bdk_definitions() {
         if ($definition['kind'] === 'page' && (isset($routes[$definition['key']]) || in_array($definition['key'], ['service-location', 'industry-location'], true))) {
             $group = isset($definition['fields']['seo']) ? 'seo' : (isset($definition['fields']['metadata']) ? 'metadata' : 'seo');
             $definition['fields'][$group] = array_replace(array_merge(['type' => 'group', 'label' => 'Search and sharing'], isset($definition['fields'][$group]) ? [] : ['optional' => true]), $definition['fields'][$group] ?? [], ['ref' => 'seo']);
+            if (isset($routes[$definition['key']])) {
+                $existing = $definition['fields']['video'] ?? [];
+                $definition['fields']['video'] = array_replace(
+                    ['type' => 'group', 'label' => 'Video embed (optional)', 'optional' => true],
+                    $existing,
+                    ['fields' => array_replace($video, $existing['fields'] ?? [])]
+                );
+            }
         }
         $definitions[$definition['kind'] . ':' . $definition['key']] = $definition;
     }
@@ -271,6 +280,36 @@ function bdk_complete_fields($data, $fields) {
     return $fields === (bdk_definitions()['settings:site']['fields'] ?? null) ? bdk_validate_site_redirects($data) : $data;
 }
 
+function bdk_richtext_html($html) {
+    $allowed = [
+        'a' => ['href' => true, 'title' => true, 'target' => true, 'rel' => true],
+        'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'br' => [],
+        'p' => [], 'ul' => [], 'ol' => [], 'li' => [],
+    ];
+    // Reject bad schemes before KSES can turn them into relative paths.
+    $processor = new WP_HTML_Tag_Processor($html);
+    while ($processor->next_tag('a')) {
+        $href = $processor->get_attribute('href');
+        if (!is_string($href) || !bdk_safe_url($href)) { $processor->remove_attribute('href'); }
+    }
+    $filtered = wp_kses($processor->get_updated_html(), $allowed, ['https', 'http', 'mailto', 'tel']);
+    $processor = new WP_HTML_Tag_Processor($filtered);
+    while ($processor->next_tag('a')) {
+        $href = $processor->get_attribute('href');
+        $href = is_string($href) && bdk_safe_url($href) ? bdk_public_body_link($href) : '';
+        $valid = $href !== '' && bdk_safe_url($href) && !preg_match('~[\s<>"\']|%0[ad]~i', $href);
+        if ($valid) { $processor->set_attribute('href', $href); }
+        else { $processor->remove_attribute('href'); }
+        if ($valid && $processor->get_attribute('target') === '_blank') {
+            $processor->set_attribute('rel', 'noopener noreferrer');
+        } else {
+            $processor->remove_attribute('target');
+            $processor->remove_attribute('rel');
+        }
+    }
+    return $processor->get_updated_html();
+}
+
 function bdk_validate_fields($input, $fields, $previous = []) {
     if (!is_array($input)) { return new WP_Error('bdk_shape', 'Copy must be an object.', ['status' => 400]); }
     foreach ($input as $key => $value) {
@@ -305,7 +344,9 @@ function bdk_validate_fields($input, $fields, $previous = []) {
         } else {
             if (!is_string($value)) { return new WP_Error('bdk_string', 'Expected text: ' . $key, ['status' => 400]); }
             if ($type === 'select' && !in_array($value, $field['choices'], true)) { return new WP_Error('bdk_choice', 'Invalid choice: ' . $key, ['status' => 400]); }
-            if (in_array($type, ['url', 'media'], true)) {
+            if ($type === 'richtext') {
+                $value = bdk_richtext_html($value);
+            } elseif (in_array($type, ['url', 'media'], true)) {
                 if (!bdk_safe_url($value)) { return new WP_Error('bdk_url', 'Use an HTTP(S) URL or a site-relative path: ' . $key, ['status' => 400]); }
                 // Give bare anchors a relative prefix so WordPress won't interpret fragment colons as schemes.
                 $anchor = str_starts_with($value, '#');
@@ -368,6 +409,8 @@ function bdk_update_copy($input, $post) {
         if (is_wp_error($data)) { return $data; }
         if (bdk_fixed_copy($post) && $post->post_status === 'publish') { return bdk_save_working_copy($input, $post); }
         if ($post->post_type === 'post') {
+            // Gutenberg also submits the classic meta box after its REST save.
+            if (isset($_GET['meta-box-loader']) && $data === get_post_meta($post->ID, '_bdk_data', true)) { return true; }
             foreach (['category' => 'category', 'tags' => 'post_tag'] as $key => $taxonomy) {
                 if (array_key_exists($key, $input)) {
                     $terms = wp_set_object_terms($post->ID, (array) $data[$key], $taxonomy);
@@ -375,10 +418,7 @@ function bdk_update_copy($input, $post) {
                 }
             }
         }
-        wp_save_post_revision($post->ID);
-        update_post_meta($post->ID, '_bdk_data', wp_slash($data));
-        wp_save_post_revision($post->ID);
-        return true;
+        return bdk_commit_copy($post, $data);
     });
 }
 
@@ -429,7 +469,10 @@ function bdk_add_missing_copy($defaults, $post) {
             $merged[$name] = $name === 'live' ? $data : array_replace($store, ['data' => $data]);
         }
         // All stores have passed validation before the first write. No slot is created.
-        if ($merged['live'] !== $stores['live']) { bdk_commit_copy($post, $merged['live']); }
+        if ($merged['live'] !== $stores['live']) {
+            $result = bdk_commit_copy($post, $merged['live']);
+            if (is_wp_error($result)) { return $result; }
+        }
         foreach (['working' => '_bdk_working_copy', 'scheduled' => '_bdk_scheduled_copy'] as $name => $key) {
             if (isset($merged[$name]) && $merged[$name] !== $stores[$name]) { update_post_meta($post->ID, $key, wp_slash($merged[$name])); }
         }
@@ -493,6 +536,9 @@ foreach (['post', 'service', 'location', 'testimonial', 'partner', 'pseo_service
     add_filter('rest_pre_insert_' . $type, function ($prepared, $request) use ($type) {
         unset($GLOBALS['bdk_preinsert_copy']);
         if (is_wp_error($prepared)) { return $prepared; }
+        // The autosaves controller reuses this filter but never runs the post
+        // additional-field updater. Leave final parent validation to wp_insert_post_data.
+        if ($type === 'post' && preg_match('~/autosaves/?$~D', $request->get_route())) { return $prepared; }
         $old = $request['id'] ? get_post((int) $request['id']) : null;
         $post = new WP_Post((object) array_merge($old ? $old->to_array() : ['ID' => 0, 'post_type' => $type, 'post_title' => '', 'post_name' => '', 'post_status' => 'draft', 'post_date' => current_time('mysql'), 'post_date_gmt' => current_time('mysql', true)], (array) $prepared));
         // Validate the identity core will actually retain, not a proposed locked slug.
@@ -504,11 +550,18 @@ foreach (['post', 'service', 'location', 'testimonial', 'partner', 'pseo_service
             if ($old && bdk_definition($old)) { return new WP_Error('bdk_definition', 'No fixed definition for this record.', ['status' => 400]); }
             return $prepared;
         }
+        // Native draft saves may precede the blog meta box. Do not synthesize
+        // _bdk_data or mark the insert validated. All publication paths still
+        // require complete incoming or stored copy, including status-only updates.
+        if ($type === 'post' && !$request->has_param('bdk_data')
+            && in_array($post->post_status, ['auto-draft', 'draft', 'pending'], true)) {
+            return $prepared;
+        }
         $input = $request->has_param('bdk_data') ? $request['bdk_data'] : [];
         if (!is_array($input)) { return new WP_Error('bdk_shape', 'Copy must be an object.', ['status' => 400]); }
         $result = bdk_effective_copy($input, $post);
         if (is_wp_error($result)) { return $result; }
-        $GLOBALS['bdk_preinsert_copy'] = ['id' => $post->ID, 'type' => $type];
+        $GLOBALS['bdk_preinsert_copy'] = ['id' => (int) $post->ID, 'type' => $type];
         return $prepared;
     }, 10, 2);
 }
@@ -626,22 +679,28 @@ function bdk_article_heading_ids($slug) {
     return $ids[$slug] ?? [];
 }
 
-function bdk_youtube_embed_iframe($tag_html) {
+function bdk_video_embed_iframe($tag_html) {
     $processor = new WP_HTML_Tag_Processor($tag_html);
     if (!$processor->next_tag('iframe')) { return ''; }
     $src = trim((string) ($processor->get_attribute('src') ?? ''));
-    if (!preg_match('~^https://(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com)/embed/([A-Za-z0-9_-]{11})(?:\?([^#]*))?$~i', $src, $matches)) {
+    if (preg_match('~^https://player\.vimeo\.com/video/([0-9]+)(?:\?h=([a-z0-9]+))?$~iD', $src, $matches)) {
+        $provider = 'Vimeo';
+        $embed_url = 'https://player.vimeo.com/video/' . $matches[1] . '?'
+            . (isset($matches[2]) ? 'h=' . $matches[2] . '&' : '') . 'dnt=1';
+    } elseif (preg_match('~^https://(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com)/embed/([A-Za-z0-9_-]{11})(?:\?([^#]*))?$~i', $src, $matches)) {
+        $provider = 'YouTube';
+        $embed_url = 'https://www.youtube-nocookie.com/embed/' . $matches[1];
+        if (!empty($matches[2])) {
+            parse_str($matches[2], $query);
+            if (isset($query['start']) && is_string($query['start']) && preg_match('/^\d+$/', $query['start'])) {
+                $embed_url .= '?start=' . $query['start'];
+            }
+        }
+    } else {
         return '';
     }
-    $embed_url = 'https://www.youtube-nocookie.com/embed/' . $matches[1];
-    if (!empty($matches[2])) {
-        parse_str($matches[2], $query);
-        if (isset($query['start']) && is_string($query['start']) && preg_match('/^\d+$/', $query['start'])) {
-            $embed_url .= '?start=' . $query['start'];
-        }
-    }
     $title = trim((string) ($processor->get_attribute('title') ?? ''));
-    if ($title === '') { $title = 'Embedded YouTube video'; }
+    if ($title === '') { $title = 'Embedded ' . $provider . ' video'; }
     return '<iframe src="' . esc_url($embed_url) . '" title="' . esc_attr($title) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
 }
 
@@ -668,7 +727,7 @@ function bdk_prose_html($html, $article_slug = null) {
     $html = wp_kses($processor->get_updated_html(), $allowed, ['http', 'https', 'mailto', 'tel']);
     $html = preg_replace_callback(
         '~<iframe\b[^>]*>(?:.*?</iframe>)?~is',
-        static function ($matches) { return bdk_youtube_embed_iframe($matches[0]); },
+        static function ($matches) { return bdk_video_embed_iframe($matches[0]); },
         $html
     );
     if (!$heading_ids) { return $html; }

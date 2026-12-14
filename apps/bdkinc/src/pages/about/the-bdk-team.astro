@@ -1,5 +1,6 @@
 ---
-import { PiCheck } from 'react-icons/pi';
+import { cn } from '@bdkinc/design-system';
+import { PiCheck, PiLinkedinLogo } from 'react-icons/pi';
 import { createAppContentReader, type ContentProps } from '@/lib/content';
 import LegacyFixedPage from '@/components/LegacyFixedPage.astro';
 import CTAButton from '@/components/CTAButton';
@@ -11,13 +12,24 @@ const reader = suppliedReader ?? createAppContentReader(contentContext);
 const copy = await reader.getPage('the-bdk-team');
 
 const paragraphs = (value = '') => value.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-const hasPeople = (group: { people: { name: string }[] }) => group.people.some((person) => person.name.trim());
+
+function initials(name: string) {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return (first.charAt(0) + (rest.at(-1)?.charAt(0) ?? '')).toUpperCase();
+}
+
+type Person = (typeof copy.team.members)[number] & { bio?: string; linkedin?: string };
 const rosters = [
   { section: 'leadership', group: copy.leadership },
   { section: 'managers', group: copy.managers },
   { section: 'clientSuccess', group: copy.clientSuccess },
-] as const;
-const members = copy.team.members.filter((member) => member.name.trim());
+  { section: 'team', group: { ...copy.team, people: copy.team.members } },
+].map(({ section, group }) => ({
+  section,
+  heading: group.heading,
+  kicker: group.kicker,
+  people: group.people.filter((person) => person.name.trim()),
+}));
 const careers = copy.careers;
 const divider =
   'via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent';
@@ -49,20 +61,71 @@ const divider =
   </EditSection>
 
   {
-    rosters.filter(({ group }) => hasPeople(group)).map(({ section, group }) => (
+    rosters.filter(({ people }) => people.length).map(({ section, heading, kicker, people }) => (
       <EditSection record="the-bdk-team" section={section}>
         <section class="relative px-4 py-24 sm:px-6 md:py-28 lg:px-8">
           <div class={divider}></div>
           <div class="mx-auto max-w-6xl">
-            {group.kicker.trim() && <p class="text-primary mb-3 font-mono text-sm">{group.kicker}</p>}
+            {kicker.trim() && <p class="text-primary mb-3 font-mono text-sm">{kicker}</p>}
             <h2 class="font-display text-foreground mb-12 text-3xl font-bold tracking-tight text-balance md:text-4xl">
-              {group.heading}
+              {heading}
             </h2>
-            <ul class="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {group.people.filter((person) => person.name.trim()).map((person) => (
-                <li class="border-border/60 border-t pt-6">
-                  <h3 class="font-display text-foreground text-xl font-bold tracking-tight">{person.name}</h3>
-                  {person.role.trim() && <p class="text-muted-foreground mt-1.5 leading-relaxed">{person.role}</p>}
+            <ul
+              class={cn(
+                'grid gap-4 sm:gap-6 lg:grid-cols-4',
+                section === 'leadership' ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3',
+                section === 'team' && 'xl:grid-cols-5',
+              )}
+            >
+              {people.map((person: Person) => (
+                <li class="border-border/60 bg-card/40 overflow-hidden rounded-2xl border">
+                  <div class="bg-muted relative aspect-[4/5] @container">
+                    {person.photo?.trim() ? (
+                      <img
+                        src={person.photo}
+                        alt=""
+                        width="400"
+                        height="500"
+                        loading="lazy"
+                        decoding="async"
+                        class="size-full object-cover object-top"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        class="from-primary/15 via-secondary/10 to-card text-secondary font-display border-primary/10 grid size-full place-items-center border-b bg-linear-to-br text-[26cqw] font-bold tracking-tight"
+                      >
+                        {initials(person.name)}
+                      </div>
+                    )}
+                    {person.linkedin?.trim() && (
+                      <a
+                        href={person.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${person.name} on LinkedIn (opens in a new tab)`}
+                        class="bg-card text-secondary hover:text-foreground focus-visible:outline-ring absolute right-3 bottom-3 grid size-11 place-items-center rounded-full shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        <PiLinkedinLogo className="size-6" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                  <div class={cn('wrap-anywhere', section === 'leadership' ? 'p-5' : 'p-3 sm:p-4')}>
+                    <h3
+                      class={cn(
+                        'font-display text-foreground font-bold tracking-tight',
+                        section === 'leadership' ? 'text-2xl' : 'text-base sm:text-lg',
+                      )}
+                    >
+                      {person.name}
+                    </h3>
+                    {person.role.trim() && <p class="text-muted-foreground mt-1 text-sm leading-relaxed">{person.role}</p>}
+                    {person.bio?.trim() && (
+                      <p class="border-border/60 text-foreground mt-4 border-t pt-4 text-sm leading-relaxed text-pretty">
+                        {person.bio.trim()}
+                      </p>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -70,41 +133,6 @@ const divider =
         </section>
       </EditSection>
     ))
-  }
-
-  {
-    members.length > 0 && (
-      <EditSection record="the-bdk-team" section="team">
-        <section class="relative px-4 py-24 sm:px-6 md:py-28 lg:px-8">
-          <div class={divider}></div>
-          <div class="mx-auto max-w-6xl">
-            {copy.team.kicker.trim() && <p class="text-primary mb-3 font-mono text-sm">{copy.team.kicker}</p>}
-            <h2 class="font-display text-foreground mb-12 text-3xl font-bold tracking-tight text-balance md:text-4xl">
-              {copy.team.heading}
-            </h2>
-            <ul class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {members.map((member) => (
-                <li>
-                  {member.photo && (
-                    <img
-                      src={member.photo}
-                      alt=""
-                      width="400"
-                      height="500"
-                      loading="lazy"
-                      decoding="async"
-                      class="border-border/50 bg-muted mb-4 aspect-[4/5] w-full rounded-2xl border object-cover object-top"
-                    />
-                  )}
-                  <h3 class="font-display text-foreground text-lg font-bold tracking-tight">{member.name}</h3>
-                  {member.role.trim() && <p class="text-muted-foreground text-sm leading-relaxed">{member.role}</p>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </EditSection>
-    )
   }
 
   <EditSection record="the-bdk-team" section="careers">

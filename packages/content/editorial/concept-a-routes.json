@@ -12,6 +12,7 @@
     "service-ibm-power-systems": "/ibm-power-servers/ibm-solutions/ibm-power",
     "service-ibm-storage": "/ibm-power-servers/ibm-solutions/ibm-storage",
     "service-ibm-watsonx": "/ibm-watsonx",
+    "service-ibm-i-managed-services": "/ibm-power-servers/ibm-solutions/ibm-i-managed-services",
     "unlimited-help-desk": "/unlimited-help-desk",
     "disaster-recovery-planning": "/disaster-recovery-planning",
     "communications": "/communications",

@@ -99,6 +99,24 @@
             "role": {
               "type": "text",
               "label": "Role"
+            },
+            "photo": {
+              "type": "media",
+              "label": "Headshot",
+              "optional": true,
+              "default": ""
+            },
+            "bio": {
+              "type": "textarea",
+              "label": "Short bio (optional)",
+              "optional": true,
+              "default": ""
+            },
+            "linkedin": {
+              "type": "url",
+              "label": "LinkedIn URL (optional)",
+              "optional": true,
+              "default": ""
             }
           }
         }
@@ -128,6 +146,12 @@
             "role": {
               "type": "text",
               "label": "Role"
+            },
+            "photo": {
+              "type": "media",
+              "label": "Headshot",
+              "optional": true,
+              "default": ""
             }
           }
         }
@@ -157,6 +181,12 @@
             "role": {
               "type": "text",
               "label": "Role"
+            },
+            "photo": {
+              "type": "media",
+              "label": "Headshot",
+              "optional": true,
+              "default": ""
             }
           }
         }
@@ -316,19 +346,31 @@
       "people": [
         {
           "name": "Bruce Kimball",
-          "role": "President, CEO"
+          "role": "President, CEO",
+          "photo": "",
+          "bio": "",
+          "linkedin": ""
         },
         {
           "name": "Edwina Kimball",
-          "role": "Executive VP, COO"
+          "role": "Executive VP, COO",
+          "photo": "",
+          "bio": "",
+          "linkedin": ""
         },
         {
           "name": "Brian Kimball",
-          "role": "VP, CTO"
+          "role": "VP, CTO",
+          "photo": "",
+          "bio": "",
+          "linkedin": ""
         },
         {
           "name": "Allison Shellhamer",
-          "role": "VP, Sales & Marketing"
+          "role": "VP, Sales & Marketing",
+          "photo": "",
+          "bio": "",
+          "linkedin": ""
         }
       ]
     },
@@ -338,19 +380,23 @@
       "people": [
         {
           "name": "Joe O'Connor",
-          "role": "MSP Manager"
+          "role": "MSP Manager",
+          "photo": ""
         },
         {
           "name": "James Chillog",
-          "role": "APP Team Lead"
+          "role": "APP Team Lead",
+          "photo": ""
         },
         {
           "name": "Dennis Tuttle",
-          "role": "APP Team Lead"
+          "role": "APP Team Lead",
+          "photo": ""
         },
         {
           "name": "Brandon Harrison",
-          "role": "Technical Account Manager"
+          "role": "Technical Account Manager",
+          "photo": ""
         }
       ]
     },
@@ -360,11 +406,13 @@
       "people": [
         {
           "name": "Tony Holt",
-          "role": "Account Manager"
+          "role": "Account Manager",
+          "photo": ""
         },
         {
           "name": "Erin Tobin",
-          "role": "Account Manager"
+          "role": "Account Manager",
+          "photo": ""
         }
       ]
     },

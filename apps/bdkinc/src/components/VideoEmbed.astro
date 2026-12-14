@@ -1,0 +1,63 @@
+---
+import { pageDefinitions, type PageKey } from '@bdkinc/content/editorial';
+import { parseVideoEmbedUrl, type VideoEmbedConfig } from '@bdkinc/content/video';
+import EditSection from '@/components/preview/EditSection.astro';
+
+interface Props {
+  video?: VideoEmbedConfig;
+  record: string;
+  slotPlacement?: VideoEmbedConfig['placement'];
+}
+
+function isPageRecord(record: string): record is PageKey {
+  return Object.hasOwn(pageDefinitions, record);
+}
+
+const { video, record, slotPlacement } = Astro.props;
+const matchesSlot = slotPlacement === undefined || (video?.placement ?? 'before-cta') === slotPlacement;
+const parsed = matchesSlot && video?.url?.trim() ? parseVideoEmbedUrl(video.url) : null;
+const heading = video?.heading?.trim();
+const caption = video?.caption?.trim();
+---
+
+{
+  parsed && isPageRecord(record) && (
+    <EditSection record={record} section="video">
+      <section class="relative px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+        <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+        <div class="mx-auto max-w-4xl">
+          {heading && (
+            <h2 class="font-display text-foreground mb-8 text-center text-3xl font-bold tracking-tight text-balance md:text-4xl">
+              {heading}
+            </h2>
+          )}
+          <figure>
+            <div class="aspect-video w-full overflow-hidden rounded-2xl border border-border/60 bg-card/40 shadow-lg">
+              <iframe
+                src={parsed.embedUrl}
+                title={video?.title?.trim() || heading || parsed.defaultTitle}
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowfullscreen
+                class="h-full w-full border-0"
+              />
+            </div>
+            <figcaption class="text-muted-foreground mt-4 flex flex-col gap-3 text-sm leading-relaxed sm:flex-row sm:items-start">
+              {caption && <p class="whitespace-pre-line">{caption}</p>}
+              <a
+                href={parsed.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-foreground shrink-0 underline underline-offset-4 sm:ml-auto"
+              >
+                {parsed.provider === 'youtube' ? 'Watch on YouTube' : 'Watch on Vimeo'}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </EditSection>
+  )
+}

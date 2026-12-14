@@ -24,6 +24,35 @@
 .bdk-list-footer {
   margin-bottom: 0;
 }
+.bdk-richtext {
+  margin-block: 12px;
+}
+.bdk-richtext [hidden] {
+  display: none;
+}
+.bdk-richtext [role="toolbar"]:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 6px;
+}
+.bdk-richtext [data-command="bold"] { font-weight: 700; }
+.bdk-richtext [data-command="italic"] { font-style: italic; }
+.bdk-richtext-editor {
+  min-height: 6em;
+  padding: 8px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: white;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bdk-richtext-editor:focus {
+  outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+}
+.bdk-richtext-editor ul { list-style: disc; }
+.bdk-richtext-editor :is(ul, ol) { padding-inline-start: 1.5em; }
+.bdk-richtext-editor :is(p, ol, ul) { margin: 0 0 0.5em; }
 .bdk-section:target,
 .bdk-section.bdk-flash {
   animation: bdk-flash 1.8s ease-out;

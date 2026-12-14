@@ -7,12 +7,14 @@ import InteractiveServiceCard from '@/components/InteractiveServiceCard';
 import CTASection from '@/components/CTASection';
 import Footer from '@/components/Footer.astro';
 import PageHeroEffects from '@/components/PageHeroEffects';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 
 interface Props extends ContentProps {}
 const { contentContext, publicPath = Astro.url.pathname, reader: suppliedReader } = Astro.props;
 const reader = suppliedReader ?? createAppContentReader(contentContext);
 const [copy, settings] = await Promise.all([reader.getPage('services'), reader.getSettings()]);
+const video = 'video' in copy ? copy.video : undefined;
 const { servicesData, recentPosts } = await getNavigationData(reader);
 
 // Get all services from the content collection
@@ -72,6 +74,7 @@ const services = allServices.sort((a, b) => a.data.order - b.data.order);
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="services" slotPlacement="after-hero" />
 
     <!-- Services Grid Section -->
     <section class="px-4 py-16 sm:px-6 lg:px-8">
@@ -98,6 +101,7 @@ const services = allServices.sort((a, b) => a.data.order - b.data.order);
       </div>
     </section>
 
+    <VideoEmbed video={video} record="services" slotPlacement="before-cta" />
     {/* CTA Section */}
     <EditSection record="services" section="cta">
       <CTASection

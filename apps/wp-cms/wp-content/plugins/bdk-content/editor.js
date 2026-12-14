@@ -39,6 +39,140 @@ jQuery(document).on('input change', 'input', function () {
   }
 });
 
+function bdkRichLink(href) {
+  if (!href || /[\\\s<>"'\p{Cc}]|%0[ad]/iu.test(href)) return false;
+  if (/^https?:\/\/[^/]/i.test(href)) {
+    try { return Boolean(new URL(href).hostname); } catch { return false; }
+  }
+  return /^(?:\/(?!\/)|(?:mailto:|tel:|#).)/i.test(href);
+}
+
+// Only copy known prose into the live document, including on draft discard.
+// Browsers often create DIVs for Enter. Normalize those to paragraphs on save.
+function bdkCopyProse(from, into) {
+  for (const node of from.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      into.append(node.data);
+      continue;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    const tag = node.localName === 'div' ? 'p' : node.localName;
+    if (['script', 'style', 'iframe', 'svg', 'math'].includes(tag)) continue;
+    const href = node.getAttribute('href');
+    if (!['p', 'br', 'b', 'strong', 'em', 'i', 'ul', 'ol', 'li'].includes(tag)
+        && !(tag === 'a' && bdkRichLink(href))) {
+      bdkCopyProse(node, into);
+      continue;
+    }
+    const copy = document.createElement(tag);
+    if (tag === 'a') {
+      copy.setAttribute('href', href);
+      if (node.title) copy.title = node.title;
+      if (node.target === '_blank') {
+        copy.target = '_blank';
+        copy.rel = 'noopener noreferrer';
+      }
+    }
+    bdkCopyProse(node, copy);
+    into.append(copy);
+  }
+}
+
+function bdkInitRichText(field) {
+  const source = field.querySelector('.bdk-richtext-source');
+  const surface = field.querySelector('.bdk-richtext-editor');
+  const toolbar = field.querySelector('[role="toolbar"]');
+  const buttons = Array.from(toolbar.querySelectorAll('button'));
+  let range;
+  function load() {
+    range = null;
+    const template = document.createElement('template');
+    template.innerHTML = source.value;
+    surface.replaceChildren();
+    bdkCopyProse(template.content, surface);
+  }
+  function sync() {
+    const prose = document.createElement('div');
+    bdkCopyProse(surface, prose);
+    const html = prose.innerHTML;
+    if (html === source.value) return;
+    source.value = html;
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function remember() {
+    const selection = window.getSelection();
+    if (selection.rangeCount && surface.contains(selection.anchorNode) && surface.contains(selection.focusNode)) {
+      range = selection.getRangeAt(0).cloneRange();
+    }
+  }
+  load();
+  source.hidden = true;
+  toolbar.hidden = surface.hidden = false;
+  source.addEventListener('change', load);
+  surface.addEventListener('input', sync);
+  surface.addEventListener('blur', remember);
+  surface.addEventListener('drop', (event) => event.preventDefault());
+  surface.addEventListener('paste', (event) => {
+    event.preventDefault();
+    document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+  });
+  toolbar.addEventListener('mousedown', (event) => event.preventDefault());
+  toolbar.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    buttons[(buttons.indexOf(event.target) + step + buttons.length) % buttons.length].focus();
+  });
+  toolbar.addEventListener('click', (event) => {
+    const command = event.target.closest('button')?.dataset.command;
+    if (!command) return;
+    remember();
+    surface.focus();
+    const selection = window.getSelection();
+    if (range && surface.contains(range.commonAncestorContainer)) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    if (!surface.contains(selection.anchorNode) || !surface.contains(selection.focusNode)) {
+      selection.selectAllChildren(surface);
+      selection.collapseToEnd();
+    }
+    // Use native editing commands to keep undo/redo in the browser's history.
+    if (command === 'createLink') {
+      const href = window.prompt('Link URL')?.trim();
+      if (!href) return;
+      if (!bdkRichLink(href)) {
+        window.alert('Use https://, http://, a site path (/), mailto:, tel: or a #fragment.');
+        return;
+      }
+      if (selection.isCollapsed) {
+        const label = window.prompt('Link text', href)?.trim();
+        if (!label) return;
+        const anchor = document.createElement('a');
+        anchor.setAttribute('href', href);
+        anchor.textContent = label;
+        document.execCommand('insertHTML', false, anchor.outerHTML);
+      } else {
+        document.execCommand(command, false, href);
+      }
+    } else {
+      if (command === 'removeFormat') document.execCommand('unlink');
+      document.execCommand(command);
+    }
+    sync();
+    remember();
+  });
+}
+
+// Look up the current rows after reset so removed rows aren't retained by the form.
+jQuery(document).on('reset', 'form', function () {
+  setTimeout(() => {
+    this.querySelectorAll('.bdk-richtext-source').forEach((source) => {
+      source.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+});
+
 // Repeatable list fields (add, remove, reorder) for editorial definitions.
 let bdkListUid = 0;
 function bdkReindexList(fieldset) {
@@ -80,6 +214,7 @@ function bdkAppendListItem(fieldset) {
   const item = wrapper.firstElementChild;
   if (!item) return null;
   container.appendChild(item);
+  item.querySelectorAll('.bdk-richtext').forEach(bdkInitRichText);
   bdkReindexList(fieldset);
   return item;
 }
@@ -114,33 +249,18 @@ jQuery(document).on('click', '.bdk-list-down', function () {
   bdkReindexList(fieldset);
   bdkNotifyListChange(fieldset);
 });
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.bdk-list-field').forEach(bdkReindexList));
-} else {
+function bdkInitFields() {
   document.querySelectorAll('.bdk-list-field').forEach(bdkReindexList);
+  document.querySelectorAll('.bdk-richtext').forEach(bdkInitRichText);
 }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bdkInitFields);
+else bdkInitFields();
 
 /* global bdkEditorial, bdkPreview */
-// Durable draft workflow for already-published fixed records only. Uses the
-// working-copy REST contract; never submits the native post form, so the page
-// status stays published and the page can never be taken offline from here.
+// Both Gutenberg and fixed-page REST saves need the typed copy from the form.
 (function () {
-  if (!window.bdkEditorial || !window.bdkEditorial.isFixedPublished) return;
-  const box = document.getElementById('bdk-publication');
-  if (!box) return;
   const cfg = window.bdkEditorial;
-  const statusEl = document.getElementById('bdk-working-status');
-  const metaEl = document.getElementById('bdk-draft-meta');
-  const schedEl = document.getElementById('bdk-scheduled-meta');
-  const deployEl = document.getElementById('bdk-deploy-status');
-  const retryBtn = document.getElementById('bdk-deploy-retry');
-  const actionBtns = Array.from(box.querySelectorAll('button:not(#bdk-deploy-retry)'));
-
-  function setStatus(text, kind) {
-    statusEl.textContent = text;
-    statusEl.classList.toggle('bdk-error', kind === 'error');
-    statusEl.classList.toggle('bdk-ok', kind === 'ok');
-  }
+  if (!cfg) return;
 
   function namePath(name) {
     const path = [];
@@ -201,6 +321,33 @@ if (document.readyState === 'loading') {
   }
   function collectData() { return typeData(collectRaw(), ''); }
 
+  if (cfg.isBlog) {
+    // Gutenberg saves the native record before it submits classic meta boxes.
+    // Autosave revisions must never write unsaved fields to the published parent.
+    wp.hooks.addFilter('editor.preSavePost', 'bdk-content/blog-copy', (edits, options = {}) => {
+      if (options.isAutosave || Number(edits.id) !== Number(cfg.postId)) return edits;
+      const copy = collectData();
+      return Object.keys(copy).length ? { ...edits, bdk_data: copy } : edits;
+    });
+    return;
+  }
+
+  // Only published fixed records use the private working-copy workflow.
+  const box = document.getElementById('bdk-publication');
+  if (!cfg.isFixedPublished || !box) return;
+  const statusEl = document.getElementById('bdk-working-status');
+  const metaEl = document.getElementById('bdk-draft-meta');
+  const schedEl = document.getElementById('bdk-scheduled-meta');
+  const deployEl = document.getElementById('bdk-deploy-status');
+  const retryBtn = document.getElementById('bdk-deploy-retry');
+  const actionBtns = Array.from(box.querySelectorAll('button:not(#bdk-deploy-retry):not(:disabled)'));
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('bdk-error', kind === 'error');
+    statusEl.classList.toggle('bdk-ok', kind === 'ok');
+  }
+
   function valueAt(data, path) {
     let node = data;
     for (const key of path) {
@@ -233,7 +380,8 @@ if (document.readyState === 'loading') {
     document.querySelectorAll('[name^="bdk_copy["]').forEach((el) => {
       const path = namePath(el.name);
       if (!path.length || path[path.length - 1] === '__present') return;
-      const value = valueAt(data, path);
+      let value = valueAt(data, path);
+      if (value === undefined && path[0] === 'video') value = el.dataset.default ?? '';
       if (value === undefined) return;
       if (el.type === 'checkbox') { el.checked = value === true || value === '1'; return; }
       if (el.type === 'radio' || el.type === 'hidden') return;
@@ -254,9 +402,11 @@ if (document.readyState === 'loading') {
     } catch (e) {
       throw new Error('Could not reach WordPress. Your edits are still in the form — try again.');
     }
-    let result = {};
-    try { result = await response.json(); } catch (e) { /* non-JSON: fall through to status handling */ }
-    if (!response.ok) throw new Error(result.message || 'Request failed. Your edits are still in the form.');
+    let result;
+    try { result = await response.json(); } catch (e) { /* require a confirmed REST response below */ }
+    if (!response.ok || !result || (url === cfg.workingCopy && !result.working)) {
+      throw new Error(result?.message || 'WordPress did not confirm the request. Your edits are still in the form.');
+    }
     return result;
   }
 
@@ -410,7 +560,9 @@ if (document.readyState === 'loading') {
       else if (state === 'failed') {
         deployEl.textContent = 'The last site rebuild failed' + (s.message ? ': ' + s.message : '') + (s.httpStatus ? ' (HTTP ' + s.httpStatus + ')' : '') + '.' + detail + ' Your published copy is saved; retry below.';
         retryBtn.hidden = false;
-      } else deployEl.textContent = 'Publication status pending — completion is not configured. Your publish is saved; the site updates once configured.';
+      } else if (state === 'not configured') {
+        deployEl.textContent = 'Automatic deployment is not configured. A manual rebuild and deployment are required to update the website.';
+      } else deployEl.textContent = 'Website deployment status is unknown.';
     } catch (error) {
       deployEl.textContent = 'Could not check publication status. ' + error.message;
     }

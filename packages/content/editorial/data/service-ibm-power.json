@@ -474,8 +474,11 @@
       "label": "IBM Storage & FlashSystem",
       "optional": true,
       "fields": {
+        "enabled": { "type": "boolean", "label": "Show this block on IBM Power page", "optional": true, "default": true },
         "heading": { "type": "text", "label": "Heading" },
-        "description": { "type": "textarea", "label": "IBM Storage and FlashSystem overview" }
+        "description": { "type": "textarea", "label": "IBM Storage and FlashSystem overview" },
+        "buttonText": { "type": "text", "label": "Link button label (optional)", "optional": true, "default": "" },
+        "buttonHref": { "type": "url", "label": "Link button destination (optional)", "optional": true, "default": "" }
       }
     },
     "watsonx": {
@@ -483,8 +486,11 @@
       "label": "IBM watsonx",
       "optional": true,
       "fields": {
+        "enabled": { "type": "boolean", "label": "Show this block on IBM Power page", "optional": true, "default": true },
         "heading": { "type": "text", "label": "Heading" },
-        "description": { "type": "textarea", "label": "Enterprise AI and automation overview" }
+        "description": { "type": "textarea", "label": "Enterprise AI and automation overview" },
+        "buttonText": { "type": "text", "label": "Link button label (optional)", "optional": true, "default": "" },
+        "buttonHref": { "type": "url", "label": "Link button destination (optional)", "optional": true, "default": "" }
       }
     },
     "ibmiManaged": {
@@ -492,8 +498,25 @@
       "label": "IBM i Managed Services",
       "optional": true,
       "fields": {
+        "enabled": { "type": "boolean", "label": "Show this block on IBM Power page", "optional": true, "default": true },
         "heading": { "type": "text", "label": "Heading" },
-        "description": { "type": "textarea", "label": "IBM i administration and modernization overview" }
+        "description": { "type": "textarea", "label": "IBM i administration and modernization overview" },
+        "buttonText": { "type": "text", "label": "Link button label (optional)", "optional": true, "default": "" },
+        "buttonHref": { "type": "url", "label": "Link button destination (optional)", "optional": true, "default": "" }
+      }
+    },
+    "customBlocks": {
+      "type": "list",
+      "label": "Additional IBM Power content blocks",
+      "itemLabel": "Content block",
+      "optional": true,
+      "default": [],
+      "fields": {
+        "eyebrow": { "type": "text", "label": "Eyebrow (optional)", "optional": true, "default": "" },
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" },
+        "buttonText": { "type": "text", "label": "Link button label (optional)", "optional": true, "default": "" },
+        "buttonHref": { "type": "url", "label": "Link button destination (optional)", "optional": true, "default": "" }
       }
     },
     "faqHeading": { "type": "text", "label": "FAQ heading" },
@@ -508,7 +531,7 @@
           "label": "Question"
         },
         "answer": {
-          "type": "textarea",
+          "type": "richtext",
           "label": "Answer"
         }
       }
@@ -636,17 +659,27 @@
   },
   "defaults": {
     "storage": {
+      "enabled": true,
+      "buttonText": "Explore IBM Storage",
+      "buttonHref": "/ibm-power-servers/ibm-solutions/ibm-storage",
       "heading": "IBM Storage & FlashSystem",
       "description": "Modernize storage for your IBM Power and other enterprise workloads. IBM FlashSystem pairs low-latency all-flash performance with centralized storage management. BDK helps size storage for your workloads and plan data protection with replication and Safeguarded Copy snapshots where supported."
     },
     "watsonx": {
+      "enabled": true,
+      "buttonText": "Explore IBM watsonx",
+      "buttonHref": "/ibm-watsonx",
       "heading": "IBM watsonx",
       "description": "Put enterprise data to work with IBM watsonx. BDK helps you build generative AI applications with watsonx.ai, connect data for analytics with the watsonx.data open lakehouse, and automate repetitive workflows with watsonx Orchestrate. We also help you plan how to govern models and data as your use of AI grows."
     },
     "ibmiManaged": {
+      "enabled": true,
+      "buttonText": "Explore IBM i Managed Services",
+      "buttonHref": "/ibm-power-servers/ibm-solutions/ibm-i-managed-services",
       "heading": "IBM i Managed Services",
       "description": "Get day-to-day IBM i administration and 24/7 monitoring. BDK manages PTFs and operating system upgrades, oversees high availability and disaster recovery (HA/DR), and helps plan modernization without losing sight of the applications your business relies on."
     },
+    "customBlocks": [],
     "faqHeading": "Frequently Asked Questions",
     "hero": {
       "badgePrefix": "Power Systems",
@@ -827,6 +860,11 @@
         "label": "IBM watsonx",
         "href": "/ibm-watsonx/",
         "description": "Enterprise AI, data, and governance powered by IBM watsonx and IBM AI products."
+      },
+      {
+        "label": "IBM i Managed Services",
+        "href": "/ibm-power-servers/ibm-solutions/ibm-i-managed-services/",
+        "description": "24/7 monitoring, updates, backups, and day-to-day administration for IBM i."
       }
     ],
     "seo": {

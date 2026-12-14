@@ -1,4 +1,5 @@
 ---
+import { faqAnswerToPlainText } from '../../../bdkinc/src/lib/faq-rich-text';
 import Hero from '@/components/Hero.astro';
 import CopySection from '@/components/CopySection.astro';
 import CallToAction from '@/components/CallToAction.astro';
@@ -20,7 +21,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
 {copy.metrics && <dl class="metrics wrap">{records(copy.metrics).map(metric => <div><dt>{text(metric.value)}</dt><dd>{text(metric.label)}</dd></div>)}</dl>}
 {renderedSections.map((key, i) => <CopySection copy={copy[key]} label={{ number: num(i), text: labelText[key] ?? key }} />)}
 {copy.benefits && <CopySection copy={copy.benefits} fallbackHeading={settings.benefits.title} label={{ number: num(renderedSections.length), text: 'Advantage' }} />}
-{faqs.length > 0 && <section class="copy-section wrap faq"><p class="section-label"><span>{num(renderedSections.length + benefitsOffset)}</span>FAQ</p><h2>{text(copy.faqHeading) || 'Questions & answers'}</h2><div>{faqs.map(faq => <details><summary>{text(faq.question)}<span aria-hidden="true">+</span></summary><p>{text(faq.answer)}</p></details>)}</div></section>}
+{faqs.length > 0 && <section class="copy-section wrap faq"><p class="section-label"><span>{num(renderedSections.length + benefitsOffset)}</span>FAQ</p><h2>{text(copy.faqHeading) || 'Questions & answers'}</h2><div>{faqs.map(faq => <details><summary>{text(faq.question)}<span aria-hidden="true">+</span></summary><p style="white-space: pre-line">{faqAnswerToPlainText(text(faq.answer))}</p></details>)}</div></section>}
 <CallToAction copy={copy.cta} settings={settings} />
 
 <style>

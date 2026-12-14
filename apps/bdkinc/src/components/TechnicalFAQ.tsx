@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import type { ReactNode } from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -6,6 +7,11 @@ import {
   AccordionTrigger,
   cn,
 } from '@bdkinc/design-system';
+import {
+  parseFaqAnswer,
+  type FaqBlock,
+  type FaqToken,
+} from '@/lib/faq-rich-text';
 
 interface FAQItem {
   question: string;
@@ -104,7 +110,91 @@ const styles = stylex.create({
     color: 'var(--muted-foreground)',
     lineHeight: 1.625,
   },
+  paragraph: {
+    marginBottom: 0,
+    marginTop: { default: '0.875rem', ':first-child': 0 },
+    overflowWrap: 'anywhere',
+  },
+  bullets: { listStyleType: 'disc', paddingInlineStart: '1.5rem' },
+  numbers: { listStyleType: 'decimal', paddingInlineStart: '1.5rem' },
+  listItem: { marginBlock: '0.25rem' },
+  link: {
+    color: {
+      default: 'color-mix(in oklab, var(--primary) 65%, var(--foreground))',
+      ':hover': 'var(--foreground)',
+    },
+    textDecorationLine: 'underline',
+    textUnderlineOffset: '0.18em',
+    boxShadow: {
+      default: 'none',
+      ':focus-visible': '0 0 0 2px var(--background), 0 0 0 4px var(--ring)',
+    },
+  },
+  strong: { fontWeight: 700, color: 'var(--foreground)' },
+  emphasis: { fontStyle: 'italic' },
 });
+
+function renderToken(token: FaqToken, index: number): ReactNode {
+  switch (token.type) {
+    case 'text':
+      return token.text;
+    case 'break':
+      return <br key={index} />;
+    case 'strong':
+      return (
+        <strong key={index} {...stylex.props(styles.strong)}>
+          {token.children?.map(renderToken) ?? token.text}
+        </strong>
+      );
+    case 'em':
+      return (
+        <em key={index} {...stylex.props(styles.emphasis)}>
+          {token.children?.map(renderToken) ?? token.text}
+        </em>
+      );
+    case 'link':
+      return (
+        <a
+          key={index}
+          href={token.href}
+          target={token.external ? '_blank' : undefined}
+          rel={token.external ? 'noopener noreferrer' : undefined}
+          aria-label={
+            token.external ? `${token.text} (opens in a new tab)` : undefined
+          }
+          {...stylex.props(styles.link)}
+        >
+          {token.children?.map(renderToken) ?? token.text}
+        </a>
+      );
+  }
+}
+
+function renderBlock(block: FaqBlock, index: number): ReactNode {
+  if (Array.isArray(block)) {
+    return (
+      <p key={index} {...stylex.props(styles.paragraph)}>
+        {block.map(renderToken)}
+      </p>
+    );
+  }
+  const List = block.type;
+  return (
+    <List
+      key={index}
+      {...stylex.props(
+        styles.paragraph,
+        List === 'ol' ? styles.numbers : styles.bullets
+      )}
+    >
+      {block.items.map((item, itemIndex) => (
+        <li key={itemIndex} {...stylex.props(styles.listItem)}>
+          {item.map(renderBlock)}
+        </li>
+      ))}
+    </List>
+  );
+}
 
 export default function TechnicalFAQ({ faqs }: TechnicalFAQProps) {
   return (
@@ -135,7 +225,7 @@ export default function TechnicalFAQ({ faqs }: TechnicalFAQProps) {
           </AccordionTrigger>
 
           <AccordionContent xstyle={styles.content}>
-            {faq.answer}
+            {parseFaqAnswer(faq.answer).map(renderBlock)}
           </AccordionContent>
         </AccordionItem>
       ))}

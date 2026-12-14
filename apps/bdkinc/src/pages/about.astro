@@ -10,6 +10,7 @@ import { MissionCard, VisionCard } from '@/components/MissionVision';
 import FoundingStory from '@/components/FoundingStory.astro';
 import TrustShowcase from '@/components/TrustShowcase';
 import PageHeroEffects from '@/components/PageHeroEffects';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import RelatedServiceCards from '@/components/RelatedServiceCards.astro';
 
@@ -22,6 +23,7 @@ const [copy, settings, home, partnerEntries] = await Promise.all([
   reader.getPage('about'), reader.getSettings(),
   reader.getPage('home'), reader.getCollection('partners'),
 ]);
+const video = 'video' in copy ? copy.video : undefined;
 const partners = partnerEntries
   .filter((partner) => partner.data.showOnAbout)
   .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0))
@@ -174,6 +176,7 @@ const milestonesData = [copy.journey.foundation, copy.journey.expansion,
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="about" slotPlacement="after-hero" />
 
     {
       relatedPages.length > 0 && (
@@ -271,6 +274,7 @@ const milestonesData = [copy.journey.foundation, copy.journey.expansion,
       <TrustShowcase client:visible showAllPartners copy={home.trust} partners={partners} />
     </EditSection>
 
+    <VideoEmbed video={video} record="about" slotPlacement="before-cta" />
     <EditSection record="about" section="cta">
       <CTASection
         copy={settings.cta}

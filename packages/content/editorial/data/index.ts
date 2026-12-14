@@ -23,6 +23,7 @@ import ibmPower from './service-ibm-power.json' with { type: 'json' };
 import serviceIbmPowerSystems from './service-ibm-power-systems.json' with { type: 'json' };
 import serviceIbmStorage from './service-ibm-storage.json' with { type: 'json' };
 import serviceIbmWatsonx from './service-ibm-watsonx.json' with { type: 'json' };
+import serviceIbmIManagedServices from './service-ibm-i-managed-services.json' with { type: 'json' };
 import ibmPowerSolutions from './ibm-power-solutions.json' with { type: 'json' };
 import managedIt from './service-managed-it.json' with { type: 'json' };
 import unlimitedHelpDesk from './service-unlimited-help-desk.json' with { type: 'json' };
@@ -66,6 +67,7 @@ export const pageDefinitions = {
   'service-ibm-power-systems': serviceIbmPowerSystems,
   'service-ibm-storage': serviceIbmStorage,
   'service-ibm-watsonx': serviceIbmWatsonx,
+  'service-ibm-i-managed-services': serviceIbmIManagedServices,
   'service-managed-it': managedIt,
   // Managed IT child pages at preserved root paths; not services-collection records.
   'unlimited-help-desk': unlimitedHelpDesk,

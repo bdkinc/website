@@ -1,9 +1,11 @@
 import { z } from 'zod/v4';
 import { pageDefinitions as originalPageDefinitions, settingsDefinition } from '../editorial/data/index.ts';
 import seoFields from '../editorial/seo.json' with { type: 'json' };
+import videoFields from '../editorial/video.json' with { type: 'json' };
 import sharedRoutes from '../editorial/routes.json' with { type: 'json' };
 import conceptARoutes from '../editorial/concept-a-routes.json' with { type: 'json' };
 import type { SEO } from './schemas.ts';
+import type { VideoEmbedConfig } from './video.ts';
 
 // Every routed fixed page in any inventory carries SEO fields (mirrored in PHP bdk_definitions).
 const routes = { ...sharedRoutes, ...conceptARoutes.routes };
@@ -13,7 +15,7 @@ export function isSafeEditorialUrl(value: string): boolean {
 }
 
 export interface EditorialField {
-  type: 'text' | 'textarea' | 'url' | 'media' | 'number' | 'boolean' | 'date' | 'strings' | 'select' | 'group' | 'list';
+  type: 'text' | 'textarea' | 'richtext' | 'url' | 'media' | 'number' | 'boolean' | 'date' | 'strings' | 'select' | 'group' | 'list';
   label: string;
   itemLabel?: string;
   /** Keys of the former keyed-group shape, in original display order. */
@@ -60,8 +62,11 @@ type OriginalPageData<K extends PageKey> = ApplyFieldOptionality<
 type WithSEO<T> = T extends { seo: infer S } ? Omit<T, 'seo'> & { seo: S & SEO }
   : T extends { metadata: infer M } ? Omit<T, 'metadata'> & { metadata: M & SEO }
   : T & { seo?: SEO };
-export type PageData<K extends PageKey> = K extends keyof typeof routes | 'service-location' | 'industry-location'
-  ? WithSEO<OriginalPageData<K>>
+export type VideoEmbedFields = VideoEmbedConfig;
+type WithVideo<T> = T & { video?: VideoEmbedFields };
+export type PageData<K extends PageKey> = K extends keyof typeof routes
+  ? WithVideo<WithSEO<OriginalPageData<K>>>
+  : K extends 'service-location' | 'industry-location' ? WithSEO<OriginalPageData<K>>
   : 'seo' extends keyof (typeof originalPageDefinitions)[K]['fields'] ? WithSEO<OriginalPageData<K>> : OriginalPageData<K>;
 
 export function expandSEOFields(fields: Record<string, EditorialField>): Record<string, EditorialField> {
@@ -76,7 +81,17 @@ export const pageDefinitions = Object.fromEntries(Object.entries(originalPageDef
   if (!(key in routes) && key !== 'service-location' && key !== 'industry-location')
     return [key, { ...definition, fields: expandSEOFields(fields) }];
   const group = fields.seo ? 'seo' : fields.metadata ? 'metadata' : 'seo';
-  return [key, { ...definition, fields: expandSEOFields({ ...fields, [group]: { ...(fields[group] ?? { type: 'group', label: 'Search and sharing', optional: true }), ref: 'seo' } }) }];
+  const expanded = expandSEOFields({
+    ...fields,
+    [group]: { ...(fields[group] ?? { type: 'group', label: 'Search and sharing', optional: true }), ref: 'seo' },
+  });
+  if (key in routes) {
+    expanded.video = {
+      ...(fields.video ?? { type: 'group', label: 'Video embed (optional)' }), optional: true,
+      fields: { ...videoFields as Record<string, EditorialField>, ...fields.video?.fields },
+    };
+  }
+  return [key, { ...definition, fields: expanded }];
 })) as { [K in PageKey]: Omit<(typeof originalPageDefinitions)[K], 'fields'> & { fields: Record<string, EditorialField> } };
 export type SiteSettings = Widen<typeof settingsDefinition.defaults> & { redirects?: string[] };
 
@@ -108,7 +123,8 @@ export function editorialSchema(fields: Record<string, EditorialField>): z.ZodOb
         shape[key] = z.enum(field.choices); break;
       case 'url': case 'media':
         shape[key] = z.string().refine(isSafeEditorialUrl, 'Unsafe URL'); break;
-      default: shape[key] = z.string();
+      case 'text': case 'textarea': case 'richtext': case 'date':
+        shape[key] = z.string(); break;
     }
     if (field.optional) shape[key] = shape[key].optional();
     if (Object.hasOwn(field, 'default')) shape[key] = shape[key].default(field.default);

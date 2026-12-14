@@ -30,6 +30,7 @@ import {
   PiCompass,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { servicePageSchemas } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
@@ -47,6 +48,7 @@ const [service, copy, settings] = await Promise.all([
   reader.getPage('service-managed-it'),
   reader.getSettings(),
 ]);
+const video = 'video' in copy ? copy.video : undefined;
 if (!service) {
   return new Response(null, { status: 404 });
 }
@@ -226,6 +228,7 @@ const strategicFeatures = [
         </div>
       </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-managed-it" slotPlacement="after-hero" />
     {
       relatedServices.length > 0 && (
         <EditSection
@@ -607,6 +610,7 @@ const strategicFeatures = [
       </div>
     </EditSection>
 
+    <VideoEmbed video={video} record="service-managed-it" slotPlacement="before-cta" />
     <EditSection record="service-managed-it" section="cta">
       <!-- CTA -->
       <div class="relative">

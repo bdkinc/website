@@ -7,13 +7,19 @@ add_action('add_meta_boxes', function ($type, $post) {
             wp_nonce_field('bdk_copy', 'bdk_copy_nonce');
             echo '<p>Edit wording and media below. Layout, icons and ordering are maintained by the development team.</p>';
             if (bdk_editor_is_fixed_published($post)) {
-                echo '<div class="bdk-draft-note"><p><strong>You are editing a private draft.</strong> The live website is unchanged until you choose Publish now. Saving never takes this page offline.</p>' . bdk_editor_draft_meta_html($post) . '</div>';
+                echo '<div class="bdk-draft-note"><p><strong>You are editing a private draft.</strong> Update saves these fields as a draft. Choose Publish now to publish in WordPress. The website changes after a rebuild.</p>' . bdk_editor_draft_meta_html($post) . '</div>';
             }
             $data = bdk_editor_working_data($post);
             $fields = bdk_definition($post)['fields'];
+            $yoast = defined('WPSEO_VERSION') && in_array($post->post_type, ['bdk_page', 'post'], true);
+            // Omitted inputs stay out of partial saves, preserving stored defaults.
+            if ($yoast) { unset($fields['seo'], $fields['metadata']); }
             // Page sections first; search/structured-data groups, which are never visible on the page, last.
             $hidden = array_intersect_key($fields, array_flip(BDK_OFF_PAGE_SECTIONS));
             bdk_render_fields(array_diff_key($fields, $hidden) + $hidden, is_array($data) ? $data : [], 'bdk_copy');
+            if ($yoast) {
+                echo '<div class="bdk-draft-note"><p>SEO title, meta description, social sharing, and search indexing use automatic defaults unless overridden in the Yoast SEO panel below.</p></div>';
+            }
         }, $type, 'normal', 'high');
     }
 }, 10, 2);
@@ -66,7 +72,7 @@ add_action('add_meta_boxes', function ($type, $post) {
 
 function bdk_editor_publication_box($post) {
     $can_publish = current_user_can('publish_post', $post->ID);
-    echo '<div id="bdk-publication">';
+    echo '<div class="bdk-publication-controls">';
     echo '<p><strong>Step 1 — Save draft.</strong> <strong>Step 2 — Preview</strong> from the “Astro website preview” box. <strong>Step 3 — Publish now or schedule.</strong></p>';
     echo '<p id="bdk-working-status" role="status" aria-live="polite">Loading draft status…</p>';
     echo '<p id="bdk-draft-meta" class="description"></p>';
@@ -88,6 +94,12 @@ function bdk_editor_publication_box($post) {
     echo '<p class="description">Publishing replaces the live copy on the next site rebuild. Nothing here unpublishes or deletes this page.</p>';
     echo '</div>';
 }
+
+add_action('post_submitbox_start', function ($post) {
+    if (bdk_editor_is_fixed_published($post)) {
+        echo '<p><strong>Update saves a private copy draft.</strong> Use <a href="#bdk-publication">Website publication</a> to publish it.</p>';
+    }
+});
 
 // Native Update/Published messaging must not claim a draft went live: custom
 // types ship no message arrays of their own, so initialize and REPLACE them.
@@ -150,7 +162,7 @@ function bdk_render_fields($fields, $data, $prefix) {
         $name = $prefix . '[' . $key . ']';
         $id_suffix = strpos($prefix, '__INDEX__') !== false ? '-__INDEX__' : '';
         $id = 'bdk-' . md5($name) . $id_suffix;
-        $value = $data[$key] ?? '';
+        $value = $data[$key] ?? $field['default'] ?? '';
         // Top-level keys are page sections; the website preview links to them by key.
         $section = $prefix === 'bdk_copy' ? ' id="bdk-section-' . esc_attr($key) . '" class="bdk-section" data-bdk-section="' . esc_attr($key) . '"' : '';
         $section_attrs = $prefix === 'bdk_copy' ? ' id="bdk-section-' . esc_attr($key) . '" data-bdk-section="' . esc_attr($key) . '"' : '';
@@ -180,12 +192,23 @@ function bdk_render_fields($fields, $data, $prefix) {
             echo '</fieldset>';
             continue;
         }
+        if ($field['type'] === 'richtext') {
+            echo '<div' . $section_attrs . ' class="bdk-richtext' . $section_class . '">';
+            echo '<strong id="' . esc_attr($id) . '-label">' . esc_html($field['label']) . '</strong>';
+            echo '<div hidden role="toolbar" aria-label="' . esc_attr($field['label']) . ' formatting">';
+            foreach (['bold' => 'Bold', 'italic' => 'Italic', 'createLink' => 'Link', 'unlink' => 'Remove link', 'insertUnorderedList' => 'Bullet list', 'removeFormat' => 'Clear formatting'] as $command => $label) {
+                echo '<button type="button" class="button button-small" data-command="' . esc_attr($command) . '">' . esc_html($label) . '</button>';
+            }
+            echo '</div><textarea rows="4" class="bdk-richtext-source widefat" aria-labelledby="' . esc_attr($id) . '-label" name="' . esc_attr($name) . '">' . esc_textarea($value) . '</textarea>';
+            echo '<div hidden class="bdk-richtext-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="' . esc_attr($id) . '-label"></div></div>';
+            continue;
+        }
         echo '<p' . $section . '><label for="' . esc_attr($id) . '"><strong>' . esc_html($field['label']) . '</strong></label><br>';
         if (in_array($field['type'], ['textarea', 'strings'], true)) {
             $text = is_array($value) ? implode("\n", $value) : $value;
             echo '<textarea class="widefat" rows="4" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">' . esc_textarea($text) . '</textarea>';
         } elseif ($field['type'] === 'select') {
-            echo '<select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">';
+            echo '<select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" data-default="' . esc_attr($field['default'] ?? '') . '">';
             foreach ($field['choices'] as $choice) { echo '<option ' . selected($choice, $value, false) . '>' . esc_html($choice) . '</option>'; }
             echo '</select>';
         } elseif ($field['type'] === 'boolean') {
@@ -270,10 +293,16 @@ add_action('admin_menu', function () {
 add_action('admin_enqueue_scripts', function ($hook) {
     if (!in_array($hook, ['post.php', 'post-new.php'], true)) { return; }
     wp_enqueue_media();
-    wp_enqueue_script('bdk-editor', plugins_url('editor.js', __FILE__), ['jquery', 'media-editor'], '1.8', true);
-    wp_enqueue_style('bdk-editor', plugins_url('editor.css', __FILE__), [], '1.8');
+    wp_enqueue_script('bdk-editor', plugins_url('editor.js', __FILE__), ['jquery', 'media-editor', 'wp-hooks'], '2.0', true);
+    wp_enqueue_style('bdk-editor', plugins_url('editor.css', __FILE__), [], '2.0');
     global $post;
-    if ($post instanceof WP_Post && bdk_editor_is_fixed_published($post)) {
+    if ($post instanceof WP_Post && $post->post_type === 'post' && use_block_editor_for_post($post)) {
+        wp_localize_script('bdk-editor', 'bdkEditorial', [
+            'postId' => $post->ID,
+            'isBlog' => true,
+            'fieldTypes' => bdk_editor_field_types(bdk_definition($post)['fields']),
+        ]);
+    } elseif ($post instanceof WP_Post && bdk_editor_is_fixed_published($post)) {
         $bdk_editor_definition = bdk_definition($post);
         wp_localize_script('bdk-editor', 'bdkEditorial', [
             'postId' => $post->ID,

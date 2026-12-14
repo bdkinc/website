@@ -26,6 +26,7 @@ import {
   PiWarning,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { servicePageSchemas, serializeSchema } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
@@ -37,6 +38,7 @@ const [service, copy, settings] = await Promise.all([
   reader.getPage('service-cybersecurity'),
   reader.getSettings(),
 ]);
+const video = 'video' in copy ? copy.video : undefined;
 if (!service) {
   return new Response(null, { status: 404 });
 }
@@ -210,6 +212,7 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-cybersecurity" slotPlacement="after-hero" />
     <EditSection record="service-cybersecurity" section="capabilities">
     <!-- Core Services -->
     <section class="px-4 py-24 sm:px-6 lg:px-8">
@@ -690,6 +693,7 @@ const keyBenefits = [
     <EditSection record="service-cybersecurity" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed video={video} record="service-cybersecurity" slotPlacement="before-cta" />
     <EditSection record="service-cybersecurity" section="cta">
     <!-- CTA -->
     <CTASection

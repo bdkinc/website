@@ -9,6 +9,7 @@ import { iconMap } from '@/lib/icons';
 import ImpactMetricsSection from '@/components/ImpactMetricsSection.astro';
 import CTASection from '@/components/CTASection';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import CapabilitiesGrid from '@/components/visualizations/CapabilitiesGrid';
 import TechStackShowcase from '@/components/visualizations/TechStackShowcase';
@@ -36,6 +37,7 @@ interface Props extends ContentProps {}
 const { contentContext, publicPath = Astro.url.pathname, reader: suppliedReader } = Astro.props;
 const reader = suppliedReader ?? createAppContentReader(contentContext);
 const copy = await reader.getPage('service-application-development');
+const video = 'video' in copy ? copy.video : undefined;
 const settings = await reader.getSettings();
 const service = (await reader.getCollection('services')).find((entry) => entry.id === 'application-development');
 if (!service) {
@@ -202,6 +204,7 @@ const strategicFeatures: Feature[] = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-application-development" slotPlacement="after-hero" />
     <!-- Core Services -->
 
     <EditSection record="service-application-development" section="leadership">
@@ -444,6 +447,7 @@ const strategicFeatures: Feature[] = [
     <EditSection record="service-application-development" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed video={video} record="service-application-development" slotPlacement="before-cta" />
     <EditSection record="service-application-development" section="cta">
     <!-- CTA -->
     <CTASection client:visible copy={settings.cta} {...copy.cta} />

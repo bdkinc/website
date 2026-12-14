@@ -26,6 +26,7 @@ import {
   PiCurrencyDollar,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { serializeSchema, servicePageSchemas } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
@@ -37,6 +38,7 @@ const [service, copy, settings] = await Promise.all([
   reader.getPage('service-hosted-erp'),
   reader.getSettings(),
 ]);
+const video = 'video' in copy ? copy.video : undefined;
 if (!service) {
   return new Response(null, { status: 404 });
 }
@@ -184,6 +186,7 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-hosted-erp" slotPlacement="after-hero" />
     <EditSection record="service-hosted-erp" section="leadership">
     <!-- Strategic Leadership Section -->
     <section class="relative overflow-hidden py-24">
@@ -370,6 +373,7 @@ const keyBenefits = [
     <EditSection record="service-hosted-erp" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed video={video} record="service-hosted-erp" slotPlacement="before-cta" />
     <EditSection record="service-hosted-erp" section="cta">
     <!-- CTA -->
     <CTASection

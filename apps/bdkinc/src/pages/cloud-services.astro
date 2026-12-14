@@ -29,6 +29,7 @@ import {
   PiArrowRight,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { servicePageSchemas } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
@@ -40,6 +41,7 @@ const [service, copy, settings] = await Promise.all([
   reader.getPage('service-cloud-hosting'),
   reader.getSettings(),
 ]);
+const video = 'video' in copy ? copy.video : undefined;
 if (!service) {
   return new Response(null, { status: 404 });
 }
@@ -207,6 +209,7 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-cloud-hosting" slotPlacement="after-hero" />
     <EditSection record="service-cloud-hosting" section="deployment">
     <!-- Core Services -->
     <section class="px-4 py-24 sm:px-6 lg:px-8">
@@ -505,6 +508,7 @@ const keyBenefits = [
     <EditSection record="service-cloud-hosting" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed video={video} record="service-cloud-hosting" slotPlacement="before-cta" />
     <EditSection record="service-cloud-hosting" section="cta">
     <!-- CTA -->
     <CTASection

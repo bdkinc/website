@@ -26,8 +26,10 @@ import {
   PiHardDrives,
   PiBrain,
   PiGearSix,
+  PiArrowRight,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { serializeSchema, servicePageSchemas } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
@@ -73,8 +75,25 @@ const strategicFeatures = [
   { ...copy.strategy.features.hybridResilience, icon: 'Stack' },
   { ...copy.strategy.features.slaBackedOperations, icon: 'ShieldCheck' },
 ];
-// IBM portfolio beyond Power Systems. Order, anchors and icons stay code-owned; each block
-// renders only when its optional record group carries copy (pre-migration records omit them).
+const paragraphs = (body: string) => body.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+const blockGrid = (count: number) => [
+  'mx-auto grid max-w-7xl gap-x-12 gap-y-14',
+  count >= 2 && 'md:grid-cols-2',
+  count >= 3 && 'lg:grid-cols-3',
+];
+const blockHeading = 'font-display text-foreground mb-4 text-2xl font-bold tracking-tight text-balance md:text-3xl';
+const blockParagraph = 'text-muted-foreground mt-3 text-lg leading-relaxed text-pretty first-of-type:mt-0';
+const blockLink = 'text-secondary focus-visible:ring-primary mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2';
+// The empty migration list provides no item type for PageData to infer.
+interface CustomBlock {
+  eyebrow: string;
+  heading: string;
+  body: string;
+  buttonText: string;
+  buttonHref: string;
+}
+const customBlocks: CustomBlock[] = copy.customBlocks;
+// Older records may omit entire portfolio groups.
 const portfolio = (
   [
     { section: 'storage', id: 'ibm-storage', icon: PiHardDrives, tone: 'primary', copy: copy.storage },
@@ -82,8 +101,8 @@ const portfolio = (
     { section: 'ibmiManaged', id: 'ibm-i-managed-services', icon: PiGearSix, tone: 'accent', copy: copy.ibmiManaged },
   ] as const
 ).flatMap(({ copy: block, ...item }) =>
-  block?.heading.trim() && block.description.trim()
-    ? [{ ...item, heading: block.heading, paragraphs: block.description.split(/\n+/).map((line) => line.trim()).filter(Boolean) }]
+  block && block.enabled !== false && block.heading.trim() && block.description.trim()
+    ? [{ ...item, ...block }]
     : []
 );
 const portfolioTones = {
@@ -209,6 +228,11 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed
+      video={copy.video}
+      record="service-ibm-power"
+      slotPlacement="after-hero"
+    />
     {
       relatedServices.length > 0 && (
         <EditSection
@@ -252,14 +276,8 @@ const keyBenefits = [
       portfolio.length > 0 && (
         <section class="relative px-4 py-24 sm:px-6 lg:px-8">
           <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
-          <div
-            class:list={[
-              'mx-auto grid max-w-7xl gap-x-12 gap-y-14',
-              portfolio.length >= 2 && 'md:grid-cols-2',
-              portfolio.length >= 3 && 'lg:grid-cols-3',
-            ]}
-          >
-            {portfolio.map(({ section, id, icon: Icon, tone, heading, paragraphs }) => (
+          <div class:list={blockGrid(portfolio.length)}>
+            {portfolio.map(({ section, id, icon: Icon, tone, heading, description, buttonText, buttonHref }) => (
               <EditSection record="service-ibm-power" section={section}>
                 <article id={id} class="scroll-mt-28">
                   <div
@@ -270,19 +288,45 @@ const keyBenefits = [
                   >
                     <Icon className="size-6" aria-hidden="true" />
                   </div>
-                  <h2 class="font-display text-foreground mb-4 text-2xl font-bold tracking-tight text-balance md:text-3xl">
-                    {heading}
-                  </h2>
-                  {paragraphs.map((paragraph) => (
-                    <p class="text-muted-foreground mt-3 text-lg leading-relaxed text-pretty first-of-type:mt-0">
-                      {paragraph}
-                    </p>
+                  <h2 class={blockHeading}>{heading}</h2>
+                  {paragraphs(description).map((paragraph) => (
+                    <p class={blockParagraph}>{paragraph}</p>
                   ))}
+                  {buttonText.trim() && buttonHref.trim() && (
+                    <a class={blockLink} href={buttonHref.trim()}>
+                      {buttonText.trim()} <PiArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
                 </article>
               </EditSection>
             ))}
           </div>
         </section>
+      )
+    }
+    {
+      customBlocks.length > 0 && (
+        <EditSection record="service-ibm-power" section="customBlocks">
+          <section class="relative px-4 py-24 sm:px-6 lg:px-8">
+            <div class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent" />
+            <div class:list={blockGrid(customBlocks.length)}>
+              {customBlocks.map(({ eyebrow, heading, body, buttonText, buttonHref }) => (
+                <article class="max-w-prose">
+                  {eyebrow.trim() && <span class="text-secondary mb-3 block text-sm font-semibold">{eyebrow}</span>}
+                  <h2 class={blockHeading}>{heading}</h2>
+                  {paragraphs(body).map((paragraph) => (
+                    <p class={blockParagraph}>{paragraph}</p>
+                  ))}
+                  {buttonText.trim() && buttonHref.trim() && (
+                    <a class={blockLink} href={buttonHref.trim()}>
+                      {buttonText.trim()} <PiArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        </EditSection>
       )
     }
     <EditSection record="service-ibm-power" section="leadership">
@@ -388,6 +432,11 @@ const keyBenefits = [
     <EditSection record="service-ibm-power" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed
+      video={copy.video}
+      record="service-ibm-power"
+      slotPlacement="before-cta"
+    />
     <EditSection record="service-ibm-power" section="cta">
     <!-- CTA -->
     <CTASection

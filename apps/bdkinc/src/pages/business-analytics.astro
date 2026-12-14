@@ -25,6 +25,7 @@ import {
   PiBuildings,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { serializeSchema, servicePageSchemas } from '@/lib/schema';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
@@ -32,6 +33,7 @@ interface Props extends ContentProps {}
 const { contentContext, publicPath = Astro.url.pathname, reader: suppliedReader } = Astro.props;
 const reader = suppliedReader ?? createAppContentReader(contentContext);
 const copy = await reader.getPage('service-business-analytics');
+const video = 'video' in copy ? copy.video : undefined;
 const settings = await reader.getSettings();
 const service = (await reader.getCollection('services')).find((entry) => entry.id === 'business-analytics');
 if (!service) {
@@ -169,6 +171,7 @@ const roleBenefits = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-business-analytics" slotPlacement="after-hero" />
     <EditSection record="service-business-analytics" section="lifecycle">
     <!-- Analytics Lifecycle -->
     <section class="px-4 py-24">
@@ -455,6 +458,7 @@ const roleBenefits = [
     <EditSection record="service-business-analytics" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed video={video} record="service-business-analytics" slotPlacement="before-cta" />
     <EditSection record="service-business-analytics" section="cta">
     <!-- CTA -->
     <CTASection client:visible copy={settings.cta} {...copy.cta} />

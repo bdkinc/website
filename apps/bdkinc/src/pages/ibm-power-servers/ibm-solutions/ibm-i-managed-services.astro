@@ -1,0 +1,20 @@
+---
+import { PiGearSix, PiUsers } from 'react-icons/pi';
+import type { ContentProps } from '@/lib/content';
+import ServiceChildPage from '@/components/ServiceChildPage.astro';
+interface Props extends ContentProps {}
+---
+
+<ServiceChildPage
+  {...Astro.props}
+  pageKey="service-ibm-i-managed-services"
+  parentKey="service-ibm-power"
+  icon={PiGearSix}
+  featureIcons={{
+    operations: 'Activity',
+    maintenance: 'ArrowsClockwise',
+    recovery: 'HardDrive',
+    administration: 'ShieldCheck',
+  }}
+  detailIcon={PiUsers}
+/>

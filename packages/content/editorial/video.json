@@ -1,0 +1,13 @@
+{
+  "heading": { "type": "text", "label": "Video section heading", "optional": true, "default": "" },
+  "url": { "type": "url", "label": "Video URL (YouTube or Vimeo)", "optional": true, "default": "" },
+  "title": { "type": "text", "label": "Video accessible title", "optional": true, "default": "" },
+  "caption": { "type": "textarea", "label": "Video caption", "optional": true, "default": "" },
+  "placement": {
+    "type": "select",
+    "label": "Video placement on page",
+    "optional": true,
+    "default": "before-cta",
+    "choices": ["after-hero", "before-cta"]
+  }
+}

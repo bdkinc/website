@@ -477,7 +477,7 @@
           "label": "Question"
         },
         "answer": {
-          "type": "textarea",
+          "type": "richtext",
           "label": "Answer"
         }
       }

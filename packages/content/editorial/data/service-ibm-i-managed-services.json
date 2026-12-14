@@ -1,0 +1,141 @@
+{
+  "key": "service-ibm-i-managed-services",
+  "kind": "page",
+  "title": "IBM i Managed Services",
+  "fields": {
+    "hero": {
+      "type": "group",
+      "label": "Hero introduction",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Introduction" }
+      }
+    },
+    "intro": {
+      "type": "group",
+      "label": "Overview",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" }
+      }
+    },
+    "features": {
+      "type": "group",
+      "label": "IBM i services",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "items": {
+          "type": "group",
+          "label": "Items",
+          "fields": {
+            "operations": {
+              "type": "group",
+              "label": "Monitoring and operations",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "maintenance": {
+              "type": "group",
+              "label": "PTFs and operating system updates",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "recovery": {
+              "type": "group",
+              "label": "High availability, disaster recovery and backups",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            },
+            "administration": {
+              "type": "group",
+              "label": "Security and performance",
+              "fields": {
+                "title": { "type": "text", "label": "Title" },
+                "body": { "type": "textarea", "label": "Description" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "type": "group",
+      "label": "Working with your team",
+      "fields": {
+        "heading": { "type": "text", "label": "Heading" },
+        "body": { "type": "textarea", "label": "Body (start each paragraph on a new line)" }
+      }
+    },
+    "cta": {
+      "type": "group",
+      "label": "Closing call to action",
+      "fields": {
+        "title": { "type": "text", "label": "Title" },
+        "description": { "type": "textarea", "label": "Description" },
+        "buttonText": { "type": "text", "label": "Button label" },
+        "buttonHref": { "type": "url", "label": "Button destination" }
+      }
+    },
+    "seo": {
+      "type": "group",
+      "label": "Search and sharing",
+      "fields": {
+        "title": { "type": "text", "label": "Title" },
+        "description": { "type": "textarea", "label": "Description" },
+        "ogDescription": { "type": "textarea", "label": "Social sharing description" }
+      }
+    }
+  },
+  "defaults": {
+    "hero": {
+      "heading": "IBM i Managed Services",
+      "body": "BDK monitors your IBM i systems around the clock and handles daily administration, updates, and recovery planning alongside your IT team."
+    },
+    "intro": {
+      "heading": "Who checks the overnight jobs?",
+      "body": "A stalled batch job can hold up orders, invoices, or payroll the next morning. We work with your team to identify which jobs need to finish by a specific time, what to do if they stop, and who to call when a decision needs your input."
+    },
+    "features": {
+      "heading": "What BDK manages on IBM i",
+      "items": {
+        "operations": {
+          "title": "24/7 monitoring and operations",
+          "body": "We monitor system messages, job queues, and disk usage. When an alert comes in, we investigate and follow the response steps agreed with your team."
+        },
+        "maintenance": {
+          "title": "PTFs and operating system upgrades",
+          "body": "We review and apply IBM i Program Temporary Fixes (PTFs), check application compatibility before upgrades, and schedule maintenance around your production workload."
+        },
+        "recovery": {
+          "title": "High availability, disaster recovery, and backups",
+          "body": "We check backup results, monitor replication, and help test restores and failover against your recovery goals. We document what needs to change after each test."
+        },
+        "administration": {
+          "title": "Security and performance administration",
+          "body": "We review user profiles and access permissions with your team. When applications slow down, we examine processor, memory, and disk activity to identify which jobs need attention."
+        }
+      }
+    },
+    "detail": {
+      "heading": "Decide what stays with your team",
+      "body": "Start with your current operating procedures, maintenance windows, and support schedule. Together, we assign responsibility for routine tasks and agree on which changes need your approval.\nFor example, BDK can investigate an overnight job failure while your application owner decides whether to rerun a billing cycle."
+    },
+    "cta": {
+      "title": "Plan your IBM i coverage",
+      "description": "Tell us which applications you run and where your team needs support. We’ll help you define the tasks and hours you want BDK to cover.",
+      "buttonText": "Talk to an IBM i specialist",
+      "buttonHref": "/contact-us/"
+    },
+    "seo": {
+      "title": "IBM i Managed Services and 24/7 Monitoring | BDKinc",
+      "description": "Get 24/7 IBM i monitoring and daily operations support from BDK, including PTFs, OS upgrades, backups, disaster recovery, security, and performance tuning.",
+      "ogDescription": "See how BDK supports your IBM i team with 24/7 monitoring, system maintenance, and recovery testing."
+    }
+  }
+}

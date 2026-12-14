@@ -79,6 +79,14 @@ function bdk_working_copy($post) {
     return $working;
 }
 
+// WordPress returns false for both an unchanged value and a failed write.
+function bdk_store_copy_meta($id, $key, $value) {
+    if (update_post_meta($id, $key, wp_slash($value)) === false && get_post_meta($id, $key, true) !== $value) {
+        return new WP_Error('bdk_write_failed', 'WordPress could not save the copy. Please try again.', ['status' => 500]);
+    }
+    return true;
+}
+
 function bdk_save_working_copy($input, $post) {
     if (!bdk_fixed_copy($post) || !current_user_can('edit_post', $post->ID)) {
         return new WP_Error('bdk_forbidden', 'Cannot stage this record.', ['status' => 403]);
@@ -88,7 +96,8 @@ function bdk_save_working_copy($input, $post) {
         $data = bdk_validate_fields($input, bdk_definition($post)['fields'], $working['data']);
         if (is_wp_error($data)) { return $data; }
         $working = ['data' => $data, 'savedAt' => time(), 'savedBy' => get_current_user_id()];
-        update_post_meta($post->ID, '_bdk_working_copy', wp_slash($working));
+        $saved = bdk_store_copy_meta($post->ID, '_bdk_working_copy', $working);
+        if (is_wp_error($saved)) { return $saved; }
         return $working;
     });
 }
@@ -114,8 +123,10 @@ function bdk_commit_copy($post, $data) {
     $valid = bdk_preflight_site_redirects($post, $data);
     if (is_wp_error($valid)) { return $valid; }
     wp_save_post_revision($post->ID); // Baseline before the first meta-only publication.
-    update_post_meta($post->ID, '_bdk_data', wp_slash($data));
+    $saved = bdk_store_copy_meta($post->ID, '_bdk_data', $data);
+    if (is_wp_error($saved)) { return $saved; }
     wp_save_post_revision($post->ID);
+    return true;
 }
 
 function bdk_publish_working_copy($post) {
@@ -125,10 +136,9 @@ function bdk_publish_working_copy($post) {
     return bdk_with_copy_lock($post->ID, function () use ($post) {
         $working = bdk_working_copy($post);
         $data = $working['data']; // Preserve untouched live values verbatim.
-        $valid = bdk_preflight_site_redirects($post, $data);
-        if (is_wp_error($valid)) { return $valid; }
+        $result = bdk_commit_copy($post, $data);
+        if (is_wp_error($result)) { return $result; }
         bdk_cancel_copy_schedule($post->ID);
-        bdk_commit_copy($post, $data);
         delete_post_meta($post->ID, '_bdk_working_copy');
         return bdk_working_copy($post);
     });
@@ -145,7 +155,8 @@ function bdk_schedule_working_copy($post, $timestamp) {
         if (is_wp_error($valid)) { return $valid; }
         bdk_cancel_copy_schedule($post->ID);
         $scheduled = ['data' => $data, 'publishAt' => $timestamp, 'scheduledBy' => get_current_user_id()];
-        update_post_meta($post->ID, '_bdk_scheduled_copy', wp_slash($scheduled));
+        $saved = bdk_store_copy_meta($post->ID, '_bdk_scheduled_copy', $scheduled);
+        if (is_wp_error($saved)) { return $saved; }
         $result = wp_schedule_single_event($timestamp, 'bdk_publish_scheduled_copy', [$post->ID], true);
         if (is_wp_error($result) || !$result) {
             delete_post_meta($post->ID, '_bdk_scheduled_copy', wp_slash($scheduled));

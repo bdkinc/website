@@ -18,6 +18,9 @@ x-wordpress-environment: &wordpress-environment
   BDK_DEPLOY_HOOK_URL: ${BDK_DEPLOY_HOOK_URL:-}
   BDK_DEPLOY_HOOK_TOKEN: ${BDK_DEPLOY_HOOK_TOKEN:-}
   BDK_DEPLOY_CALLBACK_SECRET: ${BDK_DEPLOY_CALLBACK_SECRET:-}
+  # Override env_file so only the relay receives the Dokploy credentials.
+  DOKPLOY_DEPLOY_URL: ""
+  DOKPLOY_DEPLOY_TOKEN: ""
   # Use 0 (or leave WP_DEBUG unset) to disable debugging; PHP treats "false" as true.
   WORDPRESS_DEBUG: "${WP_DEBUG:-0}"
   WP_HOME: ${WP_HOME}
@@ -31,6 +34,20 @@ x-wordpress-environment: &wordpress-environment
     define('WP_ENVIRONMENT_TYPE', '${WP_ENVIRONMENT_TYPE}');
     define('DISALLOW_FILE_EDIT', true);
     define('DISABLE_WP_CRON', true);
+    // wp_http_validate_url blocks private hosts and port 8787 by default.
+    // Only allow the configured sidecar endpoint during WP-CLI dispatch.
+    if (defined('WP_CLI') && WP_CLI && getenv('BDK_DEPLOY_HOOK_URL') === 'http://deploy-relay:8787/webhook') {
+        WP_CLI::add_hook('after_wp_load', static function () {
+            // Both filters pass the current value, host and full URL, in that order.
+            add_filter('http_request_host_is_external', static function () {
+                return func_get_arg(0) || func_get_arg(2) === 'http://deploy-relay:8787/webhook';
+            }, 10, 3);
+            add_filter('http_allowed_safe_ports', static function () {
+                return func_get_arg(2) === 'http://deploy-relay:8787/webhook'
+                    ? array_merge(func_get_arg(0), [8787]) : func_get_arg(0);
+            }, 10, 3);
+        });
+    }
 
 x-wordpress-volumes: &wordpress-volumes
   - wp_core:/var/www/html
@@ -41,6 +58,23 @@ x-wordpress-volumes: &wordpress-volumes
   - ../../packages/content/editorial:/var/www/bdk-editorial:ro
 
 services:
+  deploy-relay:
+    profiles: [relay]
+    build: ../deploy-relay
+    restart: unless-stopped
+    networks: [wp]
+    environment:
+      WORDPRESS_URL: ${WORDPRESS_URL:-${WP_HOME:-}}
+      BDK_DEPLOY_HOOK_TOKEN: ${BDK_DEPLOY_HOOK_TOKEN:-}
+      BDK_DEPLOY_CALLBACK_SECRET: ${BDK_DEPLOY_CALLBACK_SECRET:-}
+      DOKPLOY_DEPLOY_URL: ${DOKPLOY_DEPLOY_URL:-}
+      DOKPLOY_DEPLOY_TOKEN: ${DOKPLOY_DEPLOY_TOKEN:-}
+      DOKPLOY_DEPLOY_METHOD: ${DOKPLOY_DEPLOY_METHOD:-POST}
+      SITE_HEALTH_URL: ${SITE_HEALTH_URL:-}
+      HEALTH_POLL_INTERVAL_MS: ${HEALTH_POLL_INTERVAL_MS:-5000}
+      HEALTH_TIMEOUT_MS: ${HEALTH_TIMEOUT_MS:-600000}
+      HEALTH_MIN_WAIT_MS: ${HEALTH_MIN_WAIT_MS:-15000}
+
   db:
     image: mariadb:11.4
     restart: unless-stopped

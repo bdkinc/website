@@ -1,5 +1,6 @@
 import type { SiteSettings } from '@bdkinc/content';
 import type { Location } from '@bdkinc/content/schemas';
+import { faqAnswerToPlainText } from './faq-rich-text.ts';
 import { publicPageUrl, SITE_ORIGIN } from './public-url.ts';
 
 export interface FAQItem {
@@ -132,14 +133,16 @@ export function faqPageSchema(faqs: FAQItem[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
+    mainEntity: faqs
+      .map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faqAnswerToPlainText(faq.answer),
+        },
+      }))
+      .filter((item) => item.acceptedAnswer.text.trim() !== ''),
   };
 }
 

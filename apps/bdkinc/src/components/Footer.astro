@@ -13,7 +13,10 @@ interface Props extends ContentProps {
 }
 const { reader } = Astro.props;
 const settings = await reader.getSettings();
-const { footer: copy, contact } = settings;
+const { footer: copy, contact, organization } = settings;
+const cityStateZip = `${organization.addressLocality}, ${organization.addressRegion} ${organization.postalCode}`;
+const hqAddress = `${organization.streetAddress}, ${cityStateZip}`;
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hqAddress)}`;
 const currentYear = new Date().getFullYear();
 
 const linkClass =
@@ -53,6 +56,17 @@ const expertiseLinks = [
   { href: '/managed-it/', label: copy.managedIT },
   { href: '/cloud-services/', label: copy.cloudHosting },
   { href: '/ibm-power-servers/', label: copy.ibmPower },
+  { href: '/hosted-erp/', label: copy.hostedERP },
+  { href: '/electronic-data-interchange-edi/', label: copy.ediSolutions },
+  { href: '/business-analytics/', label: copy.businessAnalytics },
+  {
+    href: '/services/application-development',
+    label: copy.applicationDevelopment,
+  },
+  {
+    href: '/services/artificial-intelligence',
+    label: copy.artificialIntelligence,
+  },
 ];
 ---
 
@@ -85,14 +99,14 @@ const expertiseLinks = [
       class="text-muted-foreground relative z-10 mx-auto flex max-w-7xl flex-col gap-8 text-[0.95rem] sm:text-sm"
     >
       <div
-        class="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:items-start md:text-left"
+        class="flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:items-start lg:text-left"
       >
         <div
-          class="flex flex-col items-center gap-3 md:items-start md:self-start"
+          class="flex flex-col items-center gap-3 lg:w-1/4 lg:shrink-0 lg:items-start"
         >
           <a
             href="/"
-            class="focus-visible:ring-ring focus-visible:ring-offset-background mb-4 origin-top-left scale-[1.15] rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:scale-[1.25]"
+            class="focus-visible:ring-ring focus-visible:ring-offset-background mb-4 origin-top scale-[1.15] rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:scale-[1.25] lg:origin-top-left"
             aria-label={settings.navigation.homeLabel}
           >
             <Logo copy={settings.brand} />
@@ -123,7 +137,7 @@ const expertiseLinks = [
         </div>
 
         <div
-          class="grid w-full max-w-xl grid-cols-2 gap-8 text-[0.8rem] sm:text-[0.9rem] md:grid-cols-3"
+          class="grid w-full max-w-[52rem] gap-6 text-[0.8rem] sm:text-[0.9rem] md:grid-cols-[1fr_2.3fr_11.5rem] md:text-left xl:gap-8"
         >
           <nav aria-labelledby="footer-company-heading" class="space-y-2">
             <h2
@@ -132,10 +146,12 @@ const expertiseLinks = [
             >
               {copy.companyHeading}
             </h2>
-            <ul class="text-muted-foreground space-y-1.5">
+            <ul
+              class="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-1"
+            >
               {
                 companyLinks.map(({ href, label }) => (
-                  <li>
+                  <li class="max-md:last:odd:col-span-2">
                     <a href={href} class={linkClass}>
                       {label}
                     </a>
@@ -152,10 +168,12 @@ const expertiseLinks = [
             >
               {copy.expertiseHeading}
             </h2>
-            <ul class="text-muted-foreground space-y-1.5">
+            <ul
+              class="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 sm:gap-x-6"
+            >
               {
                 expertiseLinks.map(({ href, label }) => (
-                  <li>
+                  <li class="max-md:last:odd:col-span-2">
                     <a href={href} class={linkClass}>
                       {label}
                     </a>
@@ -173,7 +191,7 @@ const expertiseLinks = [
               {copy.contact}
             </h2>
             <address
-              class="text-muted-foreground space-y-1.5 not-italic"
+              class="text-muted-foreground space-y-1 not-italic"
               aria-labelledby="footer-contact-heading"
             >
               <div>
@@ -192,6 +210,17 @@ const expertiseLinks = [
                   aria-label={contact.emailLabel}
                 >
                   {contact.email}
+                </a>
+              </div>
+              <div>
+                <a
+                  href={mapsHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View BDK headquarters at ${hqAddress} on Google Maps (opens in a new tab)`}
+                  class={linkClass}
+                >
+                  <span>{organization.streetAddress}<br />{cityStateZip}</span>
                 </a>
               </div>
             </address>

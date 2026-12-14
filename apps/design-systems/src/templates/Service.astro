@@ -1,4 +1,5 @@
 ---
+import { faqAnswerToPlainText } from '../../../bdkinc/src/lib/faq-rich-text';
 import type { ContentReader } from '@bdkinc/content/reader';
 import type { PageKey } from '@bdkinc/content';
 import { group, text, heading, body, entries } from '@/lib/editorial';
@@ -165,7 +166,7 @@ const posts = c.resources
             {entries(c.faqs).map(([, faq]) => (
               <details class="faq">
                 <summary>{text(faq.question)}</summary>
-                <p>{text(faq.answer)}</p>
+                <p style="white-space: pre-line">{faqAnswerToPlainText(text(faq.answer))}</p>
               </details>
             ))}
           </div>

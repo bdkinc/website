@@ -7,6 +7,8 @@
  * No islands beyond the shared Navigation; Footer and CTA render as static HTML.
  */
 import { conceptAPagePaths } from '@bdkinc/content/routes';
+import type { VideoEmbedConfig } from '@bdkinc/content/video';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import type { ContentContext, ContentReader } from '@/lib/content';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
@@ -49,12 +51,14 @@ interface Props {
   /** Include the About crumb for pages that live under /about. */
   underAbout?: boolean;
   hero: LegacyHero;
+  video?: VideoEmbedConfig;
   cta?: LegacyCta;
   seo: { title: string; description: string; ogDescription: string; image: string };
 }
 
 const { reader, contentContext, publicPath, pageKey, path, underAbout = false, hero, cta, seo } = Astro.props;
 const settings = await reader.getSettings();
+const video = Astro.props.video ?? (await reader.getPage(pageKey)).video;
 const { servicesData, recentPosts } = await getNavigationData(reader);
 
 const lines = hero.headingLines.map((line) => line.trim()).filter(Boolean);
@@ -163,7 +167,9 @@ const divider =
       </section>
     </EditSection>
 
+    <VideoEmbed video={video} record={pageKey} slotPlacement="after-hero" />
     <slot />
+    <VideoEmbed video={video} record={pageKey} slotPlacement="before-cta" />
 
     {
       cta && (cta.heading.trim() || ctaParagraphs.length > 0) && (

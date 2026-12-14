@@ -9,6 +9,7 @@ import Testimonials from '@/components/Testimonials.astro';
 import CTASection from '@/components/CTASection';
 import { getNavigationData } from '@/lib/navigation-data';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { createAppContentReader, type ContentProps } from '@/lib/content';
 interface Props extends ContentProps {}
@@ -20,6 +21,7 @@ const [copy, settings, navigation, partnerEntries] = await Promise.all([
   getNavigationData(reader),
   reader.getCollection('partners'),
 ]);
+const video = 'video' in copy ? copy.video : undefined;
 const { servicesData, recentPosts } = navigation;
 // The showcase's slots/order remain code-owned; names, media and details are live records.
 const partnerOrder = ['ibm', 'microsoft', 'cisco', 'lenovo', 'cloudflare', 'vmware'];
@@ -95,6 +97,7 @@ const organizationSchema = {
     <EditSection record="home" section="hero">
       <Hero client:load copy={copy.hero} />
     </EditSection>
+    <VideoEmbed video={video} record="home" slotPlacement="after-hero" />
     <EditSection record="home" section="services">
       <Services client:visible services={servicesData} copy={copy.services} />
     </EditSection>
@@ -107,6 +110,7 @@ const organizationSchema = {
     <EditSection record="home" section="testimonials">
       <Testimonials reader={reader} contentContext={contentContext} copy={copy.testimonials} />
     </EditSection>
+    <VideoEmbed video={video} record="home" slotPlacement="before-cta" />
     <EditSection record="settings" section="cta">
       <CTASection client:visible icon="click" copy={settings.cta} />
     </EditSection>

@@ -34,15 +34,30 @@ function bdk_queue_deployment() {
     return bdk_deployment_locked('bdk_deployment_enqueue');
 }
 
+// A queue entry without a cron event cannot dispatch. Surface scheduling
+// failures through the existing retry UI, including failed retry scheduling.
+function bdk_schedule_dispatch($status, $delay) {
+    if ($status['state'] !== 'queued' || wp_next_scheduled('bdk_dispatch_deployment')) { return $status; }
+    $event = wp_schedule_single_event(time() + $delay, 'bdk_dispatch_deployment', [], true);
+    if (is_wp_error($event) || !$event) {
+        $status['state'] = 'failed';
+        $status['message'] = 'WordPress could not schedule the deployment request';
+    }
+    return $status;
+}
+
 function bdk_deployment_enqueue() {
-        $old = bdk_deployment_status();
-        $status = ['state' => bdk_deployment_url() ? 'queued' : 'not configured', 'deploymentId' => wp_generate_uuid4(), 'attempt' => 0, 'at' => gmdate('c')];
-        if (isset($old['liveDeploymentId'])) { $status['liveDeploymentId'] = $old['liveDeploymentId']; }
-        update_option('bdk_deploy_status', $status, false);
-        if ($status['state'] === 'queued' && !wp_next_scheduled('bdk_dispatch_deployment')) { wp_schedule_single_event(time() + 30, 'bdk_dispatch_deployment'); }
-        return $status;
+    $old = bdk_deployment_status();
+    $status = ['state' => bdk_deployment_url() ? 'queued' : 'not configured', 'deploymentId' => wp_generate_uuid4(), 'attempt' => 0, 'at' => gmdate('c')];
+    if (isset($old['liveDeploymentId'])) { $status['liveDeploymentId'] = $old['liveDeploymentId']; }
+    $status = bdk_schedule_dispatch($status, 30);
+    update_option('bdk_deploy_status', $status, false);
+    return $status;
 }
 add_action('transition_post_status', function ($new, $old, $post) {
+    // Core also fires publish -> publish on native Update. Fixed fields
+    // only enter the live response when the _bdk_data hook below fires.
+    if ($new === 'publish' && $old === 'publish' && bdk_fixed_copy($post)) { return; }
     if (bdk_definition($post) && ($new === 'publish' || $old === 'publish')) { bdk_queue_deployment(); }
 }, 10, 3);
 $bdk_yoast_deploy_meta_keys = [
@@ -73,7 +88,10 @@ function bdk_dispatch_deployment() {
         $status = bdk_deployment_status();
         if ($status['state'] !== 'queued') { return null; }
         $url = bdk_deployment_url();
-        if (!$url || (!wp_http_validate_url($url) && !in_array(wp_parse_url($url, PHP_URL_HOST), ['localhost', '127.0.0.1', 'host.docker.internal'], true))) {
+        $parts = wp_parse_url($url);
+        $local = in_array($parts['host'] ?? '', ['localhost', '127.0.0.1', 'host.docker.internal'], true)
+            && in_array($parts['scheme'] ?? '', ['http', 'https'], true) && !isset($parts['user']) && !isset($parts['pass']);
+        if (!$url || (!$local && !wp_http_validate_url($url))) {
             $status['state'] = 'failed';
             $status['message'] = 'Invalid or missing configured deployment URL';
             update_option('bdk_deploy_status', $status, false);
@@ -100,7 +118,7 @@ function bdk_dispatch_deployment() {
         if ($code < 200 || $code >= 300) {
             $current['state'] = $current['attempt'] < 3 ? 'queued' : 'failed';
             $current['message'] = 'Deployment dispatch was not accepted';
-            if ($current['state'] === 'queued' && !wp_next_scheduled('bdk_dispatch_deployment')) { wp_schedule_single_event(time() + 60 * $current['attempt'], 'bdk_dispatch_deployment'); }
+            $current = bdk_schedule_dispatch($current, 60 * $current['attempt']);
         }
         update_option('bdk_deploy_status', $current, false);
     });
@@ -160,5 +178,6 @@ add_action('rest_api_init', function () {
 add_action('admin_notices', function () {
     if (!current_user_can('edit_posts')) { return; }
     $status = bdk_deployment_status();
-    echo '<div class="notice notice-info"><p>Static website deployment: ' . esc_html($status['state']) . '. Publishing requests a rebuild; preview changes are immediate.</p></div>';
+    $note = bdk_deployment_url() ? 'Publishing requests a rebuild. Preview changes are immediate.' : 'Automatic deployment is off. Rebuild and deploy the site manually after publishing.';
+    echo '<div class="notice notice-info"><p>Static website deployment: ' . esc_html($status['state']) . '. ' . esc_html($note) . '</p></div>';
 });

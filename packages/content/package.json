@@ -11,7 +11,8 @@
     "./routes": "./src/routes.ts",
     "./preview": "./src/preview.ts",
     "./reader": "./src/reader.ts",
-    "./seo": "./src/seo.ts"
+    "./seo": "./src/seo.ts",
+    "./video": "./src/video.ts"
   },
   "scripts": {
     "check": "tsc --noEmit -p tsconfig.json",

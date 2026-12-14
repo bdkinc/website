@@ -25,12 +25,14 @@ import {
   PiShieldCheck,
 } from 'react-icons/pi';
 import Footer from '@/components/Footer.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import { serializeSchema, servicePageSchemas } from '@/lib/schema';
 interface Props extends ContentProps {}
 const { contentContext, publicPath = Astro.url.pathname, reader: suppliedReader } = Astro.props;
 const reader = suppliedReader ?? createAppContentReader(contentContext);
 const copy = await reader.getPage('service-artificial-intelligence');
+const video = 'video' in copy ? copy.video : undefined;
 const settings = await reader.getSettings();
 const service = (await reader.getCollection('services')).find((entry) => entry.id === 'artificial-intelligence');
 if (!service) {
@@ -179,6 +181,7 @@ const strategicFeatures: Feature[] = [
       </div>
     </section>
     </EditSection>
+    <VideoEmbed video={video} record="service-artificial-intelligence" slotPlacement="after-hero" />
     <EditSection record="service-artificial-intelligence" section="capabilities">
     <!-- Core Services -->
     <section class="px-4 py-24 sm:px-6 lg:px-8">
@@ -622,6 +625,7 @@ const strategicFeatures: Feature[] = [
     <EditSection record="service-artificial-intelligence" section="metrics">
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
+    <VideoEmbed video={video} record="service-artificial-intelligence" slotPlacement="before-cta" />
     <EditSection record="service-artificial-intelligence" section="cta">
     <!-- CTA -->
     <CTASection client:visible copy={settings.cta} {...copy.cta} />
