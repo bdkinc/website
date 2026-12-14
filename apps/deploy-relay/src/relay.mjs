@@ -124,13 +124,19 @@ export function createDeployRelay(config, {
     try {
       const baseline = await sampleHealth(Math.min(10000, timeout));
       await report(deploymentId, 'building', 'Triggered Dokploy rebuild');
+      const method = (config.DOKPLOY_DEPLOY_METHOD || 'POST').toUpperCase();
+      const branch = (config.DOKPLOY_DEPLOY_BRANCH || 'main').trim() || 'main';
       const headers = {};
       if (config.DOKPLOY_DEPLOY_TOKEN) headers.Authorization = `Bearer ${config.DOKPLOY_DEPLOY_TOKEN}`;
+      let body;
+      if (method === 'POST') {
+        headers['Content-Type'] = 'application/json';
+        headers['x-github-event'] = 'push';
+        body = JSON.stringify({ ref: `refs/heads/${branch}` });
+      }
       for (const [index, url] of deployUrls.entries()) {
         const label = `Dokploy hook ${index + 1}`;
-        const response = await request(label, url, {
-          method: config.DOKPLOY_DEPLOY_METHOD || 'POST', headers,
-        });
+        const response = await request(label, url, { method, headers, ...(body ? { body } : {}) });
         if (!response.ok) throw new Error(`${label} returned HTTP ${response.status}`);
       }
       await waitForLive(baseline?.startedAt);
