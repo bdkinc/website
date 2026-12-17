@@ -854,6 +854,10 @@
     }
   },
   "defaults": {
+    "seo": {
+      "title": "Electronic Data Interchange (EDI) Solutions & Hosting | BDK Inc",
+      "description": "Reach big retailer distributors with BDK's EDI services. Quality integrations & customizable options for ERP databases or standalone."
+    },
     "faqHeading": "Frequently Asked Questions",
     "hero": {
       "badgePrefix": "Trading Partner Network —",

@@ -3,6 +3,9 @@ import type { ContentReader } from './reader.ts';
 import type { SEO } from './schemas.ts';
 import { blogSlugForPath, getSiteRoutes, getPagePaths, type FixedPageKey, type RouteInventory } from './routes.ts';
 
+// Some fixed pages define a separate social description alongside shared SEO fields.
+type PageSEO = SEO & { ogDescription?: string };
+
 const seoText = z.string().trim().min(1).regex(/^[^<>\p{Cc}]+$/u).optional().catch(undefined);
 function isSecureHttpsImage(value: string): boolean {
   const url = URL.parse(value);
@@ -120,7 +123,7 @@ export function parsePageYoastSeo(
  * - For blog posts, explicit editorial SEO still wins over Yoast's generated `yoast_head_json`.
  */
 export function resolvePageMetadata(
-  editorial: SEO,
+  editorial: PageSEO,
   defaults: Required<BlogYoastSeo>,
   yoast?: BlogYoastSeo,
   pageYoast?: PageYoastSeo
@@ -129,7 +132,7 @@ export function resolvePageMetadata(
     title: pageYoast?.title || editorial.title || yoast?.title || defaults.title,
     description: pageYoast?.description || editorial.description || yoast?.description || defaults.description,
     ogTitle: pageYoast?.ogTitle || pageYoast?.title || editorial.title || yoast?.ogTitle || defaults.ogTitle,
-    ogDescription: pageYoast?.ogDescription || pageYoast?.description || editorial.description || yoast?.ogDescription || defaults.ogDescription,
+    ogDescription: pageYoast?.ogDescription || pageYoast?.description || editorial.ogDescription || editorial.description || yoast?.ogDescription || defaults.ogDescription,
     image: pageYoast?.image || editorial.image || yoast?.image || defaults.image,
   };
 }
@@ -146,15 +149,15 @@ export function interpolateCopy(text: string, values: Partial<Record<'serviceTit
   });
 }
 
-function pageSeo(page: { seo?: SEO; metadata?: SEO }): SEO {
+function pageSeo(page: { seo?: PageSEO; metadata?: PageSEO }): PageSEO {
   return page.seo ?? page.metadata ?? {};
 }
 
-function mergeSeo(groups: (SEO | undefined)[], values?: Parameters<typeof interpolateCopy>[1]): SEO {
-  const result: SEO = {};
+function mergeSeo(groups: (PageSEO | undefined)[], values?: Parameters<typeof interpolateCopy>[1]): PageSEO {
+  const result: PageSEO = {};
   for (const group of groups) {
     if (!group) continue;
-    for (const key of ['title', 'description', 'image', 'imageAlt'] as const) {
+    for (const key of ['title', 'description', 'ogDescription', 'image', 'imageAlt'] as const) {
       const value = group[key];
       if (value?.trim()) result[key] = values ? interpolateCopy(value, values) : value;
     }
@@ -163,7 +166,7 @@ function mergeSeo(groups: (SEO | undefined)[], values?: Parameters<typeof interp
   return result;
 }
 
-export async function getRouteSeo(reader: ContentReader, requestPath: string, inventory: RouteInventory = 'default'): Promise<SEO> {
+export async function getRouteSeo(reader: ContentReader, requestPath: string, inventory: RouteInventory = 'default'): Promise<PageSEO> {
   // Lookup key only: directory-style URLs end in a slash, registry and sitemap paths do not.
   const publicPath = requestPath.replace(/\/+$/, '') || '/';
   for (const [key, path] of Object.entries(getPagePaths(inventory))) {

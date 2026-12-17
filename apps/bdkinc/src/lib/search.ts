@@ -70,7 +70,7 @@ const compact = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 /** Drop the trailing brand segment ("Contact | BDKinc - Partner" -> "Contact"). */
 function withoutBrand(title: string, siteName: string): string {
-  const brand = compact(siteName);
+  const brand = compact(siteName.split('|')[0] ?? siteName);
   if (!brand) return title;
   const separators = [...title.matchAll(/\s+[|–—-]\s+/g)];
   for (const [index, separator] of separators.entries()) {

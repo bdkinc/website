@@ -1,16 +1,22 @@
 import * as stylex from '@stylexjs/stylex';
 import type { StyleXStyles } from '@stylexjs/stylex';
 import { Card } from '@bdkinc/design-system';
-import { PiQuotesFill } from 'react-icons/pi';
+import { PiQuotesFill, PiStar, PiStarFill } from 'react-icons/pi';
+import type { Testimonial as TestimonialData } from '@bdkinc/content';
 
-export interface Testimonial {
-  quote: string;
-  author: string;
-  company: string;
-  industry?: string;
-}
+export type Testimonial = Pick<
+  TestimonialData,
+  | 'quote'
+  | 'author'
+  | 'company'
+  | 'industry'
+  | 'rating'
+  | 'source'
+  | 'sourceUrl'
+>;
 interface TestimonialCardProps {
   testimonial: Testimonial;
+  preview?: boolean;
   className?: string;
   xstyle?: StyleXStyles;
   /** Autoplay progress bar. Only rendered on the active card. */
@@ -24,6 +30,8 @@ const styles = stylex.create({
     position: 'relative',
     display: 'flex',
     height: '100%',
+    maxHeight: '460px',
+    overflowWrap: 'anywhere',
     flexDirection: 'column',
     overflow: 'hidden',
     borderRadius: '1.5rem',
@@ -85,7 +93,14 @@ const styles = stylex.create({
     fontSize: { default: '4rem', '@media (min-width: 48rem)': '5rem' },
     lineHeight: 1,
   },
-  quotation: { position: 'relative', zIndex: 10, flexGrow: 1 },
+  stars: { display: 'flex', gap: 3, color: 'var(--primary)' },
+  reviewLink: { textDecorationLine: 'underline', textUnderlineOffset: 3 },
+  quotation: {
+    position: 'relative',
+    zIndex: 10,
+    flexGrow: 1,
+    overflowY: 'auto',
+  },
   text: {
     marginBottom: { default: 24, '@media (min-width: 48rem)': 32 },
     color: 'color-mix(in oklab, var(--foreground) 90%, transparent)',
@@ -118,9 +133,6 @@ const styles = stylex.create({
     fontSize: '.75rem',
     lineHeight: '1rem',
   },
-  industry: {
-    color: 'color-mix(in oklab, var(--muted-foreground) 70%, transparent)',
-  },
   decoration: {
     display: 'flex',
     width: '100%',
@@ -151,10 +163,17 @@ const styles = stylex.create({
 
 export function TestimonialCard({
   testimonial,
+  preview = false,
   className,
   xstyle,
   autoplay,
 }: TestimonialCardProps) {
+  const { rating, company, industry, source, sourceUrl } = testimonial;
+  const details = [company?.trim(), industry?.trim()]
+    .filter(Boolean)
+    .join(' · ');
+  // Side cards are already inside navigation buttons.
+  const link = !preview && sourceUrl && /^https?:\/\//i.test(sourceUrl);
   return (
     <Card xstyle={[styles.card, xstyle]} className={className}>
       {autoplay && (
@@ -175,22 +194,50 @@ export function TestimonialCard({
         <div {...stylex.props(styles.quoteLabel)}>
           <PiQuotesFill {...stylex.props(styles.quoteIcon)} />
         </div>
+        {rating !== undefined &&
+          Number.isInteger(rating) &&
+          rating >= 1 &&
+          rating <= 5 && (
+            <span
+              role="img"
+              aria-label={`${rating} out of 5 stars`}
+              {...stylex.props(styles.stars)}
+            >
+              {[1, 2, 3, 4, 5].map((value) => {
+                const Star = value <= rating ? PiStarFill : PiStar;
+                return <Star key={value} aria-hidden />;
+              })}
+            </span>
+          )}
       </div>
       <PiQuotesFill {...stylex.props(styles.giantQuote)} />
-      <blockquote {...stylex.props(styles.quotation)}>
+      <blockquote
+        tabIndex={preview ? -1 : undefined}
+        {...stylex.props(styles.quotation)}
+      >
         <p {...stylex.props(styles.text)}>&quot;{testimonial.quote}&quot;</p>
       </blockquote>
       <div {...stylex.props(styles.footer)}>
         <div {...stylex.props(styles.author)}>{testimonial.author}</div>
-        <div {...stylex.props(styles.company)}>
-          {testimonial.company}
-          {testimonial.industry && (
-            <span {...stylex.props(styles.industry)}>
-              {' '}
-              · {testimonial.industry}
-            </span>
-          )}
-        </div>
+        {source === 'google' ? (
+          <div {...stylex.props(styles.company)}>
+            {link ? (
+              <a
+                href={sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                {...stylex.props(styles.reviewLink)}
+              >
+                Google Review
+              </a>
+            ) : (
+              'Google Review'
+            )}
+            {' · Google Maps'}
+          </div>
+        ) : (
+          details && <div {...stylex.props(styles.company)}>{details}</div>
+        )}
         <div {...stylex.props(styles.decoration)}>
           <div {...stylex.props(styles.dot)} />
           <div {...stylex.props(styles.line)} />

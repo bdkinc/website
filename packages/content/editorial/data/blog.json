@@ -8,7 +8,7 @@
     "metadata":{"type":"group","label":"Search metadata","fields":{"title":{"type":"text","label":"Page title"}}}
   },
   "defaults":{
-    "metadata":{"title":"Technical Intelligence - BDKinc"},
+    "metadata":{"title":"BDK Blog - BDK Inc | IT Made Simple","description":"Learn about the latest in IT trends, advice, and how to better your business via BDK's IT experts' advice. Check out our blog today!"},
     "hero":{"badgeLead":"Strategic ","badgeAccent":"Technical Insights","headingLead":"News & ","headingAccent":"Insights","description":"Technical deep-dives, industry updates, and BDKinc events."},
     "posts":{"featuredLabel":"Featured","readAction":"Read Analysis","readTime":"{minutes} min read"},
     "cta":{"title":"Require Detailed Analysis?","description":"Our engineering team provides comprehensive audits and strategic roadmaps tailored to your infrastructure.","buttonText":"Initiate Consultation","buttonHref":"/contact#chat"},

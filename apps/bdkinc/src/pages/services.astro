@@ -103,8 +103,9 @@ const services = allServices.sort((a, b) => a.data.order - b.data.order);
 
     <VideoEmbed video={video} record="services" slotPlacement="before-cta" />
     {/* CTA Section */}
-    <EditSection record="services" section="cta">
+    <EditSection record="services" section="cta" also={['ctaButtons']}>
       <CTASection
+        ctaButtons={copy.ctaButtons}
         client:visible
         copy={settings.cta}
         title={copy.cta.title}

@@ -585,9 +585,10 @@ const transactions = [
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
     <VideoEmbed video={video} record="service-edi-solutions" slotPlacement="before-cta" />
-    <EditSection record="service-edi-solutions" section="cta">
+    <EditSection record="service-edi-solutions" section="cta" also={['ctaButtons']}>
     <!-- CTA -->
     <CTASection
+      ctaButtons={copy.ctaButtons}
       client:visible
       copy={settings.cta}
       {...copy.cta}

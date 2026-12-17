@@ -13,6 +13,7 @@ import Logo from '@/components/Logo';
 import CohesiveOrbit from '@/components/visualizations/CohesiveOrbit';
 import FeatureCarousel from '@/components/FeatureCarousel';
 import BenefitGrid from '@/components/BenefitGrid.astro';
+import ServiceSpotlight from '@/components/ServiceSpotlight.astro';
 import ServiceBlockquote from '@/components/ServiceBlockquote.astro';
 import {
   PiLock,
@@ -418,6 +419,13 @@ const keyBenefits = [
       </div>
     </section>
     </EditSection>
+    {
+      copy.ibmiManagedServices && (
+        <EditSection record="service-cloud-hosting" section="ibmiManagedServices">
+          <ServiceSpotlight {...copy.ibmiManagedServices} />
+        </EditSection>
+      )
+    }
     <EditSection record="service-cloud-hosting" section="benefits">
     <!-- Key Benefits -->
     <section class="px-4 py-24 sm:px-6 lg:px-8">
@@ -509,9 +517,10 @@ const keyBenefits = [
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
     <VideoEmbed video={video} record="service-cloud-hosting" slotPlacement="before-cta" />
-    <EditSection record="service-cloud-hosting" section="cta">
+    <EditSection record="service-cloud-hosting" section="cta" also={['ctaButtons']}>
     <!-- CTA -->
     <CTASection
+      ctaButtons={copy.ctaButtons}
       client:visible
       copy={settings.cta}
       {...copy.cta}

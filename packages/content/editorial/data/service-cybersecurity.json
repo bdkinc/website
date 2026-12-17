@@ -910,8 +910,9 @@
     },
     "seo": {
       "titleSuffix": " & Compliance Services | BDKinc",
-      "description": "Fortified security for a complex world. Enterprise-grade threat resilience, managed detection and response, and rigorous compliance engineering.",
-      "ogDescription": "BDKinc delivers 24/7 managed cybersecurity with ransomware protection, compliance readiness, and rapid incident response for enterprise environments."
+      "description": "Secure your data and operations with BDK's Managed Cybersecurity Solution. Keep your data safe from cyber criminals.",
+      "ogDescription": "Secure your data and operations with BDK's Managed Cybersecurity Solution. Keep your data safe from cyber criminals.",
+      "title": "Managed Cybersecurity Services | BDK Inc"
     },
     "cta": {
       "title": "Secure Your Digital Future",

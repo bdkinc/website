@@ -413,10 +413,10 @@ const gradientText =
 
     <VideoEmbed video={page.video} record={pageKey} slotPlacement="before-cta" />
 
-    <EditSection record={pageKey} section="cta">
+    <EditSection record={pageKey} section="cta" also={['ctaButtons']}>
       <div class="relative">
         <div class={divider}></div>
-        <CTASection client:visible copy={settings.cta} {...copy.cta} />
+        <CTASection ctaButtons={page.ctaButtons} client:visible copy={settings.cta} {...copy.cta} />
       </div>
     </EditSection>
   </main>

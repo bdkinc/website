@@ -364,25 +364,28 @@ else bdkInitFields();
     return node;
   }
 
-  // Rewrite visible fields from server data (after discard). Unknown paths untouched.
+  // Rewrite visible fields from server data (after discard). Missing optional keys reset to empty/defaults.
   function applyDataToForm(data) {
     document.querySelectorAll('.bdk-list-field').forEach((fieldset) => {
       const prefix = fieldset.dataset.bdkListPrefix;
       if (!prefix) return;
       const listVal = valueAt(data, namePath(prefix));
-      if (!Array.isArray(listVal)) return;
+      const items = Array.isArray(listVal) ? listVal : (listVal === undefined ? [] : null);
+      if (items === null) return;
       const container = fieldset.querySelector(':scope > .bdk-list-items');
       if (!container) return;
       container.innerHTML = '';
-      for (let i = 0; i < listVal.length; i++) bdkAppendListItem(fieldset);
+      for (let i = 0; i < items.length; i++) bdkAppendListItem(fieldset);
       bdkReindexList(fieldset);
     });
     document.querySelectorAll('[name^="bdk_copy["]').forEach((el) => {
       const path = namePath(el.name);
       if (!path.length || path[path.length - 1] === '__present') return;
       let value = valueAt(data, path);
-      if (value === undefined && path[0] === 'video') value = el.dataset.default ?? '';
-      if (value === undefined) return;
+      if (value === undefined) {
+        if (el.type === 'checkbox') { el.checked = el.dataset.default === '1' || el.dataset.default === 'true'; return; }
+        value = el.dataset.default ?? '';
+      }
       if (el.type === 'checkbox') { el.checked = value === true || value === '1'; return; }
       if (el.type === 'radio' || el.type === 'hidden') return;
       el.value = Array.isArray(value) ? value.join('\n') : (value === null ? '' : String(value));

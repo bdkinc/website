@@ -1,5 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { serializeSchema } from '@/lib/schema';
+import { publicPageUrl } from '@/lib/public-url';
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
 import Services from '@/components/Services';
@@ -30,6 +32,13 @@ const partners = partnerOrder.flatMap(id => {
   return entry ? [{ ...entry.data, id: entry.id }] : [];
 });
 const { organization, contact } = settings;
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: settings.siteName,
+  description: settings.siteTagline,
+  url: publicPageUrl('/'),
+};
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -43,7 +52,7 @@ const organizationSchema = {
   image: new URL(organization.image, organization.url).toString(),
   description: organization.description,
   foundingDate: organization.foundingDate,
-  sameAs: [settings.footer.linkedin, settings.footer.facebook, settings.footer.instagram],
+  sameAs: [settings.footer.facebook, settings.footer.linkedin, settings.footer.instagram],
   address: {
     '@type': 'PostalAddress',
     streetAddress: organization.streetAddress,
@@ -76,12 +85,8 @@ const organizationSchema = {
   contentContext={contentContext}
   publicPath={publicPath}
 >
-  <!-- JSON-LD Organization Schema: escape script delimiters in editorial text. -->
-  <script
-    type="application/ld+json"
-    is:inline
-    set:html={JSON.stringify(organizationSchema).replace(/</g, '\\u003c')}
-  />
+  <script type="application/ld+json" is:inline set:html={serializeSchema(websiteSchema)} />
+  <script type="application/ld+json" is:inline set:html={serializeSchema(organizationSchema)} />
 
   <EditSection record="settings" section="navigation">
     <Navigation
@@ -111,8 +116,10 @@ const organizationSchema = {
       <Testimonials reader={reader} contentContext={contentContext} copy={copy.testimonials} />
     </EditSection>
     <VideoEmbed video={video} record="home" slotPlacement="before-cta" />
-    <EditSection record="settings" section="cta">
-      <CTASection client:visible icon="click" copy={settings.cta} />
+    <EditSection record="home" section="ctaButtons">
+      <EditSection record="settings" section="cta">
+        <CTASection client:visible icon="click" copy={settings.cta} ctaButtons={copy.ctaButtons} />
+      </EditSection>
     </EditSection>
   </main>
 

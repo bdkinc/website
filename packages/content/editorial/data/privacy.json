@@ -16,7 +16,7 @@
     "metadata":{"type":"group","label":"Search metadata","fields":{"title":{"type":"text","label":"Page title"},"description":{"type":"textarea","label":"Description"}}}
   },
   "defaults":{
-    "metadata":{"title":"Privacy Policy | BDKinc","description":"Learn how BDKinc protects your privacy and handles your personal information with transparency and care."},
+    "metadata":{"title":"Privacy Policy - BDK Inc | IT Made Simple","description":"This page informs you of our policies regarding the collection, use and disclosure of Personal Information when you use our Service."},
     "hero":{"badgeLead":"Your ","badgeAccent":"Privacy","badgeEnd":" Matters","headingLead":"Privacy ","headingAccent":"Policy","description":"Your privacy is important to us. Learn how we collect, use, and protect your personal information.","updatedLabel":"Last updated:","updatedDate":"November 14, 2025"},
     "contents":{"heading":"On this page"},
     "informationWeCollect":{"heading":"Information We Collect","introduction":"We collect information you voluntarily provide to us, such as when you fill out forms, request services, or contact us via email or phone. This includes:","contactDetails":"Contact information (name, email address, phone number, company name)","professionalDetails":"Professional details and industry information","preferences":"Communication preferences and service inquiries","technicalDetails":"Technical information such as IP address, browser type, and pages visited"},

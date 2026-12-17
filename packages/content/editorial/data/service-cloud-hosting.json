@@ -355,6 +355,33 @@
         }
       }
     },
+    "ibmiManagedServices": {
+      "type": "group",
+      "label": "IBM i Managed Services spotlight",
+      "optional": true,
+      "fields": {
+        "heading": {
+          "type": "text",
+          "label": "Heading"
+        },
+        "body": {
+          "type": "textarea",
+          "label": "Body (start each paragraph on a new line)"
+        },
+        "ctaText": {
+          "type": "text",
+          "label": "Link text (optional)",
+          "optional": true,
+          "default": ""
+        },
+        "ctaHref": {
+          "type": "url",
+          "label": "Link destination (optional)",
+          "optional": true,
+          "default": ""
+        }
+      }
+    },
     "benefits": {
       "type": "group",
       "label": "Benefits",
@@ -742,6 +769,12 @@
       { "label": "Ask an IBM i Expert: Modernization", "href": "/ask-an-ibm-i-expert-modernization" },
       { "label": "IBM PowerVS: What It Is and Why You Should Consider It", "href": "/ibm-powervs-what-it-is-why-you-should-consider-it-blog" }
     ],
+    "ibmiManagedServices": {
+      "heading": "IBM i Managed Services: Reliable Systems. Proactive Support.",
+      "body": "Keep your critical IBM i workloads running smoothly with BDK’s IBM i Managed Services. Whether your environment is hosted in the cloud or on-premises, our flexible support options help strengthen system reliability, security, and business continuity.\n\nFrom proactive system monitoring and backup verification to high availability management, patch planning, and disaster recovery readiness, BDK provides the expertise to minimize operational risks and keep your business moving forward.",
+      "ctaText": "Explore IBM i Managed Services",
+      "ctaHref": "/ibm-power-servers/ibm-solutions/ibm-i-managed-services"
+    },
     "benefits": {
       "items": {
         "enhancedReliability": {
@@ -771,9 +804,9 @@
       }
     },
     "seo": {
-      "title": "Cloud Hosting & Migration Services | BDKinc",
-      "description": "Secure, scalable cloud solutions for the enterprise. BDKinc delivers intelligent orchestration across private, public, and hybrid environments.",
-      "ogDescription": "BDKinc architects the perfect mix of Private, Hybrid, and Public environments to maximize performance and minimize cost across your entire organization."
+      "title": "Cloud Hosting - BDK Inc | IT Made Simple",
+      "description": "BDK delivers Cloud hosting solutions to all size clients. Easily collaborate online, access data anytime and anywhere, guaranteed security.",
+      "ogDescription": "BDK delivers Cloud hosting solutions to all size clients. Easily collaborate online, access data anytime and anywhere, guaranteed security."
     },
     "cta": {
       "title": "Power Your Vision in the Cloud",

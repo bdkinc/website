@@ -14,6 +14,7 @@ import { ModernizationRoadmap } from '@/components/ModernizationRoadmap';
 import CohesiveOrbit from '@/components/visualizations/CohesiveOrbit';
 import FeatureCarousel from '@/components/FeatureCarousel';
 import BenefitGrid from '@/components/BenefitGrid.astro';
+import ServiceSpotlight from '@/components/ServiceSpotlight.astro';
 import ServiceBlockquote from '@/components/ServiceBlockquote.astro';
 import {
   PiDesktopTower,
@@ -305,6 +306,13 @@ const keyBenefits = [
       )
     }
     {
+      copy.ibmiManagedSpotlight && (
+        <EditSection record="service-ibm-power" section="ibmiManagedSpotlight">
+          <ServiceSpotlight {...copy.ibmiManagedSpotlight} />
+        </EditSection>
+      )
+    }
+    {
       customBlocks.length > 0 && (
         <EditSection record="service-ibm-power" section="customBlocks">
           <section class="relative px-4 py-24 sm:px-6 lg:px-8">
@@ -437,9 +445,10 @@ const keyBenefits = [
       record="service-ibm-power"
       slotPlacement="before-cta"
     />
-    <EditSection record="service-ibm-power" section="cta">
+    <EditSection record="service-ibm-power" section="cta" also={['ctaButtons']}>
     <!-- CTA -->
     <CTASection
+      ctaButtons={copy.ctaButtons}
       client:visible
       copy={settings.cta}
       {...copy.cta}

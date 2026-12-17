@@ -459,9 +459,9 @@ const roleBenefits = [
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
     <VideoEmbed video={video} record="service-business-analytics" slotPlacement="before-cta" />
-    <EditSection record="service-business-analytics" section="cta">
+    <EditSection record="service-business-analytics" section="cta" also={['ctaButtons']}>
     <!-- CTA -->
-    <CTASection client:visible copy={settings.cta} {...copy.cta} />
+    <CTASection ctaButtons={copy.ctaButtons} client:visible copy={settings.cta} {...copy.cta} />
     </EditSection>
   </main>
   <Footer reader={reader} contentContext={contentContext} />

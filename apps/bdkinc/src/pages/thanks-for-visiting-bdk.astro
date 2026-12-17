@@ -6,6 +6,7 @@
 import { PiCheckCircle } from 'react-icons/pi';
 import { conceptAPagePaths } from '@bdkinc/content/routes';
 import { createAppContentReader, type ContentProps } from '@/lib/content';
+import AdditionalCTAButtons from '@/components/AdditionalCTAButtons';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer.astro';
@@ -150,6 +151,9 @@ const services = copy.services
         </EditSection>
       )
     }
+    <EditSection record="thanks-for-visiting-bdk" section="ctaButtons">
+      <AdditionalCTAButtons buttons={copy.ctaButtons} />
+    </EditSection>
   </main>
   <Footer reader={reader} contentContext={contentContext} />
 </Layout>

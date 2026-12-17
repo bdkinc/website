@@ -13,6 +13,7 @@ import PageHeroEffects from '@/components/PageHeroEffects';
 import VideoEmbed from '@/components/VideoEmbed.astro';
 import EditSection from '@/components/preview/EditSection.astro';
 import RelatedServiceCards from '@/components/RelatedServiceCards.astro';
+import { internalHrefParts } from '@/lib/public-url';
 
 import { createAppContentReader, type ContentProps } from '@/lib/content';
 import { serializeSchema } from '@/lib/schema';
@@ -65,6 +66,8 @@ const valuesData = [
 const relatedPages = (copy.relatedPages ?? []).filter(
   (item) => item.label.trim() && item.href.trim()
 );
+const isExternal = (href: string) =>
+  /^https?:\/\//i.test(href) && !internalHrefParts(href, [Astro.url.hostname, Astro.site?.hostname]);
 const milestonesData = [copy.journey.foundation, copy.journey.expansion,
   copy.journey.cloudHosting, copy.journey.infrastructure, copy.journey.publicCloud,
   copy.journey.premierPartnership, copy.journey.artificialIntelligence];
@@ -185,10 +188,38 @@ const milestonesData = [copy.journey.foundation, copy.journey.expansion,
           section="relatedPages"
           also={['relatedPagesHeading']}
         >
-          <RelatedServiceCards
-            items={relatedPages}
-            heading={copy.relatedPagesHeading}
-          />
+          {relatedPages.some(({ href }) => isExternal(href)) ? (
+            <nav aria-label={copy.relatedPagesHeading || 'Related pages'} class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+              {copy.relatedPagesHeading && (
+                <h2 class="font-display text-foreground mb-8 text-center text-3xl font-bold tracking-tight md:text-4xl">
+                  {copy.relatedPagesHeading}
+                </h2>
+              )}
+              <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4">
+                {relatedPages.map(({ href, label, description }) => {
+                  const external = isExternal(href);
+                  return (
+                    <li>
+                      <a
+                        href={href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener noreferrer' : undefined}
+                        class="border-border bg-card hover:border-primary focus-visible:outline-ring block h-full rounded-xl border p-6 text-center wrap-anywhere transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        <h3 class="font-display text-secondary text-xl font-bold">
+                          {label}
+                          {external && <span class="sr-only"> (opens in a new tab)</span>}
+                        </h3>
+                        {description.trim() && <p class="text-muted-foreground mt-3 text-sm leading-relaxed">{description}</p>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          ) : (
+            <RelatedServiceCards items={relatedPages} heading={copy.relatedPagesHeading} />
+          )}
         </EditSection>
       )
     }
@@ -275,8 +306,9 @@ const milestonesData = [copy.journey.foundation, copy.journey.expansion,
     </EditSection>
 
     <VideoEmbed video={video} record="about" slotPlacement="before-cta" />
-    <EditSection record="about" section="cta">
+    <EditSection record="about" section="cta" also={['ctaButtons']}>
       <CTASection
+        ctaButtons={copy.ctaButtons}
         copy={settings.cta}
         client:visible
         title={aboutCTATitle}

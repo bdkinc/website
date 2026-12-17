@@ -374,9 +374,10 @@ const keyBenefits = [
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
     <VideoEmbed video={video} record="service-hosted-erp" slotPlacement="before-cta" />
-    <EditSection record="service-hosted-erp" section="cta">
+    <EditSection record="service-hosted-erp" section="cta" also={['ctaButtons']}>
     <!-- CTA -->
     <CTASection
+      ctaButtons={copy.ctaButtons}
       client:visible
       copy={settings.cta}
       {...copy.cta}

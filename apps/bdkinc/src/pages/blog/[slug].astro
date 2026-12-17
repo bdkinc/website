@@ -426,6 +426,63 @@ const blogPostingSchema = {
         );
       }
 
+      .blog-prose :global(.wp-block-buttons) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-block: 2rem;
+      }
+
+      .blog-prose :global(.wp-block-buttons.is-content-justification-center) {
+        justify-content: center;
+      }
+
+      .blog-prose :global(.wp-block-buttons.is-content-justification-right) {
+        justify-content: flex-end;
+      }
+
+      .blog-prose :global(.wp-block-button) {
+        max-width: 100%;
+      }
+
+      .blog-prose :global(.wp-block-button__link) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        min-height: 2.75rem;
+        padding: 0.625rem 2rem;
+        border: 2px solid var(--primary);
+        border-radius: calc(var(--radius) - 2px);
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25rem;
+        text-align: center;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: background-color 150ms;
+      }
+
+      .blog-prose :global(.wp-block-button__link:hover) {
+        background: color-mix(in oklab, var(--primary) 90%, var(--background));
+      }
+
+      .blog-prose :global(.is-style-outline .wp-block-button__link) {
+        background: var(--background);
+        color: var(--primary);
+      }
+
+      .blog-prose :global(.is-style-outline .wp-block-button__link:hover) {
+        background: color-mix(in oklab, var(--primary) 10%, var(--background));
+      }
+
+      .blog-prose :global(.wp-block-button__link:focus-visible) {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
+      }
+
       .blog-prose :global(iframe) {
         display: block;
         width: 100%;

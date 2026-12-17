@@ -448,9 +448,9 @@ const strategicFeatures: Feature[] = [
     <ImpactMetricsSection metrics={metrics} copy={settings.metrics} />
     </EditSection>
     <VideoEmbed video={video} record="service-application-development" slotPlacement="before-cta" />
-    <EditSection record="service-application-development" section="cta">
+    <EditSection record="service-application-development" section="cta" also={['ctaButtons']}>
     <!-- CTA -->
-    <CTASection client:visible copy={settings.cta} {...copy.cta} />
+    <CTASection ctaButtons={copy.ctaButtons} client:visible copy={settings.cta} {...copy.cta} />
     </EditSection>
   </main>
   <Footer reader={reader} contentContext={contentContext} />

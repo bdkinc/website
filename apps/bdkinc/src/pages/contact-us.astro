@@ -1,4 +1,5 @@
 ---
+import AdditionalCTAButtons from '@/components/AdditionalCTAButtons';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
 import ContactChat from '@bdkinc/design-system/contact-chat';
@@ -119,6 +120,9 @@ try {
         >
         </div>
       </section>
+    </EditSection>
+    <EditSection record="contact" section="ctaButtons">
+      <AdditionalCTAButtons buttons={copy.ctaButtons} />
     </EditSection>
   </main>
   {/* CHAT Section: Mostly below hero, slight overlap at top */}

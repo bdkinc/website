@@ -1,0 +1,46 @@
+---
+import { PiArrowRight } from 'react-icons/pi';
+
+interface Props {
+  heading: string;
+  body: string;
+  ctaText: string;
+  ctaHref: string;
+}
+
+const { heading, body, ctaText, ctaHref } = Astro.props;
+const paragraphs = body.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+const hasContent = heading.trim().length > 0 || paragraphs.length > 0;
+---
+
+{hasContent && (
+<section class="px-4 py-24 sm:px-6 lg:px-8">
+  <div class="mx-auto grid max-w-6xl items-start gap-6 lg:grid-cols-5 lg:gap-16">
+    <h2
+      class="font-display text-foreground border-secondary/40 border-l-2 pl-6 text-3xl font-bold tracking-tight text-balance md:text-4xl lg:col-span-2"
+    >
+      {heading}
+    </h2>
+    <div class="max-w-prose lg:col-span-3">
+      {
+        paragraphs.map((paragraph) => (
+          <p class="text-muted-foreground mt-3 text-lg leading-relaxed text-pretty first:mt-0">
+            {paragraph}
+          </p>
+        ))
+      }
+      {
+        ctaText.trim() && ctaHref.trim() && (
+          <a
+            class="text-secondary focus-visible:ring-primary mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2"
+            href={ctaHref.trim()}
+          >
+            {ctaText.trim()}
+            <PiArrowRight className="size-4 shrink-0" aria-hidden="true" />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+)}

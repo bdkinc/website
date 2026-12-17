@@ -192,6 +192,7 @@ export default function TestimonialsCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   // Not triggerOnce: autoplay pauses while the carousel is off screen.
   const { ref: sectionRef, isIntersecting: inView } =
     useIntersectionObserver<HTMLElement>({
@@ -368,6 +369,8 @@ export default function TestimonialsCarousel({
       {...stylex.props(styles.section, xstyle)}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setHasFocus(true)}
+      onBlur={() => setHasFocus(false)}
     >
       <div {...stylex.props(styles.container)}>
         <div {...stylex.props(styles.inner)}>
@@ -391,7 +394,10 @@ export default function TestimonialsCarousel({
                   onClick={handleLeftClick}
                   {...stylex.props(styles.slot, styles.pointer)}
                 >
-                  <TestimonialCard testimonial={testimonials[indices.left]} />
+                  <TestimonialCard
+                    preview
+                    testimonial={testimonials[indices.left]}
+                  />
                 </button>
               )}
 
@@ -407,7 +413,7 @@ export default function TestimonialsCarousel({
                     autoplayEnabled
                       ? {
                           durationMs: AUTOPLAY_DURATION,
-                          paused: isPaused || !inView,
+                          paused: isPaused || hasFocus || !inView,
                           onEnd: handleAutoplayEnd,
                         }
                       : undefined
@@ -423,56 +429,67 @@ export default function TestimonialsCarousel({
                   onClick={handleRightClick}
                   {...stylex.props(styles.slot, styles.pointer)}
                 >
-                  <TestimonialCard testimonial={testimonials[indices.right]} />
+                  <TestimonialCard
+                    preview
+                    testimonial={testimonials[indices.right]}
+                  />
                 </button>
               )}
             </div>
           </div>
 
           {/* Controls */}
-          <div {...stylex.props(styles.controls)}>
-            {/* Prev / Next */}
-            <div {...stylex.props(styles.group)}>
-              <button
-                type="button"
-                aria-label="Show previous testimonial"
-                onClick={handlePrev}
-                {...stylex.props(styles.arrow, styles.focusable)}
-              >
-                <PiArrowLeft {...stylex.props(styles.arrowIcon)} aria-hidden />
-              </button>
-              <button
-                type="button"
-                aria-label="Show next testimonial"
-                onClick={handleNext}
-                {...stylex.props(styles.arrow, styles.focusable)}
-              >
-                <PiArrowRight {...stylex.props(styles.arrowIcon)} aria-hidden />
-              </button>
-            </div>
-
-            {/* Dot indicators */}
-            <div {...stylex.props(styles.group)}>
-              {testimonials.map((t, index) => (
+          {length > 1 && (
+            <div {...stylex.props(styles.controls)}>
+              {/* Prev / Next */}
+              <div {...stylex.props(styles.group)}>
                 <button
-                  key={`indicator-${index}`}
                   type="button"
-                  aria-label={`Jump to testimonial ${index + 1}`}
-                  aria-pressed={index === activeIndex}
-                  onClick={() => goTo(index)}
-                  {...stylex.props(
-                    styles.dot,
-                    styles.focusable,
-                    index === activeIndex ? styles.dotActive : styles.dotIdle
-                  )}
+                  aria-label="Show previous testimonial"
+                  onClick={handlePrev}
+                  {...stylex.props(styles.arrow, styles.focusable)}
                 >
-                  <span {...stylex.props(styles.srOnly)}>
-                    {index === activeIndex ? 'Active' : `Go to ${t.author}`}
-                  </span>
+                  <PiArrowLeft
+                    {...stylex.props(styles.arrowIcon)}
+                    aria-hidden
+                  />
                 </button>
-              ))}
+                <button
+                  type="button"
+                  aria-label="Show next testimonial"
+                  onClick={handleNext}
+                  {...stylex.props(styles.arrow, styles.focusable)}
+                >
+                  <PiArrowRight
+                    {...stylex.props(styles.arrowIcon)}
+                    aria-hidden
+                  />
+                </button>
+              </div>
+
+              {/* Dot indicators */}
+              <div {...stylex.props(styles.group)}>
+                {testimonials.map((t, index) => (
+                  <button
+                    key={`indicator-${index}`}
+                    type="button"
+                    aria-label={`Jump to testimonial ${index + 1}`}
+                    aria-pressed={index === activeIndex}
+                    onClick={() => goTo(index)}
+                    {...stylex.props(
+                      styles.dot,
+                      styles.focusable,
+                      index === activeIndex ? styles.dotActive : styles.dotIdle
+                    )}
+                  >
+                    <span {...stylex.props(styles.srOnly)}>
+                      {index === activeIndex ? 'Active' : `Go to ${t.author}`}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

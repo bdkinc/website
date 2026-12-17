@@ -140,11 +140,40 @@
       },
       "company": {
         "type": "text",
-        "label": "Company"
+        "label": "Company",
+        "optional": true
       },
       "industry": {
         "type": "text",
-        "label": "Industry"
+        "label": "Industry",
+        "optional": true
+      },
+      "rating": {
+        "type": "number",
+        "label": "Star Rating (1-5)",
+        "optional": true
+      },
+      "source": {
+        "type": "select",
+        "label": "Review Source",
+        "choices": ["manual", "google"],
+        "optional": true
+      },
+      "sourceUrl": {
+        "type": "url",
+        "label": "Review Link",
+        "optional": true
+      },
+      "externalId": {
+        "type": "text",
+        "label": "External Review ID",
+        "optional": true,
+        "locked": true
+      },
+      "publishedAt": {
+        "type": "text",
+        "label": "Published Date",
+        "optional": true
       },
       "order": {
         "type": "number",

@@ -51,8 +51,8 @@
   },
   "defaults": {
     "seo": {
-      "title":"Premier Managed IT Services & Cloud Hosting | BDKinc",
-      "description":"IT Made Simple - Your trusted technology partner for managed IT services, cloud hosting, and cybersecurity solutions.",
+      "title":"Managed IT Services in Maryland & Delaware | BDK Inc",
+      "description":"We are an IT services provider for businesses of all sizes. From MSP to Cloud Hosting, ERP, and more, let us help you transform your business.",
       "image":"/favicon.svg", "imageAlt":"BDKinc - Premier managed IT, cloud hosting, and cybersecurity partner"
     },
     "hero": {

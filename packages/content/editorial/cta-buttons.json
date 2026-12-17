@@ -1,0 +1,12 @@
+{
+  "type": "list",
+  "label": "Additional CTA Buttons",
+  "itemLabel": "CTA Button",
+  "optional": true,
+  "fields": {
+    "label": { "type": "text", "label": "Button label", "nonEmpty": true },
+    "href": { "type": "url", "label": "Button link", "nonEmpty": true },
+    "style": { "type": "select", "label": "Style", "choices": ["primary", "secondary"], "default": "primary" },
+    "openInNewTab": { "type": "boolean", "label": "Open in a new tab", "optional": true, "default": false }
+  }
+}

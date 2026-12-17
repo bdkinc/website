@@ -15,7 +15,9 @@ const testimonials = (await reader.getCollection('testimonials'))
     author: data.author,
     company: data.company,
     industry: data.industry,
-    order: data.order ?? 0,
+    rating: data.rating,
+    source: data.source,
+    sourceUrl: data.sourceUrl,
   }));
 ---
 

@@ -6,6 +6,7 @@
  * Separate from the shared `privacy` / `terms` records and their pages.
  */
 import { createAppContentReader, type ContentProps } from '@/lib/content';
+import AdditionalCTAButtons from '@/components/AdditionalCTAButtons';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer.astro';
@@ -93,6 +94,9 @@ const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(doc.updated.date) ? doc.updated.date 
           )}
         </article>
       </section>
+    </EditSection>
+    <EditSection record={pageKey} section="ctaButtons">
+      <AdditionalCTAButtons buttons={doc.ctaButtons} />
     </EditSection>
   </main>
   <Footer reader={reader} contentContext={contentContext} />

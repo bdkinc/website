@@ -51,10 +51,10 @@ export function createDeployRelay(config, {
 } = {}) {
   const token = config.BDK_DEPLOY_HOOK_TOKEN?.trim();
   const secret = config.BDK_DEPLOY_CALLBACK_SECRET?.trim();
-  const deployUrls = (config.DOKPLOY_DEPLOY_URL ?? '').split(',').map(url => url.trim());
+  const deployUrls = (config.DOKPLOY_DEPLOY_URL ?? '').split(',').map(url => url.trim()).filter(Boolean);
   const healthUrl = config.SITE_HEALTH_URL;
   const callbackUrl = config.WORDPRESS_URL?.replace(/\/+$/, '') + '/wp-json/bdk/v1/deployment-status';
-  const configured = token && secret && [callbackUrl, healthUrl, ...deployUrls].every(isHttpUrl);
+  const configured = Boolean(token && secret && deployUrls.length > 0 && [callbackUrl, healthUrl, ...deployUrls].every(isHttpUrl));
   const interval = milliseconds(config.HEALTH_POLL_INTERVAL_MS, 5000);
   const timeout = milliseconds(config.HEALTH_TIMEOUT_MS, 600000);
   const minWait = milliseconds(config.HEALTH_MIN_WAIT_MS, 15000, 0);
@@ -142,10 +142,11 @@ export function createDeployRelay(config, {
       await waitForLive(baseline?.startedAt);
       await report(deploymentId, 'live', 'Site health check passed');
     } catch (error) {
+      console.error('Deployment', deploymentId, 'failed:', error.message);
       try {
         await report(deploymentId, 'failed', error.message);
       } catch (callbackError) {
-        console.error('Deployment', deploymentId, error.message, callbackError.message);
+        console.error('Deployment', deploymentId, 'callback error:', callbackError.message);
       }
     }
   }

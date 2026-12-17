@@ -611,14 +611,14 @@ const strategicFeatures = [
     </EditSection>
 
     <VideoEmbed video={video} record="service-managed-it" slotPlacement="before-cta" />
-    <EditSection record="service-managed-it" section="cta">
+    <EditSection record="service-managed-it" section="cta" also={['ctaButtons']}>
       <!-- CTA -->
       <div class="relative">
         <div
           class="via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent"
         >
         </div>
-        <CTASection client:visible copy={settings.cta} {...copy.cta} />
+        <CTASection ctaButtons={copy.ctaButtons} client:visible copy={settings.cta} {...copy.cta} />
       </div>
     </EditSection>
   </main>

@@ -254,6 +254,37 @@
           "type": "textarea",
           "label": "Openings status"
         },
+        "jobPostings": {
+          "type": "list",
+          "label": "Open Job Postings",
+          "itemLabel": "Job Posting",
+          "optional": true,
+          "fields": {
+            "title": {
+              "type": "text",
+              "label": "Job Title"
+            },
+            "url": {
+              "type": "url",
+              "label": "Job Posting URL"
+            },
+            "location": {
+              "type": "text",
+              "label": "Location",
+              "optional": true
+            },
+            "department": {
+              "type": "text",
+              "label": "Department",
+              "optional": true
+            },
+            "summary": {
+              "type": "textarea",
+              "label": "Short Summary",
+              "optional": true
+            }
+          }
+        },
         "rolesHeading": {
           "type": "text",
           "label": "Role types heading"
@@ -499,6 +530,7 @@
       "body": "We offer a full range of benefits (medical, dental, vision, 401k, HSA eligibility, short-term disability (STD), long-term disability (LTD), PTO, sick time, etc.), opportunities to engage and be active in our local communities, and fun events spent together as a team.\nIf you’re interested in joining the BDK Team, please don’t hesitate to submit your resume, a brief introduction of yourself, as well as your areas of interest.",
       "openingsHeading": "Current Openings",
       "openingsBody": "Check back later for current openings at BDK!",
+      "jobPostings": [],
       "rolesHeading": "BDK Role Types",
       "roles": [
         "IT Technicians",

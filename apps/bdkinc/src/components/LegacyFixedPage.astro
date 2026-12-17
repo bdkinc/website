@@ -10,6 +10,7 @@ import { conceptAPagePaths } from '@bdkinc/content/routes';
 import type { VideoEmbedConfig } from '@bdkinc/content/video';
 import VideoEmbed from '@/components/VideoEmbed.astro';
 import type { ContentContext, ContentReader } from '@/lib/content';
+import AdditionalCTAButtons from '@/components/AdditionalCTAButtons';
 import Layout from '@/layouts/Layout.astro';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer.astro';
@@ -58,7 +59,8 @@ interface Props {
 
 const { reader, contentContext, publicPath, pageKey, path, underAbout = false, hero, cta, seo } = Astro.props;
 const settings = await reader.getSettings();
-const video = Astro.props.video ?? (await reader.getPage(pageKey)).video;
+const copy = await reader.getPage(pageKey);
+const video = Astro.props.video ?? copy.video;
 const { servicesData, recentPosts } = await getNavigationData(reader);
 
 const lines = hero.headingLines.map((line) => line.trim()).filter(Boolean);
@@ -200,6 +202,9 @@ const divider =
         </EditSection>
       )
     }
+    <EditSection record={pageKey} section="ctaButtons">
+      <AdditionalCTAButtons buttons={copy.ctaButtons} />
+    </EditSection>
   </main>
   <Footer reader={reader} contentContext={contentContext} />
 </Layout>

@@ -48,8 +48,13 @@ export const locationsSchema = z.object({
 export const testimonialsSchema = z.object({
   "quote": z.string(),
   "author": z.string(),
-  "company": z.string(),
-  "industry": z.string(),
+  "company": z.string().optional(),
+  "industry": z.string().optional(),
+  "rating": z.number().optional(),
+  "source": z.enum(["manual","google"]).optional(),
+  "sourceUrl": z.string().optional(),
+  "externalId": z.string().optional(),
+  "publishedAt": z.string().optional(),
   "order": z.number().optional(),
 });
 

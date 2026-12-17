@@ -215,7 +215,8 @@ function bdk_render_fields($fields, $data, $prefix) {
             echo '<input type="hidden" name="' . esc_attr($name) . '" value="0"><input type="checkbox" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="1" ' . checked(true, (bool) $value, false) . '>';
         } else {
             $type = $field['type'] === 'number' ? 'number' : 'text';
-            echo '<input class="widefat" type="' . $type . '" step="any" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '">';
+            $required = !empty($field['nonEmpty']) ? ' required' : '';
+            echo '<input class="widefat" type="' . $type . '"' . $required . ' step="any" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '">';
             if ($field['type'] === 'media') {
                 $alt_attr = '';
                 $alt_key = $key . 'Alt';
@@ -258,7 +259,7 @@ function bdk_form_values($input, $fields) {
             }
             $value = $items;
         }
-        elseif ($field['type'] === 'number') { $value = is_numeric($value) ? 0 + $value : null; }
+        elseif ($field['type'] === 'number') { $value = is_numeric($value) ? 0 + $value : $value; }
         elseif ($field['type'] === 'boolean') { $value = $value === '1'; }
         elseif ($field['type'] === 'strings') { $value = array_values(array_filter(array_map('trim', explode("\n", $value)), 'strlen')); }
         $result[$key] = $value;

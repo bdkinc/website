@@ -505,6 +505,33 @@
         "buttonHref": { "type": "url", "label": "Link button destination (optional)", "optional": true, "default": "" }
       }
     },
+    "ibmiManagedSpotlight": {
+      "type": "group",
+      "label": "IBM i Managed Services spotlight",
+      "optional": true,
+      "fields": {
+        "heading": {
+          "type": "text",
+          "label": "Heading"
+        },
+        "body": {
+          "type": "textarea",
+          "label": "Body (start each paragraph on a new line)"
+        },
+        "ctaText": {
+          "type": "text",
+          "label": "Link text (optional)",
+          "optional": true,
+          "default": ""
+        },
+        "ctaHref": {
+          "type": "url",
+          "label": "Link destination (optional)",
+          "optional": true,
+          "default": ""
+        }
+      }
+    },
     "customBlocks": {
       "type": "list",
       "label": "Additional IBM Power content blocks",
@@ -678,6 +705,12 @@
       "buttonHref": "/ibm-power-servers/ibm-solutions/ibm-i-managed-services",
       "heading": "IBM i Managed Services",
       "description": "Get day-to-day IBM i administration and 24/7 monitoring. BDK manages PTFs and operating system upgrades, oversees high availability and disaster recovery (HA/DR), and helps plan modernization without losing sight of the applications your business relies on."
+    },
+    "ibmiManagedSpotlight": {
+      "heading": "Maximize Your IBM Power Investment with IBM i Managed Services",
+      "body": "Your IBM Power infrastructure is built for reliability and performance. BDK helps you get the most from that investment with specialized IBM i Managed Services designed to keep your systems secure, optimized, and resilient.\n\nOur flexible service tiers range from essential system monitoring to comprehensive administration, preventative maintenance, high availability management, and strategic planning. Whether supplementing your internal IT team or managing your IBM i environment, BDK delivers the expertise and proactive support needed to protect your critical workloads and maintain business continuity.",
+      "ctaText": "Talk to an IBM i specialist",
+      "ctaHref": "/contact-us"
     },
     "customBlocks": [],
     "faqHeading": "Frequently Asked Questions",
@@ -868,8 +901,8 @@
       }
     ],
     "seo": {
-      "title": "IBM Solutions: IBM Power Systems & IBM i Services | BDKinc",
-      "description": "Modernize and manage IBM Power Systems and IBM i with BDK. Explore hosting, high availability, IBM FlashSystem storage, and IBM watsonx solutions."
+      "title": "IBM Power Systems Services & Consulting - BDK Inc",
+      "description": "Trust BDK to guide you with IBM Power Servers & IBM i Operating System. With 40 years of success utilizing IBM i, BDK has you covered."
     },
     "cta": {
       "title": "Your Power Systems Deserve Expert Hands",

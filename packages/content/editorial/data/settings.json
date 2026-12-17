@@ -3,6 +3,7 @@
   "fields":{
     "redirects":{"type":"strings","label":"Path redirects (/old-path -> /new-path)","optional":true},
     "siteName":{"type":"text","label":"Site name"},
+    "siteTagline":{"type":"text","label":"Website tagline","optional":true,"default":"IT Solutions That Transform Your Business"},
     "defaultDescription":{"type":"textarea","label":"Default search description"},
     "defaultImage":{"type":"media","label":"Default sharing image"},
     "defaultImageAlt":{"type":"text","label":"Default image description"},
@@ -11,6 +12,8 @@
       "blog":{"type":"text","label":"Blog label"}, "contact":{"type":"text","label":"Contact button label"},
       "home":{"type":"text","label":"Home label"},"homeLabel":{"type":"text","label":"Home link accessible label"},
       "contactHref":{"type":"url","label":"Contact button destination"},
+      "careersLabel":{"type":"text","label":"Careers link label","optional":true,"default":"Careers at BDK"},
+      "careersHref":{"type":"url","label":"Careers link destination","optional":true,"default":"/about/the-bdk-team/#work-for-bdk"},
       "allServices":{"type":"text","label":"All services label"},"allPosts":{"type":"text","label":"All posts label"},
       "recentPosts":{"type":"text","label":"Recent posts heading"},"visitBlog":{"type":"text","label":"Visit blog label"},"blogDescription":{"type":"text","label":"Empty blog introduction"}
     }},
@@ -51,14 +54,15 @@
     }}
   },
   "defaults":{
-    "siteName":"BDKinc",
-    "defaultDescription":"IT Made Simple - Your trusted technology partner for managed IT services, cloud hosting, and cybersecurity solutions.",
+    "siteName":"BDK Inc | IT Made Simple",
+    "siteTagline":"IT Solutions That Transform Your Business",
+    "defaultDescription":"We are an IT services provider for businesses of all sizes. From MSP to Cloud Hosting, ERP, and more, let us help you transform your business.",
     "defaultImage":"/images/social/bdkinc.png", "defaultImageAlt":"BDKinc — IT Made Simple. Managed IT, cloud, and cybersecurity.",
-    "navigation":{"about":"About","services":"Services","blog":"Blog","contact":"Get In Touch","home":"Home","homeLabel":"BDKinc home","contactHref":"/contact","allServices":"View All Services","allPosts":"View All Posts","recentPosts":"Recent Posts","visitBlog":"Visit Blog","blogDescription":"Check out our latest insights"},
+    "navigation":{"about":"About","services":"Services","blog":"Blog","contact":"Get In Touch","home":"Home","homeLabel":"BDKinc home","contactHref":"/contact","careersLabel":"Careers at BDK","careersHref":"/about/the-bdk-team/#work-for-bdk","allServices":"View All Services","allPosts":"View All Posts","recentPosts":"Recent Posts","visitBlog":"Visit Blog","blogDescription":"Check out our latest insights"},
     "footer":{
       "tagline":"Proactive, security-first managed IT and cloud services for businesses all sizes.",
       "companyHeading":"Company", "expertiseHeading":"Expertise",
-      "linkedin":"https://www.linkedin.com/company/bdk-inc./", "facebook":"https://www.facebook.com/bdkinctech", "instagram":"https://www.instagram.com/bdkinctech/",
+      "linkedin":"https://www.linkedin.com/company/bdk-inc/", "facebook":"https://www.facebook.com/bdkinctech", "instagram":"https://www.instagram.com/bdkinctech/",
       "linkedinLabel":"BDKinc on LinkedIn","facebookLabel":"BDKinc on Facebook","instagramLabel":"BDKinc on Instagram","socialLabel":"BDKinc social media",
       "about":"About","services":"Services","blog":"Blog","contact":"Contact","cybersecurity":"Cyber Security","managedIT":"Managed IT Services","cloudHosting":"Cloud Hosting","ibmPower":"IBM Solutions",
       "hostedERP":"Hosted ERP","ediSolutions":"EDI Solutions",

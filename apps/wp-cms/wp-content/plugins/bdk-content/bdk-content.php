@@ -159,3 +159,4 @@ function bdk_content_acf_json_load($paths)
 
 require_once __DIR__ . '/preview.php';
 require_once __DIR__ . '/deployment.php';
+require_once __DIR__ . '/google-reviews.php';

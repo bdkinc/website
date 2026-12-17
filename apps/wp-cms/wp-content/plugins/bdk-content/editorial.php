@@ -20,6 +20,7 @@ function bdk_definitions() {
     $root = '/var/www/bdk-editorial';
     $definitions = json_decode(file_get_contents($root . '/collections.json'), true, 512, JSON_THROW_ON_ERROR);
     $seo = json_decode(file_get_contents($root . '/seo.json'), true, 512, JSON_THROW_ON_ERROR);
+    $cta_buttons = json_decode(file_get_contents($root . '/cta-buttons.json'), true, 512, JSON_THROW_ON_ERROR);
     $video = json_decode(file_get_contents($root . '/video.json'), true, 512, JSON_THROW_ON_ERROR);
     // Every routed fixed page in any inventory carries SEO fields (mirrors editorial.ts).
     $routes = array_merge(bdk_fixed_routes('default'), bdk_fixed_routes('current'));
@@ -29,6 +30,7 @@ function bdk_definitions() {
             $group = isset($definition['fields']['seo']) ? 'seo' : (isset($definition['fields']['metadata']) ? 'metadata' : 'seo');
             $definition['fields'][$group] = array_replace(array_merge(['type' => 'group', 'label' => 'Search and sharing'], isset($definition['fields'][$group]) ? [] : ['optional' => true]), $definition['fields'][$group] ?? [], ['ref' => 'seo']);
             if (isset($routes[$definition['key']])) {
+                $definition['fields']['ctaButtons'] = $cta_buttons;
                 $existing = $definition['fields']['video'] ?? [];
                 $definition['fields']['video'] = array_replace(
                     ['type' => 'group', 'label' => 'Video embed (optional)', 'optional' => true],
@@ -246,6 +248,9 @@ function bdk_complete_fields($data, $fields) {
             else { return new WP_Error('bdk_required', 'Missing copy field: ' . $key, ['status' => 400]); }
         }
         $value = $data[$key];
+        if (!empty($field['nonEmpty']) && is_string($value) && trim($value) === '') {
+            return new WP_Error('bdk_required', 'Required field: ' . $field['label'], ['status' => 400]);
+        }
         switch ($field['type']) {
             case 'group':
                 if (!is_array($value)) { return new WP_Error('bdk_shape', 'Expected an object: ' . $key, ['status' => 400]); }
@@ -335,7 +340,14 @@ function bdk_validate_fields($input, $fields, $previous = []) {
             }
             $value = $items;
         } elseif ($type === 'number') {
+            if ($value === '' && !empty($field['optional'])) {
+                unset($previous[$key]);
+                continue;
+            }
             if (!is_int($value) && !is_float($value)) { return new WP_Error('bdk_number', 'Expected a number: ' . $key, ['status' => 400]); }
+            if ($key === 'rating' && ($value < 1 || $value > 5 || (int) $value != $value)) {
+                return new WP_Error('bdk_rating', 'Star rating must be a whole number from 1 to 5.', ['status' => 400]);
+            }
         } elseif ($type === 'boolean') {
             if (!is_bool($value)) { return new WP_Error('bdk_boolean', 'Expected a boolean: ' . $key, ['status' => 400]); }
         } elseif ($type === 'strings') {
@@ -635,7 +647,7 @@ add_filter('map_meta_cap', function ($caps, $cap, $user_id, $args) {
 
 add_filter('allowed_block_types_all', function ($allowed, $context) {
     if (isset($context->post) && $context->post->post_type === 'post') {
-        $blocks = ['core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/image', 'core/code', 'core/separator', 'core/embed'];
+        $blocks = ['core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/image', 'core/code', 'core/separator', 'core/embed', 'core/buttons', 'core/button'];
         if ($context instanceof WP_Block_Editor_Context && $context->name === 'core/edit-post'
             && $context->post instanceof WP_Post && $context->post->ID > 0
             && bdk_article_markup_slug(get_post($context->post->ID)) !== null) {
@@ -704,11 +716,44 @@ function bdk_video_embed_iframe($tag_html) {
     return '<iframe src="' . esc_url($embed_url) . '" title="' . esc_attr($title) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
 }
 
+// KSES filters attributes and protocols. Retain only Gutenberg button wrappers,
+// dropping both tags of unrelated divs without losing their contents.
+function bdk_prose_button_wrappers($html) {
+    if (stripos($html, '<div') === false && stripos($html, '</div') === false) { return $html; }
+    $wrappers = ['wp-block-buttons', 'wp-block-button'];
+    $allowed = array_merge($wrappers, [
+        'is-style-outline', 'is-style-fill', 'is-layout-flex',
+        'is-content-justification-center', 'is-content-justification-right', 'is-content-justification-left',
+    ]);
+    $stack = [];
+    $parts = wp_html_split($html);
+    foreach ($parts as $index => $part) {
+        if (preg_match('~^</div\s*>$~i', $part)) {
+            $parts[$index] = array_pop($stack) ? '</div>' : '';
+        } elseif (preg_match('~^<div[\s/>]~i', $part)) {
+            $tag = new WP_HTML_Tag_Processor($part);
+            $classes = $tag->next_tag('div') ? array_intersect($allowed, iterator_to_array($tag->class_list())) : [];
+            $keep = (bool) array_intersect($wrappers, $classes);
+            $stack[] = $keep;
+            $parts[$index] = $keep ? '<div class="' . implode(' ', $classes) . '">' : '';
+        }
+    }
+    return implode('', $parts) . str_repeat('</div>', count(array_filter($stack)));
+}
+
 function bdk_prose_html($html, $article_slug = null) {
+    $protocols = ['http', 'https', 'mailto', 'tel'];
     $processor = new WP_HTML_Tag_Processor($html);
     while ($processor->next_tag('a')) {
         $href = $processor->get_attribute('href');
-        if (is_string($href)) { $processor->set_attribute('href', bdk_public_body_link($href)); }
+        if (!is_string($href)) { continue; }
+        $href = trim($href);
+        // Drop the whole unsafe link destination instead of retaining a relative suffix.
+        if (!bdk_safe_url($href) || strcasecmp(wp_kses_bad_protocol($href, $protocols), $href) !== 0) {
+            $processor->remove_attribute('href');
+            continue;
+        }
+        $processor->set_attribute('href', bdk_public_body_link($href));
     }
     $heading_ids = $article_slug === null ? [] : array_fill_keys(bdk_article_heading_ids($article_slug), true);
     $heading = $heading_ids ? ['id' => true] : [];
@@ -716,7 +761,8 @@ function bdk_prose_html($html, $article_slug = null) {
         'p' => [], 'br' => [], 'h2' => $heading, 'h3' => $heading, 'h4' => $heading, 'h5' => $heading, 'h6' => $heading,
         'strong' => [], 'em' => [], 'ul' => [], 'ol' => ['start' => true], 'li' => [],
         'blockquote' => [], 'code' => [], 'pre' => [], 'hr' => [],
-        'a' => ['href' => true, 'title' => true],
+        'div' => ['class' => true],
+        'a' => ['href' => true, 'title' => true, 'class' => true, 'target' => ['values' => ['_blank']]],
         'figure' => [], 'figcaption' => [], 'img' => ['src' => true, 'alt' => true, 'width' => true, 'height' => true, 'loading' => true],
         'iframe' => ['src' => true, 'title' => true],
     ];
@@ -724,17 +770,26 @@ function bdk_prose_html($html, $article_slug = null) {
         $allowed += ['table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'td' => [],
             'th' => ['scope' => ['values' => ['col']]], 'sup' => [], 'u' => []];
     }
-    $html = wp_kses($processor->get_updated_html(), $allowed, ['http', 'https', 'mailto', 'tel']);
+    $html = wp_kses($processor->get_updated_html(), $allowed, $protocols);
     $html = preg_replace_callback(
         '~<iframe\b[^>]*>(?:.*?</iframe>)?~is',
         static function ($matches) { return bdk_video_embed_iframe($matches[0]); },
         $html
     );
-    if (!$heading_ids) { return $html; }
-
-    // Keep the first occurrence of each exact source fragment for this article only.
-    $processor = new WP_HTML_Tag_Processor($html);
+    $processor = new WP_HTML_Tag_Processor(bdk_prose_button_wrappers($html));
     while ($processor->next_tag()) {
+        if ($processor->get_tag() === 'A') {
+            $classes = array_intersect(['wp-block-button__link', 'wp-element-button'], iterator_to_array($processor->class_list()));
+            if ($classes) { $processor->set_attribute('class', implode(' ', $classes)); }
+            else { $processor->remove_attribute('class'); }
+            if ($processor->get_attribute('target') === '_blank') {
+                $processor->set_attribute('rel', 'noopener noreferrer');
+            } else {
+                $processor->remove_attribute('target');
+            }
+            continue;
+        }
+        // Keep the first occurrence of each exact source fragment for this article only.
         if (!in_array($processor->get_tag(), ['H2', 'H3', 'H4', 'H5', 'H6'], true)) { continue; }
         $id = $processor->get_attribute('id');
         if ($id === null) { continue; }

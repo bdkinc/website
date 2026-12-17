@@ -1,9 +1,10 @@
 import type { CSSProperties, HTMLAttributeAnchorTarget } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import type { StyleXStyles } from '@stylexjs/stylex';
-import type { SiteSettings } from '@bdkinc/content';
+import type { EditorialCTAButton, SiteSettings } from '@bdkinc/content';
 import { Card } from '@bdkinc/design-system';
 import { useIntersectionObserver } from '@/components/hooks/useIntersectionObserver';
+import AdditionalCTAButtons from '@/components/AdditionalCTAButtons';
 import CTAButton from '@/components/CTAButton.tsx';
 
 export type CTAIcon =
@@ -35,6 +36,7 @@ export interface CTASectionProps {
   icon?: CTAIcon;
   primaryAction?: CTAAction;
   secondaryAction?: CTAAction;
+  ctaButtons?: EditorialCTAButton[];
   /**
    * When true, skip the intersection observer and show immediately.
    * Useful for pages where the component is server-rendered without a client directive.
@@ -112,6 +114,7 @@ const styles = stylex.create({
   visible: { translate: '0 0', opacity: 1 },
   actions: {
     display: 'flex',
+    flexWrap: 'wrap',
     flexDirection: { default: 'column', '@media (min-width: 40rem)': 'row' },
     alignItems: 'center',
     justifyContent: 'center',
@@ -164,6 +167,7 @@ export default function CTASection({
   icon,
   primaryAction,
   secondaryAction,
+  ctaButtons,
   disableObserver = false,
   xstyle,
 }: CTASectionProps) {
@@ -243,6 +247,7 @@ export default function CTASection({
                   </CTAButton>
                 </div>
               )}
+              <AdditionalCTAButtons inline buttons={ctaButtons} />
             </div>
           </div>
         </Card>

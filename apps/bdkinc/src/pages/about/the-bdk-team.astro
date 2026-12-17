@@ -2,6 +2,7 @@
 import { cn } from '@bdkinc/design-system';
 import { PiCheck, PiLinkedinLogo } from 'react-icons/pi';
 import { createAppContentReader, type ContentProps } from '@/lib/content';
+import { internalHrefParts } from '@/lib/public-url';
 import LegacyFixedPage from '@/components/LegacyFixedPage.astro';
 import CTAButton from '@/components/CTAButton';
 import EditSection from '@/components/preview/EditSection.astro';
@@ -31,6 +32,20 @@ const rosters = [
   people: group.people.filter((person) => person.name.trim()),
 }));
 const careers = copy.careers;
+// The empty migration list gives the generated page type no item shape to infer.
+interface JobPosting {
+  title: string;
+  url: string;
+  location?: string;
+  department?: string;
+  summary?: string;
+}
+const postings: JobPosting[] = careers.jobPostings ?? [];
+const jobPostings = postings.filter(({ title, url }) => title.trim() && url.trim());
+const linkAttributes = (href: string) =>
+  /^https?:\/\//i.test(href) && !internalHrefParts(href, [Astro.url.hostname, Astro.site?.hostname])
+    ? { target: '_blank', rel: 'noopener noreferrer' }
+    : {};
 const divider =
   'via-border/60 absolute top-0 left-1/2 h-px w-full -translate-x-1/2 bg-linear-to-r from-transparent to-transparent';
 ---
@@ -151,10 +166,28 @@ const divider =
               <p class="text-muted-foreground text-lg leading-relaxed text-pretty">{text}</p>
             ))}
           </div>
-          <div class="mt-12 grid gap-10 sm:grid-cols-2">
+          <div class={cn('mt-12 grid gap-10', !jobPostings.length && 'sm:grid-cols-2')}>
             <div class="border-border/60 border-t pt-6">
               <h3 class="font-display text-foreground mb-3 text-xl font-bold tracking-tight">{careers.openingsHeading}</h3>
-              {paragraphs(careers.openingsBody).map((text) => (
+              {jobPostings.length > 0 ? (
+                <ul class="grid gap-4">
+                  {jobPostings.map(({ title, url, location, department, summary }) => {
+                    const metadata = [location?.trim(), department?.trim()].filter(Boolean).join(' · ');
+                    return (
+                      <li class="border-border/60 bg-card/40 space-y-3 rounded-2xl border p-5 wrap-anywhere">
+                        <div>
+                          <h4 class="font-display text-foreground text-lg font-bold">{title}</h4>
+                          {metadata && <p class="text-muted-foreground mt-1 text-sm">{metadata}</p>}
+                        </div>
+                        {summary?.trim() && <p class="text-muted-foreground leading-relaxed">{summary}</p>}
+                        <CTAButton href={url} {...linkAttributes(url)} variant="outline" size="lg" icon="arrow">
+                          View Posting<span class="sr-only"> for {title}</span>
+                        </CTAButton>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : paragraphs(careers.openingsBody).map((text) => (
                 <p class="text-muted-foreground leading-relaxed text-pretty">{text}</p>
               ))}
             </div>
@@ -174,7 +207,7 @@ const divider =
           </div>
           {careers.buttonText.trim() && careers.buttonHref && (
             <div class="mt-12">
-              <CTAButton href={careers.buttonHref} size="lg" icon="arrow">
+              <CTAButton href={careers.buttonHref} {...linkAttributes(careers.buttonHref)} size="lg" icon="arrow">
                 {careers.buttonText}
               </CTAButton>
             </div>

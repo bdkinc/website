@@ -596,6 +596,10 @@
     }
   },
   "defaults": {
+    "seo": {
+      "title": "Hosted ERP - BDK Inc | IT Made Simple",
+      "description": "Grow efficiently & maximize success: Stop juggling spreadsheets & start streamlining with BDK's ERP solutions. ERP for inventory, production, procurement & more."
+    },
     "faqHeading": "Frequently Asked Questions",
     "hero": {
       "badgePrefix": "Mission-Critical",

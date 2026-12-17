@@ -190,8 +190,9 @@ const remainingPosts = postsWithReadTime.slice(1);
     </section>
 
     <!-- CTA Section -->
-    <EditSection record="blog" section="cta">
+    <EditSection record="blog" section="cta" also={['ctaButtons']}>
       <CTASection
+        ctaButtons={copy.ctaButtons}
         client:visible
         copy={settings.cta}
         title={copy.cta.title}

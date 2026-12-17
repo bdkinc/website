@@ -1,6 +1,7 @@
 import { z } from 'zod/v4';
 import { pageDefinitions as originalPageDefinitions, settingsDefinition } from '../editorial/data/index.ts';
 import seoFields from '../editorial/seo.json' with { type: 'json' };
+import ctaButtons from '../editorial/cta-buttons.json' with { type: 'json' };
 import videoFields from '../editorial/video.json' with { type: 'json' };
 import sharedRoutes from '../editorial/routes.json' with { type: 'json' };
 import conceptARoutes from '../editorial/concept-a-routes.json' with { type: 'json' };
@@ -22,6 +23,7 @@ export interface EditorialField {
   legacyKeys?: readonly string[];
   locked?: boolean;
   optional?: boolean;
+  nonEmpty?: boolean;
   default?: unknown;
   ref?: 'seo';
   choices?: readonly string[];
@@ -63,9 +65,15 @@ type WithSEO<T> = T extends { seo: infer S } ? Omit<T, 'seo'> & { seo: S & SEO }
   : T extends { metadata: infer M } ? Omit<T, 'metadata'> & { metadata: M & SEO }
   : T & { seo?: SEO };
 export type VideoEmbedFields = VideoEmbedConfig;
-type WithVideo<T> = T & { video?: VideoEmbedFields };
+export interface EditorialCTAButton {
+  label: string;
+  href: string;
+  style: 'primary' | 'secondary';
+  openInNewTab: boolean;
+}
+type RoutedPageFields = { video?: VideoEmbedFields; ctaButtons?: EditorialCTAButton[] };
 export type PageData<K extends PageKey> = K extends keyof typeof routes
-  ? WithVideo<WithSEO<OriginalPageData<K>>>
+  ? WithSEO<OriginalPageData<K>> & RoutedPageFields
   : K extends 'service-location' | 'industry-location' ? WithSEO<OriginalPageData<K>>
   : 'seo' extends keyof (typeof originalPageDefinitions)[K]['fields'] ? WithSEO<OriginalPageData<K>> : OriginalPageData<K>;
 
@@ -86,6 +94,7 @@ export const pageDefinitions = Object.fromEntries(Object.entries(originalPageDef
     [group]: { ...(fields[group] ?? { type: 'group', label: 'Search and sharing', optional: true }), ref: 'seo' },
   });
   if (key in routes) {
+    expanded.ctaButtons = ctaButtons as EditorialField;
     expanded.video = {
       ...(fields.video ?? { type: 'group', label: 'Video embed (optional)' }), optional: true,
       fields: { ...videoFields as Record<string, EditorialField>, ...fields.video?.fields },
@@ -126,6 +135,7 @@ export function editorialSchema(fields: Record<string, EditorialField>): z.ZodOb
       case 'text': case 'textarea': case 'richtext': case 'date':
         shape[key] = z.string(); break;
     }
+    if (field.nonEmpty) shape[key] = shape[key].refine(value => typeof value === 'string' && value.trim().length > 0, 'Required');
     if (field.optional) shape[key] = shape[key].optional();
     if (Object.hasOwn(field, 'default')) shape[key] = shape[key].default(field.default);
   }

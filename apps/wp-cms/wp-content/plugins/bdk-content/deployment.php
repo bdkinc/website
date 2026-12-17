@@ -26,9 +26,33 @@ function bdk_deployment_locked($callback) {
     finally { $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock)); }
 }
 
-function bdk_deployment_url() {
-    return getenv('BDK_DEPLOY_HOOK_URL') ?: get_option('bdk_deploy_hook_url', '');
+function bdk_is_internal_deploy_relay_url($url) {
+    $parts = wp_parse_url($url);
+    return ($parts['scheme'] ?? '') === 'http'
+        && ($parts['host'] ?? '') === 'deploy-relay'
+        && (int) ($parts['port'] ?? 0) === 8787
+        && ($parts['path'] ?? '') === '/webhook'
+        && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['query']) && !isset($parts['fragment']);
 }
+
+function bdk_deployment_url() {
+    return trim((string) (getenv('BDK_DEPLOY_HOOK_URL') ?: get_option('bdk_deploy_hook_url', '')));
+}
+
+// Allow the Compose sidecar deploy-relay URL without relying solely on wp-config WP-CLI hooks.
+add_filter('http_request_host_is_external', function ($external, $host, $url) {
+    if ($external) { return true; }
+    $configured = bdk_deployment_url();
+    return $configured !== '' && $url === $configured && bdk_is_internal_deploy_relay_url($url);
+}, 10, 3);
+
+add_filter('http_allowed_safe_ports', function ($ports, $host, $url) {
+    $configured = bdk_deployment_url();
+    if ($configured !== '' && $url === $configured && bdk_is_internal_deploy_relay_url($url)) {
+        return array_values(array_unique(array_merge($ports, [8787])));
+    }
+    return $ports;
+}, 10, 3);
 
 function bdk_queue_deployment() {
     return bdk_deployment_locked('bdk_deployment_enqueue');
@@ -89,8 +113,9 @@ function bdk_dispatch_deployment() {
         if ($status['state'] !== 'queued') { return null; }
         $url = bdk_deployment_url();
         $parts = wp_parse_url($url);
-        $local = in_array($parts['host'] ?? '', ['localhost', '127.0.0.1', 'host.docker.internal'], true)
-            && in_array($parts['scheme'] ?? '', ['http', 'https'], true) && !isset($parts['user']) && !isset($parts['pass']);
+        $local = (in_array($parts['host'] ?? '', ['localhost', '127.0.0.1', 'host.docker.internal'], true)
+            && in_array($parts['scheme'] ?? '', ['http', 'https'], true) && !isset($parts['user']) && !isset($parts['pass']))
+            || bdk_is_internal_deploy_relay_url($url);
         if (!$url || (!$local && !wp_http_validate_url($url))) {
             $status['state'] = 'failed';
             $status['message'] = 'Invalid or missing configured deployment URL';
@@ -100,6 +125,7 @@ function bdk_dispatch_deployment() {
         $status['state'] = 'dispatched';
         $status['attempt']++;
         $status['at'] = gmdate('c');
+        unset($status['message']);
         update_option('bdk_deploy_status', $status, false);
         return ['url' => $url, 'status' => $status];
     });
@@ -110,15 +136,20 @@ function bdk_dispatch_deployment() {
     // Keep the existing webhook body compatible; CI must preserve the correlation header.
     $result = wp_remote_post($prepared['url'], ['timeout' => 15, 'redirection' => 0, 'headers' => $headers, 'body' => wp_json_encode(['event' => 'content.changed', 'site' => home_url(), 'at' => gmdate('c')])]);
     $code = is_wp_error($result) ? 0 : wp_remote_retrieve_response_code($result);
-    bdk_deployment_locked(function () use ($status, $code) {
+    $error_detail = is_wp_error($result)
+        ? 'Deployment dispatch failed (network or transport error)'
+        : ($code < 200 || $code >= 300 ? 'Deployment dispatch was not accepted (HTTP ' . $code . ')' : '');
+    bdk_deployment_locked(function () use ($status, $code, $error_detail) {
         $current = bdk_deployment_status();
         if (($current['deploymentId'] ?? '') !== $status['deploymentId'] || $current['state'] !== 'dispatched') { return; }
         $current['httpStatus'] = $code;
         $current['at'] = gmdate('c');
         if ($code < 200 || $code >= 300) {
             $current['state'] = $current['attempt'] < 3 ? 'queued' : 'failed';
-            $current['message'] = 'Deployment dispatch was not accepted';
+            $current['message'] = substr(sanitize_text_field($error_detail), 0, 500);
             $current = bdk_schedule_dispatch($current, 60 * $current['attempt']);
+        } else {
+            unset($current['message']);
         }
         update_option('bdk_deploy_status', $current, false);
     });
@@ -179,5 +210,6 @@ add_action('admin_notices', function () {
     if (!current_user_can('edit_posts')) { return; }
     $status = bdk_deployment_status();
     $note = bdk_deployment_url() ? 'Publishing requests a rebuild. Preview changes are immediate.' : 'Automatic deployment is off. Rebuild and deploy the site manually after publishing.';
-    echo '<div class="notice notice-info"><p>Static website deployment: ' . esc_html($status['state']) . '. ' . esc_html($note) . '</p></div>';
+    $detail = !empty($status['message']) ? ' (' . $status['message'] . ')' : '';
+    echo '<div class="notice notice-info"><p>Static website deployment: ' . esc_html($status['state'] . $detail) . '. ' . esc_html($note) . '</p></div>';
 });

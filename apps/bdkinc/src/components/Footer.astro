@@ -7,6 +7,7 @@ import {
 } from 'react-icons/pi';
 
 import type { ContentProps, ContentReader } from '@/lib/content';
+import { internalHrefParts } from '@/lib/public-url';
 import EditSection from '@/components/preview/EditSection.astro';
 interface Props extends ContentProps {
   reader: ContentReader;
@@ -40,12 +41,16 @@ const socialLinks = [
   },
 ];
 
-// Legacy production pages keep their production footer labels until settings carry them.
+const { careersHref, careersLabel } = settings.navigation;
+const externalCareers = /^https?:\/\//i.test(careersHref) &&
+  !internalHrefParts(careersHref, [Astro.url.hostname, Astro.site?.hostname]);
 const companyLinks = [
   { href: '/about', label: copy.about },
   { href: '/about/the-bdk-team/', label: 'The BDK Team' },
   { href: '/about/bdk-in-the-community/', label: 'BDK in the Community' },
-  { href: '/about/the-bdk-team/#work-for-bdk', label: 'Careers at BDK' },
+  ...(careersHref.trim() && careersLabel.trim()
+    ? [{ href: careersHref, label: careersLabel, external: externalCareers }]
+    : []),
   { href: '/services', label: copy.services },
   { href: '/blog', label: copy.blog },
   { href: '/contact-us/', label: copy.contact },
@@ -150,10 +155,16 @@ const expertiseLinks = [
               class="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-1"
             >
               {
-                companyLinks.map(({ href, label }) => (
+                companyLinks.map(({ href, label, external }) => (
                   <li class="max-md:last:odd:col-span-2">
-                    <a href={href} class={linkClass}>
+                    <a
+                      href={href}
+                      class={linkClass}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                    >
                       {label}
+                      {external && <span class="sr-only"> (opens in a new tab)</span>}
                     </a>
                   </li>
                 ))

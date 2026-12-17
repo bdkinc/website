@@ -1,4 +1,5 @@
 ---
+import AdditionalCTAButtons from '@/components/AdditionalCTAButtons';
 import Layout from '@/layouts/Layout.astro';
 import { contactHref } from '@/lib/public-url';
 import Navigation from '@/components/Navigation';
@@ -335,7 +336,7 @@ const delawareLocations = locations.filter(
     </section>
 
     </EditSection>
-    <EditSection record="location-delaware-eastern-shore" section="cta">
+    <EditSection record="location-delaware-eastern-shore" section="cta" also={['ctaButtons']}>
     <!-- CTA Section -->
     <section class="px-4 py-16 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-4xl">
@@ -347,7 +348,7 @@ const delawareLocations = locations.filter(
             {copy.cta.descriptionLead}{' '}<span class="font-display font-extrabold">{copy.cta.descriptionBrand}</span>{' '}{copy.cta.descriptionEnd}
           </p>
           <div
-            class="flex flex-col items-center justify-center gap-4 sm:flex-row"
+            class="flex flex-col flex-wrap items-center justify-center gap-4 sm:flex-row"
           >
             <a
               href={contactHref}
@@ -363,6 +364,7 @@ const delawareLocations = locations.filter(
               <PiPhone className="h-4 w-4" />
               {settings.contact.phoneDisplay}
             </a>
+            <AdditionalCTAButtons inline buttons={copy.ctaButtons} />
           </div>
         </Card>
       </div>
